@@ -125,7 +125,7 @@ CLI 侧维护两份表，构成「单一来源」：
 跨仓一致性由脚本裁决，而非人工约定：
 
 ```bash
-cd zlstack && python3 scripts/check_cli_daemon_key_contract.py     # 键名/命令契约
+cd zlstack && python3 scripts/gate/check_cli_daemon_key_contract.py     # 键名/命令契约
 ```
 
 ## 6. 观测导出：`proc_path` 下的伪文件

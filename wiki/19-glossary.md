@@ -153,16 +153,16 @@ done
 | 主张 | 坐标 |
 |------|------|
 | 各仓文件/行数/测试数 | §4.1 的 for 循环命令，`<repo>/src` 下实测输出 |
-| `CI_GATE_MIN_TESTS=660` 与 `TEST_GATE_RESULT` 字段契约 | `zlstack/scripts/ci_gate.sh` L67、L79；`zlstack/scripts/validate_ci_test_summary.py` L8–L53（`SUMMARY_RE`/`FIELDS`/`strict_skips must be true`） |
+| `CI_GATE_MIN_TESTS=660` 与 `TEST_GATE_RESULT` 字段契约 | `zlstack/scripts/gate/ci_gate.sh` L67、L79；`zlstack/scripts/gate/validate_ci_test_summary.py` L8–L53（`SUMMARY_RE`/`FIELDS`/`strict_skips must be true`） |
 | backend / driver / Mode 三词分工 | `zlstack/src/config.zig`（`Config.global.backend`）、`zlstack.toml` L40 区段；`zlwebserver/src/main.zig` L546–556；`zlstack/docs/dual-host-benchmark.md` §4 九字段；`zlstack/scripts/baseline.json` `backend_effective_mode` |
 | `isSocketApi` 23 方法不含 `peerAddr` | `zlcore/src/traits/socket.zig` L21–L24 |
 | `XDP_UMEM_REG` 多线程阻塞与全局自旋锁 | `zlstack/src/backend/af_xdp/umem.zig` L6–8 |
-| 28 个 gate 函数、四元 provenance、守恒判据 | `zlstack/scripts/benchmark_gate_lib.sh`（L38–52、L110–121、L226–241、L188–202） |
+| 28 个 gate 函数、四元 provenance、守恒判据 | `zlstack/scripts/lib/benchmark_gate_lib.sh`（L38–52、L110–121、L226–241、L188–202） |
 | 25 个 CLI 命令与 GROUPS 单一来源 | `zlstack-cli/src/command_table.zig` 的 `GROUPS` / `COMMANDS`；`main.zig` 只消费命令表 |
 | zlbench saturation / ddsketch / environ | `zlbench/src/stats/`（见 [12](12-zlbench-verification.md) §4） |
 | TSO 软件 GSO、offload 注释矛盾、`zc_policy=require` | `zlstack.toml` L214–L230、`zlink/src/core/engine_session_api.zig` L725–727、`zlstack/src/config.zig` offload 默认段 |
 | MD 计数口径 | §4.2 命令实测（317 / 230 / 24 页） |
-| 术语歧义 RSS 两义 | 义项 A：`zlstack/scripts/verify_rss_distribution.sh`、`zlstack-cli` `top`；义项 B：`benchmark_conn_capacity.sh` 每连接 RSS 判定、`baseline.json` `resource_drift_limits.rss_max_growth_pct` |
+| 术语歧义 RSS 两义 | 义项 A：`zlstack/scripts/diag/verify_rss_distribution.sh`、`zlstack-cli` `top`；义项 B：`benchmark_conn_capacity.sh` 每连接 RSS 判定、`baseline.json` `resource_drift_limits.rss_max_growth_pct` |
 | 脚本计数三口径不等 | `ls zlstack/scripts/*.sh zlstack/scripts/*.py \| wc -l` → 70；`./scripts/zlstack.sh list` → 76；README 反引号脚本名去重 → 121；`list --check` → 退出码 0 |
 
 ## 相关页面

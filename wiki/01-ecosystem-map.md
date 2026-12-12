@@ -98,7 +98,7 @@
 | 项目 / 能力 | 定性 | 证据 |
 |-------------|------|------|
 | zlstack + AF_XDP 主路径 | 主路径，有双机基准记录（Linux only） | [zlstack/src/backend/af_xdp/](../../zlstack/src/backend/af_xdp)（31 个 .zig 文件）；基准记录见 [14](14-performance-baseline.md) |
-| zlstack + DPDK | **实验性**：原生 PMD 已实测，但 `BackendOps` 能力面窄于 AF_XDP | [zlstack/docs/wiki/14-testing-and-limitations.md](../../zlstack/docs/wiki/14-testing-and-limitations.md) §5；编译门禁 `scripts/check_dpdk_compile.sh` |
+| zlstack + DPDK | **实验性**：原生 PMD 已实测，但 `BackendOps` 能力面窄于 AF_XDP | [zlstack/docs/wiki/14-testing-and-limitations.md](../../zlstack/docs/wiki/14-testing-and-limitations.md) §5；编译门禁 `scripts/gate/check_dpdk_compile.sh` |
 | zlstack + TAP | 功能可用（开发/联调主路径），根构建默认 `-Dstack-backend=tap` | [build.zig](../../build.zig) 的 `stack_backend` 默认值 |
 | zlink TCP/UDP/IP | 可用；边界项集中在 DoS 阈值可调性与部分协议选项 | [zlink/docs/wiki/12-limitations-roadmap.md](../../zlink/docs/wiki/12-limitations-roadmap.md) §1 |
 | zlcore POSIX 后端 | 可用（默认 `-Dbackend=posix`） | [zlcore/build.zig](../../zlcore/build.zig) |

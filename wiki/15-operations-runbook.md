@@ -34,7 +34,7 @@ cd zlstack
 
 ## 2. 部署：unit 不引用仓库路径
 
-[scripts/install_systemd.sh](../../zlstack/scripts/install_systemd.sh)（148 行）头部写明设计目标：
+[scripts/ops/install_systemd.sh](../../zlstack/scripts/ops/install_systemd.sh)（148 行）头部写明设计目标：
 
 ```text
 设计目标：unit 不再引用仓库路径（/root/work1/...），服务以非 root 用户 zlstack 运行。
@@ -45,7 +45,7 @@ cd zlstack
 
 ```ini
 # AF_XDP 用户态接管数据面后，内核不应代答非本机 VIP 的 ARP。
-# 由 scripts/install_systemd.sh 安装；不再在 unit 的 ExecStartPre 里 sysctl -w。
+# 由 scripts/ops/install_systemd.sh 安装；不再在 unit 的 ExecStartPre 里 sysctl -w。
 net.ipv4.conf.all.arp_ignore = 1
 net.ipv4.conf.default.arp_ignore = 1
 ```
@@ -94,7 +94,7 @@ net.ipv4.conf.default.arp_ignore = 1
 
 ```bash
 cd zlstack
-./scripts/start_af_xdp.sh build | start [N] | stop | restart [N] | status
+./scripts/ops/start_af_xdp.sh build | start [N] | stop | restart [N] | status
 ```
 
 `status_all` 检查三件事：`pgrep -a zlstackd`、`/tmp/zlwebserver_*.pid` 逐个 `kill -0` 存活判定、`bpftool net list`。
@@ -122,13 +122,13 @@ DPDK 对应 `start_dpdk.sh`（vfio-pci 绑定与大页，见 [07b](07b-backend-s
 
 | 工具 | 覆盖 | 关键判定 |
 |------|------|----------|
-| [scripts/zlstack_doctor.sh](../../zlstack/scripts/zlstack_doctor.sh)（**607 行**） | 6 类：CPU 拓扑与 NUMA 亲和、内核版本/BPF 选项/`memlock` 上限、HugePages 预留与 hugetlbfs 挂载、**网卡驱动兼容性与 AF_XDP 零拷贝支持分级**及 RSS 队列、ring buffer/MTU/offload 特性、运行时目录权限与必备工具链 | 输出「一键诊断汇总 + 针对性修复建议脚本」，目标是"杜绝 90% 的初始部署与配置错误"。AF_XDP 内核门槛与 `zc_policy` 见 [07b](07b-backend-selection.md) §3–4 |
+| [scripts/diag/zlstack_doctor.sh](../../zlstack/scripts/diag/zlstack_doctor.sh)（**607 行**） | 6 类：CPU 拓扑与 NUMA 亲和、内核版本/BPF 选项/`memlock` 上限、HugePages 预留与 hugetlbfs 挂载、**网卡驱动兼容性与 AF_XDP 零拷贝支持分级**及 RSS 队列、ring buffer/MTU/offload 特性、运行时目录权限与必备工具链 | 输出「一键诊断汇总 + 针对性修复建议脚本」，目标是"杜绝 90% 的初始部署与配置错误"。AF_XDP 内核门槛与 `zc_policy` 见 [07b](07b-backend-selection.md) §3–4 |
 | `zlstack-cli doctor` | 环境与连通性自检（UDS / daemon / stats.bin / 延迟文件） | 纯客户端命令，`raw = null`（不依赖 daemon 应答也能跑） |
 | `scripts/joint_debug/http_probe.sh <SUT_IP> <PORT> <path> <out>` | 用户态 HTTP 最小冒烟 | 通过标准：输出 `HTTP/1.1 200` **且** curl 退出码 0 |
-| `scripts/verify_rss_distribution.sh` | Toeplitz 是否真的把多源 IP 分到多队列 | 多 VIP 打流的前置证明（[12](12-zlbench-verification.md) §5） |
-| `scripts/verify_ipv6_dualstack.sh` | 双栈可用性 | 对齐 zlink IPv6 面（[08](08-zlink-engine-integration.md) §7） |
-| `scripts/host_numa_diagnose.sh` | NUMA 跨节点访存 | 绑核策略输入（§20 的 App 绑 8–15 / daemon 绑 0–7） |
-| `scripts/enable_pcap_mirror.sh` | 镜像抓包开关 | 配合 `CLI mirror` 视图 |
+| `scripts/diag/verify_rss_distribution.sh` | Toeplitz 是否真的把多源 IP 分到多队列 | 多 VIP 打流的前置证明（[12](12-zlbench-verification.md) §5） |
+| `scripts/diag/verify_ipv6_dualstack.sh` | 双栈可用性 | 对齐 zlink IPv6 面（[08](08-zlink-engine-integration.md) §7） |
+| `scripts/diag/host_numa_diagnose.sh` | NUMA 跨节点访存 | 绑核策略输入（§20 的 App 绑 8–15 / daemon 绑 0–7） |
+| `scripts/diag/enable_pcap_mirror.sh` | 镜像抓包开关 | 配合 `CLI mirror` 视图 |
 
 ## 5. 故障定位动线（CLI 是主要武器）
 
@@ -152,7 +152,7 @@ zlstack-cli ... diag-drop                                   # 丢包归因一键
 `--json` 供机器消费、退出码语义与"daemon 不可达"降级见 [11](11-sdk-and-cli-toolchain.md) §8.3–8.4。
 `log-level` 是**唯一能改 daemon 状态的命令**，其余全是只读视图（这是安全边界，见 [17](17-security-boundaries.md) §2）。
 
-现场全量取证用 [scripts/collect_diagnostic.sh](../../zlstack/scripts/collect_diagnostic.sh)（336 行，9 类）：
+现场全量取证用 [scripts/diag/collect_diagnostic.sh](../../zlstack/scripts/diag/collect_diagnostic.sh)（336 行，9 类）：
 系统与硬件（内核/cmdline/CPU 拓扑/NUMA/大页）、`ethtool -S/-k/-g/-c` 与链路/队列、
 `bpftool net/prog/map list` 及关键 map dump、**协议栈 UDS 诊断输出**（`show all/drop/flow/mirror`）、
 SHM 统计快照、进程状态与 `pstack/gdb` 线程栈、配置 dump（toml + 环境变量 + 启动参数）、
@@ -160,14 +160,14 @@ TAP 30s 抓包（**AF_XDP 模式跳过**）、`dmesg` tail 300 与 systemd 日�
 
 ## 6. 容灾：运维触发才回落，自动回落被禁止
 
-[scripts/failover.sh](../../zlstack/scripts/failover.sh)（188 行）的目标写在头部：
+[scripts/ops/failover.sh](../../zlstack/scripts/ops/failover.sh)（188 行）的目标写在头部：
 「**故障触发后 30 秒内业务恢复对客户端响应 (SLA 兜底保活)**」，规范锚点是
 `zldoc/1002/1002-04-observability-disaster-recovery-and-soak.md §Task 4.2`。
 
 ```bash
-./scripts/failover.sh --to-posix|-k    # 退化到 Linux 内核 POSIX 驱动
-./scripts/failover.sh --to-user|-u     # 自愈后切回 AF_XDP 用户态
-./scripts/failover.sh --status         # 当前驱动运行态与监听健康度
+./scripts/ops/failover.sh --to-posix|-k    # 退化到 Linux 内核 POSIX 驱动
+./scripts/ops/failover.sh --to-user|-u     # 自愈后切回 AF_XDP 用户态
+./scripts/ops/failover.sh --status         # 当前驱动运行态与监听健康度
 ```
 
 `--to-posix` 的四步：①`ip link set dev $IFACE xdp off`（把网卡还给内核）→
@@ -191,14 +191,14 @@ TAP 30s 抓包（**AF_XDP 模式跳过**）、`dmesg` tail 300 与 systemd 日�
 ## 7. 周期任务与回归门禁（运维闭环的最后一段）
 
 ```text
-scripts/zlstack-crontab → 0 2 * * * scripts/nightly_cron.sh >> /var/log/zlstack-nightly-cron.log
+scripts/zlstack-crontab → 0 2 * * * scripts/soak/nightly_cron.sh >> /var/log/zlstack-nightly-cron.log
 ```
 
 `nightly_cron.sh`（112 行）串四步：`zig build test` → `nightly_soak.sh`（4h 阶梯 + 每分钟采样）→
 `regression_gate.sh`（基线对比）→ 汇总归档到 `/tmp/zlstack-gates/nightly-YYYYMMDD/`；退出码 0 才算全绿。
 ⚠️ crontab 模板里**写的是绝对路径 `/root/work1/z-link-net/...`**（安装时需按实际 checkout 改）。
 
-[scripts/regression_gate.sh](../../zlstack/scripts/regression_gate.sh)（312 行）读 `scripts/baseline.json`：
+[scripts/gate/regression_gate.sh](../../zlstack/scripts/gate/regression_gate.sh)（312 行）读 `scripts/baseline.json`：
 
 ```json
 "$schema": "zlstack-nightly-baseline-v1",
@@ -246,7 +246,7 @@ inline for (std.meta.fields(Config)) |f| {         // 遍历 Config 全部字段
 用于区分"运维显式指定"与"探测得来"——但**只有五个真被读**：`load()` L1472/L1479–1483 的自动探测门控
 只查 ip/mac/netmask/mtu/gateway，而 `explicit_iface_ipv6`（L229）置位后全仓零读取（[16](16-known-limitations.md) §3.13）。
 
-值班常用（完整清单由 `scripts/gen_config_reference.py` 生成到 `docs/CONFIG_REFERENCE.md`，
+值班常用（完整清单由 `scripts/lib/gen_config_reference.py` 生成到 `docs/CONFIG_REFERENCE.md`，
 并由 ci_gate 阶段 9 校验新鲜度）：
 
 | 变量 | 用途 |
@@ -271,7 +271,7 @@ inline for (std.meta.fields(Config)) |f| {         // 遍历 Config 全部字段
 
 | 脚本 | 形态 | 风险 |
 |------|------|------|
-| `zlstack/restart.sh` | 头注释自认「DPDK backend 简易调试」，`pkill -9 -f zlstackd/zlwebserver` + 硬编码 `/root/work1/...` 绝对路径 + `ZLSTACK_BACKEND=dpdk` | 与 systemd `Restart=always` 冲突；注释已提示「AF_XDP 生产链路请优先使用 `scripts/start_af_xdp.sh restart [N]`」 |
+| `zlstack/restart.sh` | 头注释自认「DPDK backend 简易调试」，`pkill -9 -f zlstackd/zlwebserver` + 硬编码 `/root/work1/...` 绝对路径 + `ZLSTACK_BACKEND=dpdk` | 与 systemd `Restart=always` 冲突；注释已提示「AF_XDP 生产链路请优先使用 `scripts/ops/start_af_xdp.sh restart [N]`」 |
 | `zlstack/kill_high_mem.sh` | 死循环轮询 `ps -eo pid,rss,comm`，RSS 超阈值（**默认 20GB**）即 `kill -9`，**无任何进程排除名单** | 容量测试场景会误杀：`benchmark_conn_capacity.sh` 场景 A 的门禁允许每连接 RSS ≤512KB，131,072 连接的理论量级远超 20GB；`kill -9` 还会跳过 §3.1 的 30s 优雅退出窗口 |
 | `zlwebserver/{run_bench,start_webserver,bench_af_xdp,bench_tap_vs_xdp}.sh` | 单机/模块级基准与拉起，路径同样硬编码 `/root/work1/...`；`bench_af_xdp.sh` L12 `IFACE="ens18"` | ⚠️ **`ens18` 在基准拓扑里是 SUT 的管理网卡**（`dual-host-benchmark.md` §20：数据面是 `ens16f1`，`ens18` = `192.168.2.149` 管理口）。在该机上跑这个脚本等于**对管理网卡挂 XDP**；另外 `check_hardcoded_nets.py` 只管 IP 字面量、且在 zlstack 仓，管不到这里 |
 | `zlstack/restart.sh` / `start_webserver.sh` 里的 `ZLSTACK_*` 组合 | 与 `zlstack.toml` 又构成第二份配置来源 | 与 §3.3 的驱动档位差异同源：手工脚本携带的 env 集合就是"事实配置"，但没有任何一致性检查 |
@@ -283,8 +283,8 @@ inline for (std.meta.fields(Config)) |f| {         // 遍历 Config 全部字段
 ```bash
 # —— 上线前
 cd /root/work1/z-link-net/zlstack
-./scripts/zlstack_doctor.sh                     # 6 类环境体检，按建议先修
-sudo ./scripts/install_systemd.sh               # 非 root 部署 + unit + sysctl
+./scripts/diag/zlstack_doctor.sh                     # 6 类环境体检，按建议先修
+sudo ./scripts/ops/install_systemd.sh               # 非 root 部署 + unit + sysctl
 sudo systemctl start zlstack && sudo systemctl status zlstack
 MGMT=/run/zlstack/zlstack-mgmt.sock             # systemd 路径与默认不同（§3.3）
 
@@ -297,16 +297,16 @@ zlstack-cli -s $MGMT bpf-state                  # xdp_ports / xsks_map 是否已
 zlstack-cli -s $MGMT top
 zlstack-cli -s $MGMT diag-drop ; zlstack-cli -s $MGMT ring-depth ; zlstack-cli -s $MGMT io-plane
 zlstack-cli -s $MGMT log-level debug            # 临时提日志级别，不重启
-sudo ./scripts/collect_diagnostic.sh            # 9 类现场取证打包
-sudo ./scripts/restart_clean.sh                 # 清残存 SHM/UDS 后重启
+sudo ./scripts/diag/collect_diagnostic.sh            # 9 类现场取证打包
+sudo ./scripts/ops/restart_clean.sh                 # 清残存 SHM/UDS 后重启
 
 # —— 容灾（人工触发，§6）
-./scripts/failover.sh --status
-./scripts/failover.sh --to-posix                # 注意 §6 的 systemd 断链
-# 恢复：排查 → ./scripts/failover.sh --to-user
+./scripts/ops/failover.sh --status
+./scripts/ops/failover.sh --to-posix                # 注意 §6 的 systemd 断链
+# 恢复：排查 → ./scripts/ops/failover.sh --to-user
 
 # —— 回归
-./scripts/regression_gate.sh --soak-dir /tmp/zlstack-gates/nightly-YYYYMMDD
+./scripts/gate/regression_gate.sh --soak-dir /tmp/zlstack-gates/nightly-YYYYMMDD
 ```
 
 ## 相关页面
@@ -323,16 +323,16 @@ sudo ./scripts/restart_clean.sh                 # 清残存 SHM/UDS 后重启
 
 - 入口与索引：`zlstack/scripts/zlstack.sh` L1–80（背景/约束/readme_entries/resolve_path/`list --check`）；
   `ls zlstack/scripts/*.sh *.py | wc -l` → 70；`grep -c '^## ' scripts/README.md` → 13、索引条目 80。
-- systemd：`zlstack/scripts/zlstack.service`、`zlstack.service` 同级 `zlwebserver.service` 全文；
-  `zlstack/scripts/install_systemd.sh` L1–8；`scripts/sysctl/90-zlstack.conf` 全文；
+- systemd：`zlstack/scripts/zlstack.service.example`、`zlwebserver/scripts/zlwebserver.service.example` 全文；
+  `zlstack/scripts/ops/install_systemd.sh` L1–8；`scripts/sysctl/90-zlstack.conf` 全文；
   `zlbench/scripts/systemd/{zlbench-ui,zlbench-agent}.service`、`zlbench/scripts/install_zlbench_units.sh` L22–112。
-- 启停：`zlstack/scripts/start_af_xdp.sh` L469–474（build/start/stop/restart/status）与 `status_all`；
+- 启停：`zlstack/scripts/ops/start_af_xdp.sh` L469–474（build/start/stop/restart/status）与 `status_all`；
   `restart_clean.sh` 头注释；`zlwebserver/src/main.zig` L546–556（驱动档位取值与默认）；
   `zlstack/src/config.zig` L12（`DEFAULT_MGMT_PATH`）、L202–204、`zlstack.toml` L40；
   `zlstack-cli/src/main.zig` L21、L27–31（`DEFAULT_SOCK_CANDIDATES`）与 `resolveSockPath`。
-- 自检与取证：`zlstack/scripts/zlstack_doctor.sh` 头 14 行（6 类）、`collect_diagnostic.sh` 头 12 行（9 类）、
+- 自检与取证：`zlstack/scripts/diag/zlstack_doctor.sh` 头 14 行（6 类）、`collect_diagnostic.sh` 头 12 行（9 类）、
   `scripts/joint_debug/http_probe.sh`、`verify_rss_distribution.sh`、`verify_ipv6_dualstack.sh`、`host_numa_diagnose.sh`。
-- 容灾：`zlstack/scripts/failover.sh` L1–60（用法/锚定规范/SLA）、L64–135（`check_port_ready` 与四步、
+- 容灾：`zlstack/scripts/ops/failover.sh` L1–60（用法/锚定规范/SLA）、L64–135（`check_port_ready` 与四步、
   `export ZLWEBSERVER_DRIVER=kernel` 与 `systemctl restart` 的顺序）。
 - 周期任务：`scripts/zlstack-crontab`、`nightly_cron.sh` 头 12 行、`regression_gate.sh` 头 14 行与退出码、
   `scripts/baseline.json` 全文（schema/source/thresholds/invariants/drift_limits + 5 档 levels 值）。

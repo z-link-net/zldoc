@@ -78,7 +78,7 @@ zig build test-build-options -Dstack-backend=invalid   # 必须非零退出
 
 规则原文（[zlstack/AGENTS.md](../../zlstack/AGENTS.md) L147）：
 「应用层/控制层/ABI 层不得直接 `@import("zlink")`（仅允许 adapter、backend 包类型与 runtime 协议 owner 引用）；
-越界由 `scripts/audit_app_ipc_deps.sh` fail-closed 审计」。
+越界由 `scripts/gate/audit_app_ipc_deps.sh` fail-closed 审计」。
 
 实测当前 `@import("zlink")` 的文件分布（`grep -rl '@import("zlink")' zlstack/src`）：
 
@@ -92,7 +92,7 @@ zig build test-build-options -Dstack-backend=invalid   # 必须非零退出
 | `src/config.zig` | 1 | ✅ 放行（引用引擎 `OooMode` 枚举） |
 | `src/adapter` | 1 | ✅ 放行 |
 
-白名单原文（[audit_app_ipc_deps.sh](../../zlstack/scripts/audit_app_ipc_deps.sh) L54–71）：
+白名单原文（[audit_app_ipc_deps.sh](../../zlstack/scripts/gate/audit_app_ipc_deps.sh) L54–71）：
 
 - `ALLOWED_ZLINK_DIRS = src/adapter src/backend src/runtime src/io src/core src/dispatch src/observability`
 - `ALLOWED_ZLINK_PATHS = build.zig src/tests test src/config.zig`
@@ -144,5 +144,5 @@ zig build test-build-options -Dstack-backend=invalid   # 必须非零退出
 
 - `build.zig.zon` 的 `.dependencies` 字段（2026-10-31 逐仓读取）。
 - `@import` 分布：`grep -rl` 实测（文件数口径，非出现次数口径）。
-- 边界规则：`zlstack/AGENTS.md` L143/L147、`zlstack/scripts/audit_app_ipc_deps.sh` L50–120/L190、
+- 边界规则：`zlstack/AGENTS.md` L143/L147、`zlstack/scripts/gate/audit_app_ipc_deps.sh` L50–120/L190、
   `zlcore/scripts/ci_gate.sh` Step 2、根 `build.zig` L15–100。

@@ -111,7 +111,7 @@ zig build -Dzlstack-lib-dir=../zlstack/zig-out/lib example-c   # embedded 姿态
 第二层是 C 侧 `static_assert`：`zig build test-c-abi`（[tests/c_abi_smoke.c](../../zlstack-sdk/tests/c_abi_smoke.c)，`-std=c11 -Werror`）
 校验头文件里的结构体尺寸/对齐；`zig build test-c-sdk`（`tests/c_sdk_provider.c`）在**无 daemon**条件下验证「未初始化 / null 参数」契约。
 
-第三层是本地门禁 `scripts/ci_gate.sh` 的 **9 个 GATE**：
+第三层是本地门禁 `scripts/gate/ci_gate.sh` 的 **9 个 GATE**：
 
 | GATE | 内容 | 关键性 |
 |------|------|--------|
@@ -249,7 +249,7 @@ pub const EXIT_DEGRADED: u8 = 3;             // 部分视图降级（至少一�
 只会改其中一处，另一处**静默读出错值**。
 上游权威定义是 zlstack 侧写入方 src/observability/stats_reader.zig；
 CLI 不能跨仓 import，因此这里保留一份**带编译期布局断言**的镜像定义，
-并由 scripts/check_cli_daemon_key_contract.py 做跨仓一致性门禁。
+并由 scripts/gate/check_cli_daemon_key_contract.py 做跨仓一致性门禁。
 ```
 
 镜像内容与断言：`MAGIC = 0x5A4C5354`（`'ZLST'`）、`VERSION = 1`、`FileHeader` 必须 16B
@@ -257,7 +257,7 @@ CLI 不能跨仓 import，因此这里保留一份**带编译期布局断言**�
 格式定性 `Format = { versioned, legacy, unknown }`，注释要求 `unknown` 时调用方**必须输出 SKIP**，
 「不得把 unknown 渲染成全 0 计数（那会被读成『流量为 0』而非『读不到』）」。
 
-跨仓门禁脚本在**上游仓**而不是本仓：`zlstack/scripts/check_cli_daemon_key_contract.py`（由 `zlstack/scripts/ci_gate.sh` 调用）。
+跨仓门禁脚本在**上游仓**而不是本仓：`zlstack/scripts/gate/check_cli_daemon_key_contract.py`（由 `zlstack/scripts/gate/ci_gate.sh` 调用）。
 这条路径值得记住——CLI 侧注释只提到文件名，找不到时应当去 `zlstack/scripts/` 下取。
 
 ### 8.6 本地与 CI 验证
@@ -316,4 +316,4 @@ python3 scripts/check_render_alias.py src
 - 门禁：`zlstack-sdk/scripts/ci_gate.sh` L1–128（8 个 GATE，`grep -c "GATE [0-9]/8"` → 8）。
 - 绑定：`bindings/README.md`；`bindings/rust/build.rs` L1–37；`bindings/go/zlstack.go` L4–5、`zlstacknet/net.go`（`net.Listener` 实现）；`bindings/python/zlstack.py` L1–40；`bindings/nodejs/{zlstack.js,package.json}`；`wc -l` 实测（Go 586 + 526 + 165、Python 405、Rust 997 + 914）。
 - Envoy：`filters/envoy/README.md` L1–25 与 `find filters -type f`（11 文件）。
-- CLI：`zlstack-cli/src/main.zig` L1–60（USAGE/候选路径）、L95–230（Config/Handler/COMMANDS 24 条/DAEMON_COMMANDS 38 条）、L269–297、L405–440（退出码）、L1948/L2295（schema 断言）；`src/shm_stats.zig` L1–70；`src/views/common.zig` L810–860；`build.zig` L50–55；`src/version.zig`；`src/tests/` 704 行；`.github/workflows/ci.yml` L38–62；`zlstack/scripts/check_cli_daemon_key_contract.py` 存在性实测。
+- CLI：`zlstack-cli/src/main.zig` L1–60（USAGE/候选路径）、L95–230（Config/Handler/COMMANDS 24 条/DAEMON_COMMANDS 38 条）、L269–297、L405–440（退出码）、L1948/L2295（schema 断言）；`src/shm_stats.zig` L1–70；`src/views/common.zig` L810–860；`build.zig` L50–55；`src/version.zig`；`src/tests/` 704 行；`.github/workflows/ci.yml` L38–62；`zlstack/scripts/gate/check_cli_daemon_key_contract.py` 存在性实测。

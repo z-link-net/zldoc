@@ -54,7 +54,7 @@ wc -l zlstack/docs/dual-host-benchmark.md            # → 1456
 
 ## 3. 结果必须可归因于具体 binary（provenance 是代码，不是习惯）
 
-[scripts/benchmark_gate_lib.sh](../../zlstack/scripts/benchmark_gate_lib.sh) L38–52 的 `write_build_provenance`
+[scripts/lib/benchmark_gate_lib.sh](../../zlstack/scripts/lib/benchmark_gate_lib.sh) L38–52 的 `write_build_provenance`
 在每个 gate 的 metadata 文件里写四行（注释标号 `P0-A §11.4`）：
 
 ```bash
@@ -193,12 +193,12 @@ Prometheus 是每轮快照而非连续时序。
 第七节红线表（目标值，非实测）：9 大基石服务 PID 48h 严格不变、`live == 0`（>0 持续 30s 判 FAIL）、
 `zlstackd` RSS 累计增长 `<10%`、FD 差值 `<=5`、空闲 50 分钟后首包 RTT `<5ms`、错误率 `<0.05%`。
 
-执行器 `scripts/soak_48h_runner.sh`（**684 行**）确实存在，用法即第八节给的三条：
+执行器 `scripts/soak/soak_48h_runner.sh`（**684 行**）确实存在，用法即第八节给的三条：
 
 ```bash
-SOAK_OUTPUT_DIR=/tmp/zlstack-soak-trial ./scripts/soak_48h_runner.sh run-single-cycle --short   # --short 每项 5 秒，不等价 48 小时通过
-SOAK_OUTPUT_DIR=/tmp/zlstack-soak-full ./scripts/soak_48h_runner.sh start --hours 48 --interval 3600
-SOAK_OUTPUT_DIR=/tmp/zlstack-soak-full ./scripts/soak_48h_runner.sh stop                          # 不停止非本次启动的外部应用
+SOAK_OUTPUT_DIR=/tmp/zlstack-soak-trial ./scripts/soak/soak_48h_runner.sh run-single-cycle --short   # --short 每项 5 秒，不等价 48 小时通过
+SOAK_OUTPUT_DIR=/tmp/zlstack-soak-full ./scripts/soak/soak_48h_runner.sh start --hours 48 --interval 3600
+SOAK_OUTPUT_DIR=/tmp/zlstack-soak-full ./scripts/soak/soak_48h_runner.sh stop                          # 不停止非本次启动的外部应用
 ```
 
 ## 8. 当前权威数据快照（引用时必须带轮次）
@@ -228,11 +228,11 @@ cd zlstack
 ./scripts/zlstack.sh list --check                       # 脚本索引与 README 是否一致（ci_gate 阶段 8）
 SUT_IP=... GEN1_IP=... source scripts/benchmark.env     # 或直接 cp benchmark.env.example benchmark.env
 ./scripts/joint_debug/http_probe.sh <SUT_IP> 18080 / /tmp/probe.out    # 冒烟：HTTP/1.1 200 且 curl 退出码 0
-./scripts/run_stepped_bench.sh 18080 30 "5000,10000,20000,30000,50000" 10 http
-./scripts/run_6ip_multi_bench.sh 18080                  # 6 IP × 4 端口多流
-./scripts/benchmark_conn_capacity.sh --scenario c --gradients 10000,20000
-./scripts/test_rate_1000.sh --dry-run                   # 离线自检；去掉 --dry-run 才真发压
-./scripts/benchmark_multi_app.sh                        # 2 App 聚合门禁（BENCHMARK_* 可调）
+./scripts/bench/http/run_stepped_bench.sh 18080 30 "5000,10000,20000,30000,50000" 10 http
+./scripts/bench/http/run_6ip_multi_bench.sh 18080                  # 6 IP × 4 端口多流
+./scripts/bench/http/benchmark_conn_capacity.sh --scenario c --gradients 10000,20000
+./scripts/gate/test_rate_1000.sh --dry-run                   # 离线自检；去掉 --dry-run 才真发压
+./scripts/bench/http/benchmark_multi_app.sh                        # 2 App 聚合门禁（BENCHMARK_* 可调）
 ```
 
 `scripts/` 当前 **94 个 `.sh`/`.py`**，其中 `run_6ip_*.sh` 系列 10 个（H1/H2/H3/H3-stepped/H3-ladder.py/QUIC/UDP/balanced/single-port/multi）。
@@ -255,14 +255,14 @@ SUT_IP=... GEN1_IP=... source scripts/benchmark.env     # 或直接 cp benchmark
 - 权威源与规范：`zlstack/docs/dual-host-benchmark.md` L1–68（§1 目标环境/§2 工具/§3 流程/§4 记录规范/§5 解读原则）、
   L697–700（Append-Only 原文）、L646–684（§19）、L1064–1130（§21 CURRENT）、L1221–1283（§22）、L1367–1456（§24）；
   `grep -c '^## '` → 25、`grep -oE '^## [0-9]+' | sort | uniq -d` → `## 10`、`wc -l` → 1456。
-- 判定代码：`zlstack/scripts/benchmark_gate_lib.sh` L1–52（不合成结果 + provenance）、L55–109（样本集/键值解析）、
+- 判定代码：`zlstack/scripts/lib/benchmark_gate_lib.sh` L1–52（不合成结果 + provenance）、L55–109（样本集/键值解析）、
   L110–157（XDP 守恒与静默态）、L188–225（新鲜度与符号链接注释）、L226–250（生命周期守恒）、
   L295–380（QPS/账目/多 App 身份/长稳配置）；函数计数 `grep -c '^[a-z_0-9]*() {'` → 28。
-- 阈值：`zlstack/scripts/test_rate_1000.sh` L1–16（头部声明）与 L137–167（实际断言）；
-  `zlstack/scripts/benchmark_multi_app.sh` L14–43、L105、L371–436；
-  `zlstack/scripts/benchmark_conn_capacity.sh` 634 行 + `dual-host-benchmark.md` §6（A/B/C 表）。
+- 阈值：`zlstack/scripts/gate/test_rate_1000.sh` L1–16（头部声明）与 L137–167（实际断言）；
+  `zlstack/scripts/bench/http/benchmark_multi_app.sh` L14–43、L105、L371–436；
+  `zlstack/scripts/bench/http/benchmark_conn_capacity.sh` 634 行 + `dual-host-benchmark.md` §6（A/B/C 表）。
 - 长稳：`zlstack/docs/48H_STABILITY_SOAK_PLAN.md` L1–2（`TARGET` 声明）、L151–165（红线表）、L196–241（第八节 CURRENT/TARGET 二分）；
-  `zlstack/scripts/soak_48h_runner.sh`（684 行）。
+  `zlstack/scripts/soak/soak_48h_runner.sh`（684 行）。
 - 历史与调优：`docs/pressure_testing_methodology.md` L3–4（`HISTORICAL` + 指向权威源）、`ls zlstack/scratch` → 不存在；
   `zlstack/docs/RUNBOOK_PERF_TUNING.md` L1–20（RUNBOOK 状态、硬件基准、451→1.75 万成因）。
 - 规模与配置：`ls zlstack/scripts/*.sh *.py | wc -l` → 70；`scripts/benchmark.env` 与 `.example`、
