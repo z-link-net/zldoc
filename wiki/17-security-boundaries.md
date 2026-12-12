@@ -78,7 +78,7 @@ fn authenticatePeer(fd: i32) bool {
 
 ## 5. 最小权限：一份"故意不启用"清单反而是正面证据
 
-[scripts/zlstack.service](../../zlstack/scripts/zlstack.service) 非 root 运行，靠 7 项 capability 补足：
+[scripts/zlstack.service.example](../../zlstack/scripts/zlstack.service.example) 非 root 运行，靠 7 项 capability 补足：
 
 ```ini
 User=zlstack
@@ -233,7 +233,7 @@ systemctl show -p Environment zlwebserver | tr ' ' '\n' | grep DRIVER
 |------|----------|
 | 数据面同 UID 鉴权、注释含"root 可连任意"、唯一调用点 L237 | `zlstack/src/ipc/uds/server.zig` L119–150、L237 |
 | 管理面无对端校验、Prometheus 回环绑定与 fail-closed 不换端口 | `zlstack/src/observability/mgmt_server.zig`（`runServer`/`listenUnix`/`listenTcpOn`；`grep -cE 'PEERCRED\|getuid\|chmod\|token'` → 0）；`zlstack/src/config.zig` L101/L104/L106；`zlstack.toml` L321–325 |
-| `MALLOC_ARENA_MAX`、capability 七项、三项"故意不启用"、App 零 capability | `zlstack/scripts/zlstack.service`、`zlstack/scripts/zlwebserver.service` |
+| `MALLOC_ARENA_MAX`、capability 七项、三项"故意不启用"、App 零 capability | `zlstack/scripts/zlstack.service.example`、`zlwebserver/scripts/zlwebserver.service.example` |
 | CLI 三个候选路径不含 unit 路径 | `zlstack-cli/src/main.zig` L21、L27–31 |
 | zlbench 非回环绑定强制 token、allowlist OFF 可见化、元数据端点独立拒类 | `zlbench/src/agent/agent.zig` L153–170、L243–247；`zlbench/src/webui/webui.zig` L35；`zlbench/src/cli.zig` L265；`zlbench/src/security/guard.zig` L9–30、L109–139 |
 | 路径遍历阻断与回归测试、413、H2 共用上限、热重载、拒绝响应取舍 | `zlwebserver/src/handler/static.zig` L102、L426、L438；`router/router_gen.zig` L238、L254；`protocol/http1/parser_gen.zig` L7–8、L62；`protocol/http2/session.zig` L627–628；`pipeline/pipeline.zig` L377、L524；`src/main.zig` L178、L411–412；`src/core/config.zig` L148 |

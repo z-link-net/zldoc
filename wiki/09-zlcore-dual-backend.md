@@ -107,7 +107,7 @@ ipc_client / transfer / poll / udp / shm / stats
 | zlcore → zlstack-abi | **唯一直接 ABI 依赖**。上层应用（如 zlwebserver）通过 zlcore **间接**访问 zlstack-abi，避免直接依赖；zlquic 本身不依赖 zlstack-abi |
 | zlcore → zlstack | **无构建依赖**（`build.zig.zon` 只有 `zlstack_abi` 与 `zlquic`）。这就是「换后端不改应用」的实现基础 |
 | zlcore → zlquic | zlcore **实现并注入** zlquic 定义的 `CryptoProvider` vtable：[impl/quic/quic_crypto.zig](../../zlcore/src/impl/quic/quic_crypto.zig) 头部自述「QUIC 加密的唯一实现位置；zlquic 通过此 provider 获取加密能力，不直接接触任何加密库」。依赖方向被写成注释：`zlcore ──引用──▶ zlquic（定义接口）` |
-| zlcore → zlink | **禁止**。`scripts/ci_gate.sh` Step 2/5 静态审计（[02](02-architecture-and-dependencies.md) §3.3） |
+| zlcore → zlink | **禁止**。`scripts/gate/ci_gate.sh` Step 2/5 静态审计（[02](02-architecture-and-dependencies.md) §3.3） |
 
 `quic_crypto.zig` 的算法栈：AES-128-GCM（AEAD）+ HKDF-SHA256 + AES-ECB（HP 头保护），
 全部来自 Zig 标准库经 `traits.crypto` 抽象；HKDF-SHA384 由 `HmacSha384` 手工构造
@@ -146,7 +146,7 @@ ipc_client / transfer / poll / udp / shm / stats
 ## 7. 门禁与验证
 
 ```bash
-cd zlcore && ./scripts/ci_gate.sh          # 5 步 fail-closed 本地门禁
+cd zlcore && ./scripts/gate/ci_gate.sh          # 5 步 fail-closed 本地门禁
 ```
 
 | 步骤 | 内容 |

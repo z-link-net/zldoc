@@ -43,7 +43,7 @@
 | zlstack | `[global].af_xdp_fail_reason_path` | `/tmp/af_xdp_fail_reason.txt` | AF_XDP 启动失败原因落盘路径；配置值（TOML 或 `ZLSTACK_AF_XDP_FAIL_REASON_PATH`）> `ZLSTACK_XDP_FAIL_REASON_FILE` > 默认 |
 | zlstack | `ZLSTACK_SHM_FWD_BUDGET` | `512` | SHM 单轮转发预算（进程内首次读取后原子缓存） |
 | zlstack | `ZLSTACK_DISABLE_BULK_FREE` | 未设置 | 设为 `1` 时 DPDK 回退逐包回收，关闭 `rte_pktmbuf_free_bulk` 批量路径 |
-| zlstack | `DPDK_QUEUES` / `APP_WORKERS` | 由脚本决定 | `scripts/start_dpdk.sh` 覆盖 DPDK 队列数与 App worker 数 |
+| zlstack | `DPDK_QUEUES` / `APP_WORKERS` | 由脚本决定 | `scripts/ops/start_dpdk.sh` 覆盖 DPDK 队列数与 App worker 数 |
 | zlwebserver | `[metrics].proc_dir` | 空（按后端取默认目录） | 指标/超时快照目录；优先级 TOML > `ZLWEBSERVER_RUN_DIR` > 默认 |
 | zlwebserver | `[tuning].h2_max_streams` | `0`（沿用编译期容量） | HTTP/2 运行时并发流上限，受编译期 `h2_max_streams`（≤128）约束 |
 | zlwebserver | `[tuning].zero_copy_tx` | `false` | 直接 UMEM 借出零拷贝发送；非 AF_XDP/DPDK 模式须关闭 |

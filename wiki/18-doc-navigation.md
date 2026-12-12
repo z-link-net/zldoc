@@ -57,7 +57,7 @@ done
 > 中文文档为权威版本；英文文档（当前仅 `JOINT_TEST_RUNBOOK_en.md`）是参考译文，可能滞后于中文版，两者冲突时以中文版为准。
 > 新增文档默认只写中文，避免双语维护成本。
 
-校验入口：`python3 zlstack/scripts/check_doc_links.py --status`——检查相对链接可达性，并报告**缺状态标记**的文档
+校验入口：`python3 zlstack/scripts/gate/check_doc_links.py --status`——检查相对链接可达性，并报告**缺状态标记**的文档
 （`README.md`/`INDEX.md` 豁免）。规则里还有两条常被踩的：目标以 `/` 结尾必须解析为目录；代码块内的链接不计。
 
 ## 4. 结论 → 权威源对照表（本页的核心用途）
@@ -66,9 +66,9 @@ done
 |----------------|-----------|-----------|
 | 跨进程结构体尺寸/偏移 | `zlstack-abi/src/*.zig` 的 `extern struct` + comptime 断言（[03](03-abi-contract.md)） | 任何文档里的字节数表格，包括 `docs/p0-*.md` |
 | IPC 命令码与语义 | `zlstack-abi/src/ipc.zig` 枚举 + `zlstack/src/ipc/` daemon 实现 | SDK 侧注释（SDK 是消费方，可能领先或滞后） |
-| 性能数字 | `zlstack/docs/dual-host-benchmark.md`（**1,687 行 / 24 个 H2**；§21 标 CURRENT） | ⚠️ `zlstack/test/dual-host-benchmark.md`（**同名不同文件**，HISTORICAL，命令不可复现）；`docs/pressure_testing_methodology.md` |
+| 性能数字 | `zlstack/docs/dual-host-benchmark.md`（**1,687 行 / 24 个 H2**；§21 标 CURRENT） | `docs/pressure_testing_methodology.md` |
 | 门禁阈值/回归判据 | `zlstack/scripts/baseline.json` + `benchmark_gate_lib.sh`（代码为准） | 脚本**头部注释**（`test_rate_1000.sh` 注释与代码不一致，[16](16-known-limitations.md) §5） |
-| 部署参数（capability/路径/绑定） | `zlstack/scripts/*.service` + `zlstack/src/config.zig` | `zlstack.toml`（部分键缺失，靠 env；且三处 offload 注释与值矛盾） |
+| 部署参数（capability/路径/绑定） | `zlstack/scripts/*.service.example` + `zlstack/src/config.zig` | `zlstack.toml`（部分键缺失，靠 env；且三处 offload 注释与值矛盾） |
 | 脚本清单与用途 | `zlstack/scripts/README.md`（`zlstack.sh list --check` 校验一致性） | 直接 `ls scripts/`（**94 个**脚本里有未登记项，且不含仓根脚本） |
 | 跨进程错误码与返回值语义 | `zlstack-abi/src/error.zig`（值）+ `include/zstack_abi.h` L95–108（C 宏）+ L703–712（6 条调用方策略）；下游解码见 [21](21-error-semantics.md) | ⚠️ `zlstack-abi/zig-out/include/zstack_abi.h`（构建产物旧副本，只有 7 个错误宏）；把负值当 errno 用（CLI 文案面向 POSIX errno，[21](21-error-semantics.md) §3.5） |
 | 配置项默认值 | `zlstack/src/config_types.zig` 结构体字段默认（生成物 `CONFIG_REFERENCE.md` 受 `--check` 门禁） | `zlstack.toml` 的注释文本 |
@@ -100,7 +100,7 @@ done
    `zldoc/.git` 存在。十个代码仓各自是独立仓库，**根 `docs/` 无版本控制**：没有 PR review、没有 `ci_gate`。
    后果：根 `docs/` 的链接只能靠手工验证（§7 第 5 条），且 `docs/`↔`zldoc/` 同名文档需注意版本差异（§5 第 4 条）。
 8. **`ci_gate.sh` 有 6 份，而且 zlink 的目录叫 `script/`（单数）**：`find . -name ci_gate.sh` → zlstack/zlcore/zlquic/zlstack-abi/zlstack-sdk 的 `scripts/` + **zlink 的 `script/`**。
-   规模差三倍以上（262 行/12 阶段 ↔ 71 行/5 阶段）。在 zlink 仓里敲 `./scripts/ci_gate.sh` 会直接 `No such file`；
+   规模差三倍以上（262 行/12 阶段 ↔ 71 行/5 阶段）。在 zlink 仓里敲 `./scripts/gate/ci_gate.sh` 会直接 `No such file`；
    引用“门禁”时必须带仓名——只有 zlstack 那份是跨仓门禁（[13](13-build-test-gates.md) §8）。
 9. **同名源码/索引文件多份，裸文件名会歧义**：`config.zig` 有 **9 份**（zlstack `src/`、zlink `src/core/`、zlcore `src/traits/`、
    zlwebserver `src/core/`、zlstack-abi `src/`、zlquic `src/`、zlbench `src/config/`、zldns `src/` 等）；
@@ -125,7 +125,7 @@ done
 
 ## 7. 维护本页的方法（新增文档时怎么不破坏它）
 
-1. 新文档**必须带状态行**，措辞沿用 §3 的五种标记；`python3 zlstack/scripts/check_doc_links.py --status` 会报缺失。
+1. 新文档**必须带状态行**，措辞沿用 §3 的五种标记；`python3 zlstack/scripts/gate/check_doc_links.py --status` 会报缺失。
 2. 跨仓结论写进 `zldoc/wiki/`，单仓细节写进该仓 `docs/wiki/`，并在生态层页面留一句指向；
    判据是**这条事实是否需要第二个仓库的证据才成立**。
 3. `zlstack` 的文档同步进 `zlstack/docs/INDEX.md`（它是唯一有强制索引惯例的仓）。
@@ -166,8 +166,8 @@ done
 |------|-----------------|
 | 各仓 MD 与 wiki 页数、入口命名 | §2 的 for 循环命令（实测输出即表） |
 | 状态标记五定义与语言约定 | `zlstack/docs/INDEX.md` L1–L13 |
-| 链接与状态校验工具及规则 | `zlstack/scripts/check_doc_links.py` docstring（`ROOT`/`DOC_DIR`/`EXEMPT_STATUS`、`--status`） |
-| 同名 benchmark 两份及行数 | `find . -name dual-host-benchmark.md -not -path '*/.zig-cache/*'`；`wc -l` → 534 / 1456；HISTORICAL 头见 `zlstack/test/dual-host-benchmark.md` L3–6 |
+| 链接与状态校验工具及规则 | `zlstack/scripts/gate/check_doc_links.py` docstring（`ROOT`/`DOC_DIR`/`EXEMPT_STATUS`、`--status`） |
+| 同名 benchmark 唯一权威版 | `find . -name dual-host-benchmark.md -not -path '*/.zig-cache/*'` → 仅 `zlstack/docs/` 权威版（旧 `test/` 历史记录已清理） |
 | **6 份 `ci_gate.sh` 与 zlink 的 `script/`（单数）** | `find . -name ci_gate.sh -not -path '*/.zig-cache/*'` → 6 条；行数 `wc -l` → 262/147/129/127/109/71 |
 | **9 份 `config.zig`、13 份 `build.zig`、5 份 `INDEX.md`** | `find . -name config.zig -path '*/src/*'` → 9；`find . -name build.zig` → 13（10 个代码仓 + 根 + `zlstack/vendor/toml` 等）；`find . -name INDEX.md` → 5（另 `index.md` 2 份）——均排除 `.zig-cache`/`zig-pkg` |
 | 反查索引的引用次数 | 对每个源文件在 `zldoc/wiki/*.md` 里统计**完整路径**（`<仓>/…`）的命中数后按页汇总 → 其余 22 页共 **234 个不同路径 / 470 次引用**（不含本页、不含裸名与前缀写法，故为下界；口径见 §7 脚注） |

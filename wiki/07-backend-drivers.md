@@ -197,7 +197,7 @@ virtio_user → net_virtio_user0,path=/dev/vhost-net,queues=1
 **构建门禁**：只有 `-Dbackend=dpdk` 才链接 libdpdk
 （[zlstack/build.zig](../../zlstack/build.zig) L135–183、L10–13 的 `linkSystemLibrary("dpdk")` +
 `addIncludePath` + `dummy.c`），默认 `tap` 路径根本不编译 DPDK 源码。
-CI 第 4 阶段跑 `scripts/check_dpdk_compile.sh`：无 libdpdk 时显式 `SKIP`，
+CI 第 4 阶段跑 `scripts/gate/check_dpdk_compile.sh`：无 libdpdk 时显式 `SKIP`，
 `--require-dpdk` 升级为硬失败（[AGENTS.md](../../zlstack/AGENTS.md) L55，见 [13](13-build-test-gates.md)）。
 
 DPDK 的定性分两层：**af_packet vdev 是默认/可回退路径**；**原生硬件 PMD（`net_ixgbe` + `vfio-pci`）

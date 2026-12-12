@@ -187,7 +187,7 @@ zig build test > ....stdout.log 2> ....stderr.log
 
 ## 6. 分层边界的三层审计（含到期日与棘轮）
 
-[scripts/audit_app_ipc_deps.sh](../../zlstack/scripts/audit_app_ipc_deps.sh) 的白名单设计：
+[scripts/gate/audit_app_ipc_deps.sh](../../zlstack/scripts/gate/audit_app_ipc_deps.sh) 的白名单设计：
 
 ```bash
 # zlink 是协议引擎实现。应用层/控制层/ABI 层不得直接 @import("zlink")；
@@ -214,8 +214,8 @@ KNOWN_BOUNDARY_VIOLATIONS  # 当前为空表：任何新增 @import("zlink") 落
 
 | 脚本 | 所在仓 | 检查内容 | 缺失并列 checkout 时 |
 |------|--------|----------|----------------------|
-| `zlstack/scripts/check_cli_daemon_key_contract.py` | zlstack（**检查 CLI**） | CLI 解析的每个遥测键在 daemon 侧都有出处；「CLI 解析但 daemon 从未输出的键会**静默读成 0** 并让健康判定报 HEALTHY」 | 降级 SKIP（写 `exit=0` 记录），不阻断单仓 CI |
-| `zlstack-cli/scripts/check_render_alias.py` | zlstack-cli（**被 zlstack 调用**：`zlstack/scripts/ci_gate.sh` L205–206 按 `${ZLSTACK_CLI_DIR:-../zlstack-cli}` 拼路径） | 同一条 print 复用格式化缓冲区 → 计数被后来者**覆写成残值** | 文件不存在则 SKIP（写 `exit=0`） |
+| `zlstack/scripts/gate/check_cli_daemon_key_contract.py` | zlstack（**检查 CLI**） | CLI 解析的每个遥测键在 daemon 侧都有出处；「CLI 解析但 daemon 从未输出的键会**静默读成 0** 并让健康判定报 HEALTHY」 | 降级 SKIP（写 `exit=0` 记录），不阻断单仓 CI |
+| `zlstack-cli/scripts/check_render_alias.py` | zlstack-cli（**被 zlstack 调用**：`zlstack/scripts/gate/ci_gate.sh` L205–206 按 `${ZLSTACK_CLI_DIR:-../zlstack-cli}` 拼路径） | 同一条 print 复用格式化缓冲区 → 计数被后来者**覆写成残值** | 文件不存在则 SKIP（写 `exit=0`） |
 | `zlstack-abi/tests/check_provider_matrix.py --strict` | zlstack-abi | **头文件声明的每个 `zstack_*` 运行时 API 至少被一个真实 provider 导出**（embedded: `zlstack/src/abi/zstack_exports.zig`；client: `zlstack-sdk/src/client.zig`）；头文件不得残留 `zlstack_<verb>(` 运行时声明；client-only 的零拷贝借用 5 件套必须由 client provider 提供 | sibling 缺失输出 SKIP 返回 0 |
 
 这三条正是 [11](11-sdk-and-cli-toolchain.md) §3「符号前缀契约」与 §8.5「stats.bin 镜像」的**可执行化**：
@@ -226,7 +226,7 @@ KNOWN_BOUNDARY_VIOLATIONS  # 当前为空表：任何新增 @import("zlink") 落
 
 | 仓 | 本地门禁 | 步骤数 | GitHub workflow | 关键外部依赖 |
 |----|----------|--------|-----------------|--------------|
-| zlstack | `scripts/ci_gate.sh` | **12**（+4 可选联网） | `ci.yml`（含 audit、ReleaseSafe 构建、DPDK gate） | python3、可选 libdpdk |
+| zlstack | `scripts/gate/ci_gate.sh` | **12**（+4 可选联网） | `ci.yml`（含 audit、ReleaseSafe 构建、DPDK gate） | python3、可选 libdpdk |
 | zlcore | `scripts/ci_gate.sh` | **5** | `ci.yml` → 调 ci_gate | — |
 | zlstack-abi | `scripts/ci_gate.sh` | **6** | `abi-ci.yml`（`test-abi-c` + provider matrix） | C 编译器、python3 |
 | zlstack-sdk | `scripts/ci_gate.sh` | **8** | ❌ **无 workflow** | cargo、go、node、cmake |
@@ -263,11 +263,11 @@ zlbench 与 zlwebserver 没有 `ci_gate.sh`：前者靠 `ci/curl_perf_gate.sh`�
 cd /root/work1/z-link-net
 zig fmt --check <改动仓>/src                       # 但只有 2 个仓把它接进了门禁，见下表
 zig build test-build-options                        # 根选项抵达性（含 witness）
-cd zlcore  && ./scripts/ci_gate.sh && cd ..         # 5 段（Step 1 就是 fmt）
-cd zlstack && ./scripts/ci_gate.sh && cd ..         # 12 阶段；改了 ABI/键名/文档必须过
-cd zlstack-abi && ./scripts/ci_gate.sh && cd ..     # 6 步：布局断言 + provider 符号矩阵
+cd zlcore  && ./scripts/gate/ci_gate.sh && cd ..         # 5 段（Step 1 就是 fmt）
+cd zlstack && ./scripts/gate/ci_gate.sh && cd ..         # 12 阶段；改了 ABI/键名/文档必须过
+cd zlstack-abi && ./scripts/gate/ci_gate.sh && cd ..     # 6 步：布局断言 + provider 符号矩阵
 cd zlink && ./script/ci_gate.sh && cd ..            # 注意目录是 script/（单数）；8 离线段
-cd zlquic && ./scripts/ci_gate.sh && cd ..          # 9 步（含 fmt 与配置接线审计）
+cd zlquic && ./scripts/gate/ci_gate.sh && cd ..          # 9 步（含 fmt 与配置接线审计）
 zig build test-all                                  # 10 仓全量（口径见 §4）
 ```
 
@@ -309,8 +309,8 @@ zig build test-all                                  # 10 仓全量（口径见 �
 - 规模与测试数：`grep -rn '^test "' <repo>/src <repo>/tests | wc -l` 与
   `find <repo>/src -name '*.zig' | xargs wc -l`（2026-12-11 实测，合计 2,737 / 932 / 260,729）；
   静态声明数与实测执行数的差异见 §4 与 `zlink/docs/wiki/10-build-testing.md` §5。
-- 12 阶段与退出码：`zlstack/scripts/ci_gate.sh` L1–262（含 L34–57 finish/run_stage、L66–68 shrink guard、L96–103 负向断言、L108–127 DPDK、L192–219 CLI 契约）。
-- 边界审计：`zlstack/scripts/audit_app_ipc_deps.sh` L50–80、L112–165（7 目录 + 4 路径 + 到期日 + 棘轮）。
+- 12 阶段与退出码：`zlstack/scripts/gate/ci_gate.sh` L1–262（含 L34–57 finish/run_stage、L66–68 shrink guard、L96–103 负向断言、L108–127 DPDK、L192–219 CLI 契约）。
+- 边界审计：`zlstack/scripts/gate/audit_app_ipc_deps.sh` L50–80、L112–165（7 目录 + 4 路径 + 到期日 + 棘轮）。
 - 跨仓契约：`zlstack-abi/tests/check_provider_matrix.py` L1–20 docstring；`zlstack-abi/scripts/ci_gate.sh` L68–106（6 步）；
   `zlcore/scripts/ci_gate.sh`；`zlstack-sdk/scripts/ci_gate.sh` GATE 1/3。
 - CI 覆盖：各仓 `.github/workflows/`（2026-12-11 实测 10 个代码仓均有；zlstack-abi 为 `abi-ci.yml`）+ `grep 'run: '` 逐步取回；

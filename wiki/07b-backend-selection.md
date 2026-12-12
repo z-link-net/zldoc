@@ -84,7 +84,7 @@ DPDK 模式误触 UMEM Lend 零拷贝通道导致 error.BadFd：
 
 ## 5. 部署前置对比（照抄即可用）
 
-`scripts/start_dpdk.sh` 与 `scripts/start_af_xdp.sh` 的实际动作差异，比任何形容词都清楚：
+`scripts/ops/start_dpdk.sh` 与 `scripts/ops/start_af_xdp.sh` 的实际动作差异，比任何形容词都清楚：
 
 | 步骤 | DPDK（`--pmd`，默认；`--vdev` 可选） | AF_XDP |
 |------|--------------------------------------|--------|
@@ -93,7 +93,7 @@ DPDK 模式误触 UMEM Lend 零拷贝通道导致 error.BadFd：
 | 内核网络栈调优 | 不需要（口已归 vfio） | 仍下发一批 `sysctl`：`net.core.netdev_max_backlog=65536`、`rmem_max/wmem_max=64MB`、`netdev_budget=1200`、`tcp_rmem/tcp_wmem`，并 `net.ipv6.conf.$IFACE.disable_ipv6=1` |
 | 清理 | `stop` 时 `rm -f /dev/hugepages/zlstack_shm_pool_*`，并检测若网卡在 `vfio-pci` 则 **`dpdk-devbind.py --bind=ixgbe` 恢复内核驱动** + `ip link set up`（脚本 L48–53） | 同样清 `/dev/hugepages/zlstack_shm_pool_*`，并把 `nr_hugepages` 复位为 0（L425–439） |
 | 自检 | `dpdk_connectivity_check` | `bpftool net list`（脚本 L277/L465 用于确认 XDP 挂载与卸载干净） |
-| 回归入口 | `scripts/regression_test_dpdk.sh`（完整/`--no-build`/`--test-only`/`--stress`，**独立退出码**：0 全通过、1 构建失败、2 启动失败、3 连通性失败、4 压测未达标）；`scripts/check_dpdk_compile.sh` | `start_af_xdp.sh` / `start_af_xdp_multi.sh` + 回归矩阵（[13](13-build-test-gates.md)） |
+| 回归入口 | `scripts/gate/regression_test_dpdk.sh`（完整/`--no-build`/`--test-only`/`--stress`，**独立退出码**：0 全通过、1 构建失败、2 启动失败、3 连通性失败、4 压测未达标）；`scripts/gate/check_dpdk_compile.sh` | `start_af_xdp.sh` / `start_af_xdp_multi.sh` + 回归矩阵（[13](13-build-test-gates.md)） |
 
 > `enable_unsafe_noiommu_mode=1` 是 DPDK 原生 PMD 的**明确安全让步**：无 IOMMU 隔离时任意 DPDK 进程可 DMA 到任意物理内存。
 > 生产环境要么开 IOMMU/VT-d 并走 vfio 带隔离模式，要么用 AF_XDP。详见 [18-安全边界](17-security-boundaries.md)。
@@ -139,10 +139,10 @@ DPDK 模式误触 UMEM Lend 零拷贝通道导致 error.BadFd：
 ### 6.3 复现命令（摘自 §23 四）
 
 ```bash
-./scripts/run_stepped_bench.sh 8080 10 "1200,3000,6000" 3 http 2      # H1 阶梯
-./scripts/run_6ip_h2_bench.sh 8443 10 50 20 https                      # H2+TLS 300 conn / 6000 streams
-./scripts/run_6ip_h3_bench.sh 10 20 20                                 # H3 120 conn / 2400 streams
-USE_ZLBENCH=0 ./scripts/run_6ip_multi_bench.sh 8443 10 100 2 https     # H1+TLS
+./scripts/bench/http/run_stepped_bench.sh 8080 10 "1200,3000,6000" 3 http 2      # H1 阶梯
+./scripts/bench/h2h3/run_6ip_h2_bench.sh 8443 10 50 20 https                      # H2+TLS 300 conn / 6000 streams
+./scripts/bench/h2h3/run_6ip_h3_bench.sh 10 20 20                                 # H3 120 conn / 2400 streams
+USE_ZLBENCH=0 ./scripts/bench/http/run_6ip_multi_bench.sh 8443 10 100 2 https     # H1+TLS
 ```
 
 ## 7. 选型决策表
@@ -185,7 +185,7 @@ USE_ZLBENCH=0 ./scripts/run_6ip_multi_bench.sh 8443 10 100 2 https     # H1+TLS
 - 内核门槛：`zlstack/README.md` L81；`backend/af_xdp/ring_init.zig` L13/L29；`main.zig` L520/L1434。
 - 零拷贝三档与 fail-closed：`af_xdp/real_mode_helpers.zig` L92–125；`config.zig` L234–306（`af_xdp_zc_policy = .prefer`）。
 - UMEM 借出守卫：`ipc/uds/register.zig` L66–84；故障与修复记录 `docs/dual-host-benchmark.md` §23 根因 1/2/3（L1288–1297）。
-- RSS 一致性：`dpdk/dummy.c` 头部 `zl_default_rss_key` 注释；`dpdk/queue.zig` L54–55；`scripts/start_af_xdp.sh` L129–140；`af_xdp/main.zig` L248–251。
-- 部署前置：`scripts/start_dpdk.sh` L2–95、`scripts/start_af_xdp.sh` L101–183/L277/L425–439、`scripts/regression_test_dpdk.sh` L1–20（退出码 0/1/2/3/4）。
+- RSS 一致性：`dpdk/dummy.c` 头部 `zl_default_rss_key` 注释；`dpdk/queue.zig` L54–55；`scripts/ops/start_af_xdp.sh` L129–140；`af_xdp/main.zig` L248–251。
+- 部署前置：`scripts/ops/start_dpdk.sh` L2–95、`scripts/ops/start_af_xdp.sh` L101–183/L277/L425–439、`scripts/gate/regression_test_dpdk.sh` L1–20（退出码 0/1/2/3/4）。
 - 构建门：`zlstack/build.zig` L10–13、L30–31、L135–136、L160–190（`dpdk_connectivity_check` 产物）；`src/dpdk_connectivity_check.zig` L1–30。
 - 实测数据：`zlstack/docs/dual-host-benchmark.md` §20（L685–761，含测试模式定义 L702–703）与 §23（L1284–1360，含复现命令）。
