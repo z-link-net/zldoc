@@ -109,7 +109,7 @@
 
 - 工作区总览：[../../README.md](../../README.md)
 - 跨模块文档索引：[../../docs/INDEX.md](../../docs/INDEX.md)
-- 三层架构边界（早期版本）：[../cross-project-alignment.md](../cross-project-alignment.md)、[../../docs/cross-project-alignment.md](../../docs/cross-project-alignment.md)
+- 三层架构边界（早期版本）：[../../docs/cross-project-alignment.md](../../docs/cross-project-alignment.md)
 - 回归测试指南：[构建与测试门禁](13-build-test-gates.md)
 - zlstack 配置字段手册（机器生成，单仓权威）：[../../zlstack/docs/CONFIG_REFERENCE.md](../../zlstack/docs/CONFIG_REFERENCE.md)
 

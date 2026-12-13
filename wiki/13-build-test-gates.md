@@ -246,7 +246,7 @@ zlink 的构建步骤本身覆盖面最广（`build.zig` L55–272）：
 **`script/`（单数）**。它们**各管自己的仓**，规模差三倍以上（262 行/12 阶段 ↔ 71 行/5 阶段）。
 zlstack 那一份的特殊性在于**只有它做跨仓检查**（阶段 6 边界审计、阶段 9 配置参考新鲜度、阶段 10 文档链接、
 阶段 12 跨仓键名契约），所以它是**生态级**门禁；其余五份是**仓内**门禁。
-zlbench 与 zlwebserver 没有 `ci_gate.sh`：前者靠 `ci/curl_perf_gate.sh`（性能 SLA，非功能正确性）与
+zlbench 与 zlwebserver 没有 `ci_gate.sh`：前者靠 `POST /api/v1/benchmark` 的 SLA 判定（性能 SLA，非功能正确性）与
 `scripts/test_*.sh` 五个脚本 + `scripts/test_cli_gate.py`；后者只有 `scripts/proxy_e2e_check.sh`。
 另有两个易误读点：zlink 的阶段 **4b/4d 用 `run_stage_soft`（软门禁，失败不阻断）**，
 而阶段 5/6（性能）默认不跑（需 `DO_PERF=1` / `DO_PERF_RELEASE=1`）；zlcore 的门禁**没有 `step` 函数**，

@@ -87,10 +87,10 @@ done
 3. **根 `docs/INDEX.md` 已精简为 4 条入口**：项目 Wiki、架构与依赖、跨项目接口对齐、错误语义；
    不再链向空目录，但也**没有**列出 zlcore / zlstack-abi / zlbench / zldns 的仓内入口。
    跨仓工作仍应直接进 [18](18-doc-navigation.md) §2 的逐仓表。
-4. **`cross-project-alignment.md` 在 `docs/` 与 `zldoc/` 各有一份**：`zldoc/cross-project-alignment.md`
-   是早期版本（三层架构边界），已被 [02-分层架构与依赖方向](02-architecture-and-dependencies.md) 替代。
-   `zldoc/` 下的 `pressure_testing_methodology.md`、`regression-test-guide.md` **已删除**，
-   仅 `docs/` 保留权威版本。**引用时优先用 `docs/` 版本。**
+4. **`cross-project-alignment.md` 只在 `docs/` 保留一份**：`zldoc/cross-project-alignment.md`（早期三层架构边界）
+   **已删除**，其内容已被 [02-分层架构与依赖方向](02-architecture-and-dependencies.md) 替代。
+   `zldoc/` 下的 `pressure_testing_methodology.md`、`regression-test-guide.md` **也已删除**，
+   仅 `docs/` 保留权威版本。**引用时统一用 `docs/` 版本。**
    （历史记录：曾经三份同名文档双份存在，`zldoc/` 副本缺状态横幅导致 `HISTORICAL` 警告丢失，已清理。）
 5. **`zlstack/.qoder/repowiki/` 是自动生成的中文 wiki**（多层目录），
    与 `zlstack/docs/wiki/`（人工维护，22 页）主题大量重名。
@@ -104,7 +104,7 @@ done
    引用“门禁”时必须带仓名——只有 zlstack 那份是跨仓门禁（[13](13-build-test-gates.md) §8）。
 9. **同名源码/索引文件多份，裸文件名会歧义**：`config.zig` 有 **9 份**（zlstack `src/`、zlink `src/core/`、zlcore `src/traits/`、
    zlwebserver `src/core/`、zlstack-abi `src/`、zlquic `src/`、zlbench `src/config/`、zldns `src/` 等）；
-   `build.zig` **13 份**（10 个代码仓 + 根工作区 + `zlstack/vendor/toml` 等）；
+   `build.zig` **11 份**（10 个代码仓 + 根工作区）；
    `INDEX.md` **5 份**，另有小写 `index.md` **2 份**。
    本 Wiki 的约定是：**省略仓前缀时指 zlstack**；涉到第二个仓时必须写全路径。
    搜代码时先 `find . -name config.zig -not -path '*/.zig-cache/*'` 看清有哪几份，否则极易改错仓。
@@ -169,11 +169,11 @@ done
 | 链接与状态校验工具及规则 | `zlstack/scripts/gate/check_doc_links.py` docstring（`ROOT`/`DOC_DIR`/`EXEMPT_STATUS`、`--status`） |
 | 同名 benchmark 唯一权威版 | `find . -name dual-host-benchmark.md -not -path '*/.zig-cache/*'` → 仅 `zlstack/docs/` 权威版（旧 `test/` 历史记录已清理） |
 | **6 份 `ci_gate.sh` 与 zlink 的 `script/`（单数）** | `find . -name ci_gate.sh -not -path '*/.zig-cache/*'` → 6 条；行数 `wc -l` → 262/147/129/127/109/71 |
-| **9 份 `config.zig`、13 份 `build.zig`、5 份 `INDEX.md`** | `find . -name config.zig -path '*/src/*'` → 9；`find . -name build.zig` → 13（10 个代码仓 + 根 + `zlstack/vendor/toml` 等）；`find . -name INDEX.md` → 5（另 `index.md` 2 份）——均排除 `.zig-cache`/`zig-pkg` |
+| **9 份 `config.zig`、11 份 `build.zig`、5 份 `INDEX.md`** | `find . -name config.zig -path '*/src/*'` → 9；`find . -name build.zig` → 11（10 个代码仓 + 根）；`find . -name INDEX.md` → 5（另 `index.md` 2 份）——均排除 `.zig-cache`/`zig-pkg` |
 | 反查索引的引用次数 | 对每个源文件在 `zldoc/wiki/*.md` 里统计**完整路径**（`<仓>/…`）的命中数后按页汇总 → 其余 22 页共 **234 个不同路径 / 470 次引用**（不含本页、不含裸名与前缀写法，故为下界；口径见 §7 脚注） |
 | `## 10` 重复、25 个 H2、仅 §21 标 CURRENT | `grep -oE '^## [0-9]+' zlstack/docs/dual-host-benchmark.md \| sort \| uniq -d`；`grep -c '^## '` → 25；L1064 |
 | 根 INDEX 死链与缺三仓导航 | `docs/INDEX.md` 第三节；`[ -e zlstack/plans/README.md ]` → 不存在，`ls -la zlstack/plans` → 空目录 |
-| `zldoc/` 副本已删除 | `ls zldoc/pressure_testing_methodology.md zldoc/regression-test-guide.md` → `No such file`（已清理）；仅 `zldoc/cross-project-alignment.md` 保留为早期版本，已被 [02](02-architecture-and-dependencies.md) 替代 |
+| `zldoc/` 冗余副本已删除 | `ls zldoc/pressure_testing_methodology.md zldoc/regression-test-guide.md zldoc/cross-project-alignment.md` → `No such file`（均已清理）；`cross-project-alignment` 权威版本仅在 `docs/`
 | `.qoder/repowiki` 规模 | `find zlstack/.qoder/repowiki -type f \| wc -l` → 163 |
 | 根目录不是 git 仓库 | `cd /root/work1/z-link-net && git status` → `fatal: not a git repository`；十仓各自有 `.git` |
 | 链接与四维文档校验 | 临时脚本（已删除）：按 `check_doc_links.py` 规则但 `ROOT` 改为工作区根、`DOC_DIR` 改为 `zldoc/wiki` → `total=800 ok=800 broken=0`；跨页 `§` 引用存活性检查 → `checked=260 problems=0`；反引号内源码路径可解析性 → `checked=506 unresolved=4`（4 个均为**有意引用不存在的路径**：已删除的 scratch 目录里的脚本、作为死链案例被引用的 plans/README.md（两页）、测试用例中的路径字面量（上页 §6.1 已引））；表格列数一致性（只数**未转义**竖线）与代码围栏配对 → 0 问题 |

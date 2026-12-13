@@ -130,7 +130,7 @@ vips = ["192.168.2.36", "192.168.2.37"]
 | `GET /api/status`、`/api/cluster(/nodes)` | 引擎与集群健康 |
 | `/api/start`、`/api/stop`（旧路径） | 兼容别名，与 `/api/v1/*` 并存 |
 
-CI 侧的门禁契约极简（[ci/curl_perf_gate.sh](../../zlbench/ci/curl_perf_gate.sh)）：
+CI 侧的门禁契约极简：直接 `POST /api/v1/benchmark`（原 `zlbench/ci/` 下的脚本与流水线模板已移除）：
 
 ```bash
 curl -X POST "${ZLBENCH_HOST}/api/v1/benchmark" -d '{
@@ -141,7 +141,7 @@ curl -X POST "${ZLBENCH_HOST}/api/v1/benchmark" -d '{
 ```
 
 - **默认目标写死在这套内网 IP**（`ZLBENCH_HOST=http://192.168.2.149:8091`、`TARGET_URL=http://192.168.2.148:8080/`），
-  全部可用环境变量覆盖；`.github/workflows`、`.gitlab-ci-perf-gate.yml` 是同一条 curl 的两个流水线封装。
+  全部可用环境变量覆盖；流水线侧按上例直接 curl 该端点即可，仓库不再附带 CI 模板。
 - SLA **三元组**（`max_p99_ms / min_qps / max_error_rate`）+ 本地 `[baseline]` 回归三元组，
   是生态里唯一把"性能退化"变成**可判真伪的布尔量**的机制。
 
@@ -238,7 +238,7 @@ build.zig L70 还专门写了一段"新人往往先去翻 zlquic 源码"的三�
 - 引擎与场景：`src/engine/*`、`src/proto/*`、`src/scenarios/*` 文件清单（`find` 实测）；`proto/http_request.zig` 头注释；README「平台架构全景」目录树与口径说明。
 - 度量与报告：`src/{stats,report}/*` 清单；`grep -rn '^test "' src | wc -l` → 201。
 - 集群：`src/orchestrator/*.zig` 头注释；`zlbench.toml`（`[target]/[cluster]/[[cluster.generators]]/[ladder]/[soak]/[sla]/[baseline]` 全文）；`zlbench_jobs.jsonl`（12 行）；`src/agent/agent.zig`（9091、任务槽上限 16 见其 wiki 12 §6）。
-- API 与门禁：`src/webui/routes.zig` L96–146、L413–415、L535–537、L837；`ci/curl_perf_gate.sh` L1–45；`ci/github-action-perf-gate.yml` L9–21；`ci/gitlab-ci-perf-gate.yml`。
+- API 与门禁：`src/webui/routes.zig` L96–146、L413–415、L535–537、L837；`POST /api/v1/benchmark` 的 200/412 判定。
 - 安全：`src/security/guard.zig` L1–40；`scripts/test_controlplane_security.sh`；CI 步骤 `.github/workflows/ci.yml` L36–98。
 - 分发与降级：`zlstack/scripts/run_6ip_{multi,h2,h3}_bench.sh` L32–82（`USE_ZLBENCH` 与 `sync_zlbench_to`）。
 - 限制条目：`zlbench/docs/wiki/12-known-limitations.md` §1–§10。

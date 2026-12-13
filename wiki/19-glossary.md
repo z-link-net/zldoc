@@ -125,7 +125,7 @@ done
 | 术语 | 定义 | 陷阱 |
 |------|------|------|
 | **QPS / Requests/sec** | 单位时间**成功完成**的请求数 | wrk 与 zlbench 统计口径不同；`USE_ZLBENCH=0` 降级 wrk 后不可与 zlbench 数据同表（[16](16-known-limitations.md) §4.4） |
-| **RPS** | 同义，但 `curl_perf_gate.sh` 语境指**固定速率**测试的目标速率（§19 的 451 RPS 事故即"发压端被限速"） | 看到 RPS 先确认是"目标速率"还是"实测吞吐" |
+| **RPS** | 同义，但 `POST /api/v1/benchmark` 门禁语境指**固定速率**测试的目标速率（§19 的 451 RPS 事故即"发压端被限速"） | 看到 RPS 先确认是"目标速率"还是"实测吞吐" |
 | **P50/P99/P99.9** | 延迟分位数；zlbench 用 **ddsketch** 可合并草图估算 | 分位数是**估算**，样本不足时高位数抖动大；`verify_qps_sample` 要求 p99 非空非零 |
 | **error rate** | `errors*100/requests`，且必须按 connect/read/write/timeout **分桶** | `verify_result_accounting` 校验报告自洽性（±0.05）；总错误率会掩盖"只有 connect 失败"这类结构性问题 |
 | **concurrency** | 并发连接数（不是连接总数）；容量测试按 `10k/20k/50k/75k/100k/131k` 梯度 | 与 App 数交叉时口径会变：`baseline.json` 的 5k/10k 是 1-App、20k+ 是 4-App（[16](16-known-limitations.md) §5.5） |

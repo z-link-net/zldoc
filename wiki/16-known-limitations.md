@@ -56,7 +56,7 @@
 | 3.6 | **zlquic native 引擎只覆盖 QUIC v1 的子集** | 默认 `-Dengine=native` 已可构建并作为主引擎；但只处理 QUIC v1，不支持 DATAGRAM（RFC 9221，且不宣告 `max_datagram_frame_size`）、0-RTT、QUIC v2/draft。hybrid（ngtcp2）作为可选回退 | [10](10-applications.md) §6、[zlquic 14-Protocol-Compliance](../../zlquic/docs/wiki/14-Protocol-Compliance.md) |
 | 3.7 | **zlquic `src/lib.zig` 末尾的“已删除死模块”注释已滞后** | 注释仍写 `native_engine.zig` 不存在、实际引擎只有 ngtcp2；而 `engine/native/` 已是默认实现 | 以源码目录与 `build.zig` 为准，不要把该注释当作引擎现状 |
 | 3.8 | **zlbench `transaction` 场景是原型** | `src/scenarios/transaction.zig`（会话级多步上下文串联），Roadmap 项，**不入门禁**（[12](12-zlbench-verification.md) §3） | |
-| 3.9 | **HTTP/3 在压测侧不纳入硬门禁** | zlbench wiki [12 §1](../../zlbench/docs/wiki/12-known-limitations.md) 标 H3 为实验性；`curl_perf_gate.sh` 的 SLA 门禁面向 HTTP/1.1 目标 | H3 数据只能作为观测，不能作为回归依据 |
+| 3.9 | **HTTP/3 在压测侧不纳入硬门禁** | zlbench wiki [12 §1](../../zlbench/docs/wiki/12-known-limitations.md) 标 H3 为实验性；`/api/v1/benchmark` 的 SLA 门禁面向 HTTP/1.1 目标 | H3 数据只能作为观测，不能作为回归依据 |
 | 3.10 | **DoS 防护只覆盖 SYN；UDP/ICMP 限流零调用，两个字段无人读**（P2，其中能力清单部分为 P0 误导） | `zlink/src/core/dos_protection.zig` 头部列出「速率限制 / 连接超时 / 资源耗尽保护 / SYN Flood 防护」四项，但：`allowSyn` **真在热路径**（`core/tcp/engine_tcp.zig` L1835/L1841/L2257/L2383）；`allowUdp` L145 / `allowIcmp` L155 **全仓零调用点**；`max_connections_per_ip = 100`（L55）与 `enable_syn_cookie = true`（L51）**仅出现在定义行**（全仓 grep 无读取点） | 单 IP 连接数上限、SYN Cookie 开关、UDP/ICMP 速率都**不生效**；不能把“有 dos_protection 模块”读成“四维 DoS 防护已到位”（[17](17-security-boundaries.md) §6.2） |
 | 3.11 | **DoS 阈值运维不可调**（P2） | `DosProtector.init(.{})` 用结构体默认值（`max_syn_per_sec=200_000`、`max_half_open_connections=1024`）；zlstack 侧 grep 得 **零个**这些字段名，也没有 `EngineConfig` 传递入口 | `ZLSTACK_*` 通用 env 覆盖只作用于 `zlstack/src/config.zig` 的 `Config` 字段（[15](15-operations-runbook.md) §6），所以半开阈值无法随机型/流量调；面临不匹配的 SYN 洪泛时只能重编译 |
 | 3.12 | **`authenticatePeer` 注释与实现不一致**（P0 误导，安全面） | `zlstack/src/ipc/uds/server.zig` L119–150：文档注释写「仅允许同 UID 进程连接（**root 可连任意**）」，但函数体只比 `cred.uid != my_uid`，**无 `uid == 0` 例外分支** | 实现是**更严**的（root 连不上非 root daemon），不构成漏洞，但会误导接入方与排障者——“我是 root 为什么被拒”。同时该方法**只有数据面 accept 一个调用点**（L237），管理面未复用（[17](17-security-boundaries.md) §3–4） |
@@ -94,7 +94,7 @@
 | 5.7 | **SOAK 的 `TARGET` 项不能被读成已完成** | 文档头即声明「不代表已完成 48 小时实测」；第八节 TARGET 列表明确：不是持续满负载、drop/ring/metrics 尚未实现硬件差值与 TX/CQ/SHM 守恒裁决、`kill -9` 测试未证明持有过真实连接与 SHM 借出、只用单 `LOADGEN_IP`、TLS 协商版本与 `XDP_TOTAL` 仍缺原始证据、Prometheus 是每轮快照非连续时序 |
 | 5.8 | **静态 test 声明数 ≠ 运行用例数** | 全生态 `^test "` 静态 **2,696** 条（10 仓 `src/`，另 29 个匿名块），而各仓 `zig build test` 的实际执行数受条件编译与 skip 影响。任何“测试数量”引用需说明口径（[13](13-build-test-gates.md) §4、[19](19-glossary.md) §3） |
 | 5.9 | **发压端饱和时"上限未测到"** | §19 单 App 20k 档 `App CPU 100%（单核饱和）`→ 42,301 QPS 是单核算力天花板；判定能力在 `zlbench/src/stats/saturation.zig`（[12](12-zlbench-verification.md) §4） |
-| 5.10 | **`cross-project-alignment.md` 在 `docs/` 与 `zldoc/` 双份存在** | `zldoc/cross-project-alignment.md` 是早期版本（三层架构边界），已被 [02-分层架构与依赖方向](02-architecture-and-dependencies.md) 替代；`docs/cross-project-alignment.md` 保留为历史参照。`zldoc/` 下的 `pressure_testing_methodology.md`、`regression-test-guide.md` 已删除，仅 `docs/` 保留权威版本（[18](18-doc-navigation.md) §5.4） |
+| 5.10 | **`cross-project-alignment.md` 曾双份存在（已清理）** | `zldoc/cross-project-alignment.md` 早期版本（三层架构边界）已被 [02-分层架构与依赖方向](02-architecture-and-dependencies.md) 替代，现**已删除**；`docs/cross-project-alignment.md` 为唯一权威。`zldoc/` 下的 `pressure_testing_methodology.md`、`regression-test-guide.md` 同样已删除（[18](18-doc-navigation.md) §5.4） |
 
 ## 6. P0/P1：运维与部署面的真实断链
 

@@ -9,7 +9,7 @@
 
 | 项目 | 层 | 语言 | `src/` 规模¹ | 主要产物 | 直接依赖（build.zig.zon） | 自有 Wiki |
 |------|----|------|-------------|----------|---------------------------|-----------|
-| [zlstack](../../zlstack/) | 运行时 + 驱动 | Zig | 358 文件 / 101,343 行 / 899 测试声明 | `zlstackd`、`zlstack`(lib)、`zlstat-bin`、`dpdk_connectivity_check` + 可选 bench/probe | `zlink`、`zlstack-abi`、`vendor/toml` | [docs/wiki/Home.md](../../zlstack/docs/wiki/Home.md)（22 页） |
+| [zlstack](../../zlstack/) | 运行时 + 驱动 | Zig | 358 文件 / 101,343 行 / 899 测试声明 | `zlstackd`、`zlstack`(lib)、`zlstat-bin`、`dpdk_connectivity_check` + 可选 bench/probe | `zlink`、`zlstack-abi`、`zig-toml`（远程） | [docs/wiki/Home.md](../../zlstack/docs/wiki/Home.md)（22 页） |
 | [zlink](../../zlink/) | 协议引擎 | Zig | 92 / 33,892 / 305 | `zlink`(lib)、`zlink-demo`、`benchmark_tcp`/`benchmark_udp` 等 bench、`zlink-fuzz-asan` | 无（仅 `std`） | [docs/wiki/Home.md](../../zlink/docs/wiki/Home.md)（23 页） |
 | [zlcore](../../zlcore/) | 门面 / 抽象 | Zig | 94 / 30,418 / 273 | `zlcore`(lib) | `zlstack-abi`、`zlquic` | [docs/wiki/index.md](../../zlcore/docs/wiki/index.md)（19 页） |
 | [zlwebserver](../../zlwebserver/) | 应用 | Zig | 114 / 23,920 / 285 | `zlwebserver` | `zlcore`（2026-12 起不再直接依赖/链接 `zlstack`、`zlquic`） | [docs/wiki/Home.md](../../zlwebserver/docs/wiki/Home.md)（27 页） |
@@ -73,7 +73,7 @@
 | [docs/](../../docs/) | 文档 | 工作区根跨模块文档索引（[INDEX.md](../../docs/INDEX.md)） |
 | `zlbench_head/`（已移除） | 参照副本 | 历史参照副本，已从工作区移除，不纳入规模统计与依赖图 |
 | [zlchaos/](../../zlchaos/) | 混沌/故障编排 | 场景、拓扑与校验脚本集合，不是 Zig 构建产物，也不进入根 `build.zig` 编排 |
-| `zig-pkg/toml-0.3.0-*` | 第三方包 | TOML 解析器（各仓以本地路径或 `vendor/toml` 方式引用） |
+| `zig-pkg/toml-0.3.0-*` | 第三方包 | TOML 解析器（`zlstack` / `zldns` 通过 `build.zig.zon` 锁定远程 tarball 哈希） |
 | `zlstack/zlink`、`zlstack/zlcore` … | 符号链接 | zlstack 仓库内为方便跨仓阅读建立的链接，不是独立项目 |
 
 > 复现：`ls -l zlstack/ | grep '\->'`。
