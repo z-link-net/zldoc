@@ -204,7 +204,7 @@ pub const DEFAULT_SOCK_PATH = abi.contract.paths.mgmt;
 2026-12 新增：`sysctl` 支持查询与动态调整运行时参数（区分 `runtime` 可热改与 `restart_required`），
 `completion` 由 `COMMANDS` 生成 bash/zsh/fish 补全；JSON 模式新增结构化错误输出。
 
-视图实现散在 `src/views/` 的 17 个文件里（`top/flow(nic)/pipeline/tx/drop/capacity/ss/workers/ioplane/latency/diag/doctor/bpfstate/capacity/connstats/ringdepth/ccstats/common`），
+视图实现散在 `src/views/` 的 17 个文件里（`top/flow(nic)/pipeline/tx/drop/capacity/ss/workers/io_plane/latency/diag/doctor/bpf_state/capacity/conn_stats/ring_depth/cc_stats/common`），
 渲染与阈值分离（`thresholds.zig` 214 行、`format.zig` 386 行、`watch_diff.zig` 450 行）。
 
 ### 8.3 退出码契约（README 承诺，脚本可依赖）

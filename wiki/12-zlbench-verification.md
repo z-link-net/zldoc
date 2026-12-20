@@ -73,7 +73,7 @@ src/proto/   hpack.zig  qpack.zig(+qpack_dyn)  protobuf.zig  websocket_frame.zig
 src/stats/  ddsketch.zig   分位数估计（无界基数下的 P50/P90/P99）
             metrics.zig    指标聚合（17 条测试，全仓第二）
             saturation.zig 发压端自身饱和判定           ← 关键
-            procsample.zig /proc 采样（CPU/内存/fd）
+            proc_sample.zig /proc 采样（CPU/内存/fd）
             environ.zig    运行环境快照                ← 数据可溯源
             time.zig      时钟口径
 src/report/ csv | html | markdown | prometheus | timeseries | report
@@ -89,7 +89,7 @@ src/report/ csv | html | markdown | prometheus | timeseries | report
 
 ```text
 src/orchestrator/  cluster.zig        节点发现、SSH 自动部署、6-IP 分布式发流
-                   agent_cluster.zig  500+ 发压机 T0 纳秒屏障广播调度 + 指标流式聚合
+                   cluster_manager.zig  500+ 发压机 T0 纳秒屏障广播调度 + 指标流式聚合
                    remote_exec.zig    ssh/scp 引号唯一来源 + 远端失败诊断（stderr/exit 码回传）
 src/agent/agent.zig  常驻 Agent：监听 9091，多任务槽并发（上限 16）
 ```

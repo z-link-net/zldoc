@@ -23,9 +23,9 @@
 | `encrypted.zig` / `http1.zig` | DoH/DoT 加密上游、HTTP/1.1 封装 |
 | `tls_client.zig` / `tls_server.zig` | 纯 Zig TLS 1.3 客户端/服务端 |
 | `quic_client.zig` / `quic_server.zig` | DoQ 客户端/服务端（zlquic native 引擎） |
-| `cache.zig` / `certgen.zig` | 跨进程正缓存、自签/ML-DSA 证书生成 |
+| `cache.zig` / `cert_gen.zig` | 跨进程正缓存、自签/ML-DSA 证书生成 |
 | `query_cmd.zig` / `server_cmd.zig` / `cli.zig` | `query`/`serve` 子命令与参数解析 |
-| `config.zig` / `netutil.zig` / `signals.zig` / `cancel.zig` | 配置、地址工具、信号与取消 |
+| `config.zig` / `net_util.zig` / `signals.zig` / `cancel.zig` | 配置、地址工具、信号与取消 |
 
 模块拆分不改变命令行、配置键与退出码语义；入口仍是 `src/main.zig`。
 
