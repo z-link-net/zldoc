@@ -72,6 +72,14 @@
 python3 scripts/check_docs_links.py
 ```
 
+- 已知限制（负面清单）复核流程：
+  - 周期：每月一次，以及方案/发版前随根门禁执行；
+  - 命令：`python3 scripts/check_known_limitations.py`（解析 `wiki/16-known-limitations.md` 表格：
+    已修复/已澄清条目运行回归断言，未修复条目校验反引号证据路径锚点，失败输出 `STALE` 并非零退出）；
+  - 格式：表格行 `| 编号 | 项 | 级别/状态 | 证据 | 影响 |`；已修复项标题用 `~~旧描述~~ **已修复（日期）**`，
+    并在 `scripts/check_known_limitations.py` 的 `FIXED_REGRESSIONS` 登记关键 grep 断言；
+  - 负责人：生态文档维护者（汇总），各子仓维护者负责修正本仓源码/证据锚点；失效证据须在同一提交更新文档。
+
 - 若与子仓 Wiki 出现冲突，先修源码或文档，再在 [18](wiki/18-doc-navigation.md) §4 登记处理结果。
 
 ## 许可证

@@ -159,7 +159,7 @@ curl -X POST "${ZLBENCH_HOST}/api/v1/benchmark" -d '{
 允许scheme 集合：`http/https/ws/wss/grpc/grpcs`（`schemeAllowed`）。
 回归入口：`scripts/test_controlplane_security.sh`（已在 CI 里）。
 
-## 8. `plugins/` 的真实形态：是集成指南，不是插件代码
+## 8. `plugins/` 的真实形态：被测服务接入 Profile（文档），不是代码插件
 
 ```bash
 find zlbench/plugins -type f          # → 只有 4 个 README.md
@@ -170,7 +170,7 @@ find zlbench/plugins -type f          # → 只有 4 个 README.md
 `plugins/zlstack/README.md` 列的四项能力（RSS Toeplitz 分布检查、XSK UMEM 水位验证、
 `bpftool map dump name xdp_ports` 端口预留确认、UDS 注册 + SHM 流水线健康）实际全靠
 **zlstack-cli 的视图**（`bpf-state` / `flow` / `ss` / `pipeline`，[11](11-sdk-and-cli-toolchain.md) §8.2）读取，zlbench 本身不解析它们。
-登记于 [16-生态级已知限制](16-known-limitations.md) §4（"插件"一词当前仅表示文档目录）。
+已在 2026-12-21 明确定位为「被测服务接入 Profile（文档）」：`plugins/README.md` 与 `zlbench/docs/wiki` 索引更名，[16-生态级已知限制](16-known-limitations.md) §4.2 关闭。
 
 ## 9. zlstack 侧如何"用" zlbench（分发与降级）
 

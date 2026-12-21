@@ -27,7 +27,7 @@
 | `backend_desc` | `PacketDesc` / `PacketFlags` | zlstack 驱动层 |
 | `mgmt_proto` | 管理/遥测协议头 | zlstack / zlstack-cli |
 | `lease` | 缓冲区租约语义 | SDK / zlcore |
-| `udp_ownership` | UDP ownership sidecar 状态机（prepare/activate 已可协商，主 UDP 路径尚未使用） | zlcore / zlstack |
+| ~~`udp_ownership`~~ | **已退役（2026-12-21 Step 2）**：无上层消费者；状态机、契约消息 18/19 与能力位 bit34/35 已删除（见 [16](16-known-limitations.md) §2.11） | — |
 | `net_addr` | 双栈 `SocketAddr` | 全部 |
 | `tls_offload` | Inline TLS 卸载契约（daemon 显式返回 NOT_SUPPORTED，见 [16](16-known-limitations.md)） | zlstack / SDK |
 
@@ -50,6 +50,8 @@ C 头中的 `typedef char ..._size_check[...]` 断言集（编译期即拒绝漂
 
 | 类型 | 尺寸 | 证据 |
 |------|------|------|
+| `zstack_ipc_accept_conn_resp_t` | 48 / legacy 16 | [zstack_abi.h](../../zlstack-abi/include/zstack_abi.h)（2026-12-21 v2 peer IPv4+IPv6） |
+| `zstack_ipc_accept_batch_resp_t` | 2504 / legacy 584 | 同上（peer_ip4/peer_port/generation/peer_ip6 追加） |
 | `zstack_ipc_header_t` | 8 | [zstack_abi.h](../../zlstack-abi/include/zstack_abi.h) L183 |
 | `zlstack_shm_desc_t` | 24 | 同上 L244 |
 | `zlstack_config_t` | 56 | 同上 L290 |
@@ -122,7 +124,7 @@ zlcore 侧另有一套 `HandleKind`/`HandleCodec`（[zlcore/src/traits/socket.zi
 | 3 | `TLS` | 同上 |
 | 4 | `HTTP3_QUIC` | 同上 |
 | 8 / 9 / 10 | `TCP_FAST_OPEN` / `TCP_SACK` / `BATCH_SEND` | 同上 |
-| 独立位段 | `NEG_CAP_DYNAMIC_RING`（bit 0）、`NEG_CAP_DNS_CONFIG`（bit 32）、`NEG_CAP_UDP_AUTO`（bit 33）、`NEG_CAP_UDP_OWNERSHIP_PREPARE/ACTIVATE`（bit 34/35） | [ipc.zig](../../zlstack-abi/src/ipc.zig) |
+| 独立位段 | `NEG_CAP_DYNAMIC_RING`（bit 0）、`NEG_CAP_DNS_CONFIG`（bit 32）、`NEG_CAP_UDP_AUTO`（bit 33）、`NEG_CAP_PEER_PASSTHROUGH_V2`（bit 36）；bit 34/35（原 UDP ownership）已退役并保留空洞；`MAX_IPC_RECORD_BYTES` 已由 1024 扩为 4096（AcceptBatch v2 2504 字节） | [ipc.zig](../../zlstack-abi/src/ipc.zig) |
 
 协商规则（[ipc.zig](../../zlstack-abi/src/ipc.zig) L9–16 注释）：
 

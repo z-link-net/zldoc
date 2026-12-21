@@ -13,12 +13,12 @@
 | [zlink](../../zlink/) | 协议引擎 | Zig | 92 / 33,892 / 305 | `zlink`(lib)、`zlink-demo`、`benchmark_tcp`/`benchmark_udp` 等 bench、`zlink-fuzz-asan` | 无（仅 `std`） | [docs/wiki/Home.md](../../zlink/docs/wiki/Home.md)（23 页） |
 | [zlcore](../../zlcore/) | 门面 / 抽象 | Zig | 94 / 30,418 / 273 | `zlcore`(lib) | `zlstack-abi`、`zlquic` | [docs/wiki/index.md](../../zlcore/docs/wiki/index.md)（19 页） |
 | [zlwebserver](../../zlwebserver/) | 应用 | Zig | 114 / 23,920 / 285 | `zlwebserver` | `zlcore`（2026-12 起不再直接依赖/链接 `zlstack`、`zlquic`） | [docs/wiki/Home.md](../../zlwebserver/docs/wiki/Home.md)（27 页） |
-| [zlquic](../../zlquic/) | 协议库（被 zlcore 引用） | Zig（hybrid 可选 ngtcp2） | 55 / 27,669 / 292 | `zlquic`(lib) | 默认 native 无 Zig 依赖；`-Dengine=hybrid` 链接 ngtcp2 | [docs/wiki/00-Home.md](../../zlquic/docs/wiki/00-Home.md)（17 页） |
+| [zlquic](../../zlquic/) | 协议库（被 zlcore 引用） | Zig（hybrid 可选 ngtcp2） | 55 / 27,669 / 292 | `zlquic`(lib) | 默认 native 无 Zig 依赖；`-Dengine=hybrid` 链接 ngtcp2 | [docs/wiki/00-Home.md](../../zlquic/docs/wiki/00-Home.md)（18 页） |
 | [zlstack-abi](../../zlstack-abi/) | 契约 | Zig / C ABI | 30 / 8,694 / 171 | `zlstack_abi`(lib)、`abi_layout_oracle`、`c_abi_metadata_probe`、`drift_check_probe` | 无 | [docs/wiki/Home.md](../../zlstack-abi/docs/wiki/Home.md)（15 页） |
 | [zlstack-sdk](../../zlstack-sdk/) | 接入 | Zig / C / Go / Rust / Python / Node.js | 20 / 3,595 / 41 | `zlstack_sdk`(lib)、`echo_server`、`sdk_c_provider_probe`、`c_abi_smoke`、`c_link_smoke`、`tcp_server_example` | `zlstack-abi`、`zlcore` | [docs/wiki/Home.md](../../zlstack-sdk/docs/wiki/Home.md)（16 页） |
 | [zlstack-cli](../../zlstack-cli/) | 运维 | Zig | 47 / 14,784 / 179 | `zlstack-cli` | `zlstack-abi` | [docs/wiki/Home.md](../../zlstack-cli/docs/wiki/Home.md)（17 页） |
 | [zlbench](../../zlbench/) | 验证 | Zig（hybrid H3 可选 ngtcp2） | 103 / 32,130 / 252 | `zlbench` | `zlcore`、`zlquic` | [docs/wiki/Home.md](../../zlbench/docs/wiki/Home.md)（24 页） |
-| [zldns](../../zldns/) | 应用 / DNS | Zig | 19 / 3,284 / 28 | `zldns` | `zlcore`（另需 `zlquic`/`zlstack-abi`/`zlstack` 同工作区） | README（无独立 wiki） |
+| [zldns](../../zldns/) | 应用 / DNS | Zig | 19 / 3,284 / 29 | `zldns` | `zlcore`（另需 `zlquic`/`zlstack-abi`/`zlstack` 同工作区） | [docs/wiki/01-architecture.md](../../zldns/docs/wiki/01-architecture.md)（3 页） |
 
 ¹ 口径：`find src -name '*.zig'`；`cat` 行数；测试声明为 `grep -rh '^test "' src` 与 `grep -rh '^test {' src` 之和。
 均为**静态计数**，不等于 `zig build test` 实际执行数（后者受条件编译与模块图裁剪影响，见 [13](13-build-test-gates.md) §3）。

@@ -273,7 +273,7 @@ inline for (std.meta.fields(Config)) |f| {         // 遍历 Config 全部字段
 |------|------|------|
 | `zlstack/restart.sh` | 头注释自认「DPDK backend 简易调试」，`pkill -9 -f zlstackd/zlwebserver` + 硬编码 `/root/work1/...` 绝对路径 + `ZLSTACK_BACKEND=dpdk` | 与 systemd `Restart=always` 冲突；注释已提示「AF_XDP 生产链路请优先使用 `scripts/ops/start_af_xdp.sh restart [N]`」 |
 | `zlstack/kill_high_mem.sh` | 死循环轮询 `ps -eo pid,rss,comm`，RSS 超阈值（**默认 20GB**）即 `kill -9`，**无任何进程排除名单** | 容量测试场景会误杀：`benchmark_conn_capacity.sh` 场景 A 的门禁允许每连接 RSS ≤512KB，131,072 连接的理论量级远超 20GB；`kill -9` 还会跳过 §3.1 的 30s 优雅退出窗口 |
-| `zlwebserver/{run_bench,start_webserver,bench_af_xdp,bench_tap_vs_xdp}.sh` | 单机/模块级基准与拉起，路径同样硬编码 `/root/work1/...`；`bench_af_xdp.sh` L12 `IFACE="ens18"` | ⚠️ **`ens18` 在基准拓扑里是 SUT 的管理网卡**（`dual-host-benchmark.md` §20：数据面是 `ens16f1`，`ens18` = `192.168.2.149` 管理口）。在该机上跑这个脚本等于**对管理网卡挂 XDP**；另外 `check_hardcoded_nets.py` 只管 IP 字面量、且在 zlstack 仓，管不到这里 |
+| `zlwebserver/{run_bench,start_webserver,bench_af_xdp,bench_tap_vs_xdp}.sh` | 单机/模块级基准与拉起，路径同样硬编码 `/root/work1/...`；`bench_af_xdp.sh` 已改为参数化安全版（管理网卡护栏、隔离 pin 目录，见 [16](16-known-limitations.md) §6.5 已修复） | 其余脚本仍不受索引/门禁覆盖；**`ens18` 在基准拓扑里是 SUT 的管理网卡**（`dual-host-benchmark.md` §20：数据面 `ens16f1`、`ens18` = `192.168.2.149` 管理口），手工跑基准务必用 `--interface` 指定数据面网卡 |
 | `zlstack/restart.sh` / `start_webserver.sh` 里的 `ZLSTACK_*` 组合 | 与 `zlstack.toml` 又构成第二份配置来源 | 与 §3.3 的驱动档位差异同源：手工脚本携带的 env 集合就是"事实配置"，但没有任何一致性检查 |
 
 三条登记项统一收在 [16](16-known-limitations.md) §6；本页只描述现象与证据。
@@ -339,5 +339,5 @@ sudo ./scripts/ops/restart_clean.sh                 # 清残存 SHM/UDS 后重�
 - 配置机制：`zlstack/src/config.zig` L820（strict）、L1176–1262（显式 env 分支清单）、L1289–1300（`inline for` 通用覆盖）、
   L1262（`ZLSTACK_CONFIG_FILE` 默认 `zlstack.toml`）；`grep -rhoE 'ZLSTACK_[A-Z0-9_]+' zlstack/src --include=*.zig | sort -u`。
 - 根目录脚本：`zlstack/restart.sh` L1–20、`zlstack/kill_high_mem.sh` L1–40（默认 20GB、`kill -9`、无排除）、
-  `zlwebserver/bench_af_xdp.sh` L12（`IFACE="ens18"`）、`zlwebserver/start_webserver.sh` L1–25、
+  `zlwebserver/bench_af_xdp.sh`（2026-12-21 已重写修复，原 L12 `IFACE="ens18"`）、`zlwebserver/start_webserver.sh` L1–25、
   `dual-host-benchmark.md` §20 网卡角色（数据面 `ens16f1` / 管理面 `ens18`=192.168.2.149）。

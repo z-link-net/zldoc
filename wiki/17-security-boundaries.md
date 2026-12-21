@@ -127,9 +127,9 @@ zlbench 侧两条纪律同样值得抄进任何项目（`scripts/systemd/` 注�
 |------|--------|------|
 | SYN 速率 + 半开连接上限 | `core/tcp/engine_tcp.zig` L1835 `if (!self.dos_protector.allowSyn(...))`、L1841 `incrementHalfOpen()`、L2257/L2383 `decrementHalfOpen()` | ✅ **在热路径上**；`allowSyn` 内含半开超时衰减（注释：「防止无状态 SYN 攻击导致永久锁死」） |
 | SYN Cookie | `core/tcp/tcp_syn_cookie_handler.zig`（256 行，算法在 `l4/tcp/tcp_syn_cookie.zig`） | ✅ 真实现，v4/v6 都有 `verify` |
-| UDP / ICMP 速率限制 | `allowUdp` L145、`allowIcmp` L155 **全仓零调用点**（`engine.zig` 里的 `allowIcmpErrorV4/V6` 是另一套 ICMP 错误抑制，在 `engine_icmp.zig`） | ❌ 死方法 |
-| `max_connections_per_ip = 100`、`enable_syn_cookie = true` | 只出现在结构体定义行，**无任何读取点** | ❌ 死字段 |
-| 阈值可调性 | `init(.{})` 用默认值（`max_syn_per_sec=200_000`、`max_half_open_connections=1024`）；zlstack 侧 grep 不到任何这些字段名 | ❌ **运维不可调**（`ZLSTACK_*` 通用 env 覆盖只作用于 `zlstack/src/config.zig` 的 `Config` 字段，[15](15-operations-runbook.md) §6） |
+| UDP / ICMP 速率限制 | `engine.zig` 的 `handleUdpRx` / `handleIcmpv4Rx` / `handleIcmpv6Rx` 解包前检查 `allowUdp`/`allowIcmp`，超限计入 `udp_dropped_dos_rate_limit`/`icmp_dropped_dos_rate_limit`（可由 `enable_*_limit` 关闭） | ✅ 已接线（2026-12-21） |
+| `max_connections_per_ip`、`enable_syn_cookie` | 每 IP 计数在 SYN Cookie 建连路径登记并在 `releaseSessionTcpBuffers` 释放；`enable_syn_cookie=false` 时监听器 SYN/cookie 分支拒绝新连接并计数 | ✅ 已接线（2026-12-21） |
+| 阈值可调性 | `zlink.Config.dos` 由 `engine_init` 注入；zlstack `[zlink] dos_max_*`/`dos_enable_*` 经 `runtime/core/dos_mapping.zig` 映射并进入 `CONFIG_REFERENCE.md` | ✅ 配置可调（重启生效；未纳入 mgmt sysctl） |
 
 > 上表后三行登记于 [16](16-known-limitations.md) §3.10（零调用方法/死字段）与 §3.11（不可调）。
 
@@ -165,6 +165,12 @@ openssl x509 -in zlwebserver/certs/server.crt -noout -subject -dates
 
 ## 8. 最被低估的断层：零拷贝后端上，IP 黑名单防御形式存在、实质失效
 
+> **2026-12-21 状态更新**：跨四仓 Stage 2 已落地（`NEG_CAP_PEER_PASSTHROUGH_V2` = bit36，
+> `MAX_IPC_RECORD_BYTES=2048`，AcceptConn/Batch 与控制环 `AppAcceptEntry` 透传 IPv4 + generation）。
+> 新 daemon + 新 zlwebserver 在 zlstack 后端已能按真实 IPv4 执行 `[firewall]` 黑名单；
+> 旧 daemon 协商降级为 `peer_known=false`（按 `unknown_peer` 策略处理）；IPv4 与 IPv6 均由 accept/控制环透传并缓存。
+> 以下保留原缺陷取证链作为回归背景，不再代表当前主路径。
+
 这是本页最重要的一节，因为它是**跨四仓**的组合缺陷，任何单仓 review 都看不出。
 
 ```zig
@@ -189,9 +195,9 @@ pub fn allowPeer(self: *Firewall, ip4: u32, known: bool) bool {
 |------|------|
 | trait 层 | `zlcore/src/traits/socket.zig` L23 明确把 `peerAddr` 排除在 `isSocketApi` 最小契约外（23 项不含它），L24 要求应用 `@hasDecl` 守卫调用 |
 | posix 后端 | `impl/posix/socket.zig` L463–471 `getpeername` → **真实 IPv4**（一期仅 `AF_INET`） |
-| zlstack 后端 | 恒 `null` |
-| 应用层 | 默认 `[firewall].unknown_peer = "allow"` → `peer_known=false` 放行；可显式设为 `"reject"` 拒绝未知对端（代价是所有无 IPv4 身份的 TCP 路径都会被 403） |
-| **净效果** | **默认配置下，用 zlstack 后端跑的 zlwebserver，`[firewall] blacklist` 不产生按 IP 的拦截**（H1/H2 走 `allowCtx`、H3 走 `allowPeer(h3_req.peer_known)`）。设为 `unknown_peer="reject"` 可阻断未知身份，但不是按黑名单匹配 |
+| zlstack 后端 | **已修复（IPv4+IPv6）**：daemon 经 AcceptConn/AcceptBatch/控制环填充 `peer_ip4/peer_ip6/port/family/generation`，`zlcore peerAddr()` 返回缓存；仅旧 daemon 为 `null` |
+| 应用层 | 当前默认 `unknown_peer="reject"`；`peer_known=false` 时按该策略处理；已知 IPv4 按真实来源做黑名单/限流 |
+| **净效果** | 新 daemon 下 zlstack 后端 IPv4/IPv6 TCP 连接均按 `[firewall]` 黑名单/限流拦截；旧 daemon 仍无身份（按 `unknown_peer` 策略），安全验证需覆盖版本矩阵 |
 
 两个限定条件也不能漏：
 
@@ -201,8 +207,7 @@ pub fn allowPeer(self: *Firewall, ip4: u32, known: bool) bool {
    修复后才由 H1/H2/H3 三条路径共享同一个进程级令牌桶（per-IP 4096 槽、全原子无锁）。
 2. **UDP/H3 入向其实已带源**（`UdpDatagramView.remote_ip/remote_port`），缺的**只有 TCP accept 路径**。
    根因与取证链写死在 [zlstack/docs/waf-peer-passthrough-abii-plan.md](../../zlstack/docs/waf-peer-passthrough-abii-plan.md)，
-   该文档状态为 **`TARGET / 待审`**，并且自己声明「本文件仅为方案，未触发任何 ABI 变更」——
-   所以**不能把它读成"已修复"**。涉及 ABI v2 + 版本协商，是四仓联动，这也是它排期靠后的真实原因。
+   该文档记录 Stage 2/3 已落地（2026-12-21）：ABI bit36 + 4096 记录长度 + IPv4/IPv6/generation 透传；旧 daemon 兼容降级。
 
 > 若当前需要在 zlstack 后端上做 IP 级防护，唯一有效的位置是**网卡/交换侧**（或回到 posix 后端）；
 > 应用层配置在此路径上不具备该能力。登记于 [16](16-known-limitations.md) §2.10，并在 [16](16-known-limitations.md) §8 矩阵中单独占一行（全表唯一"某一列可为 null"的行）。

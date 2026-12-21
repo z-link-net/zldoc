@@ -133,15 +133,15 @@ ipc_client / transfer / poll / udp / shm / stats
 |------|-------|---------|
 | 是否需要 daemon | 否 | **是**（`/var/run/zlstack.sock` 必须可达，否则 `-6 BACKEND_UNAVAILABLE`） |
 | 句柄语义 | tagged fd | tagged `conn_id`（自带 shard 位段） |
-| `peerAddr()` | 返回真实 IPv4 | **一期桩：恒返回 `null`**（socket.zig L56–60 注释：需 daemon + ABI v2 供数，见 `zlstack/docs/waf-peer-passthrough-abii-plan.md`；返回 null 让 WAF 按「身份未知」**放行而非误杀**） |
+| `peerAddr()` | 返回真实 IPv4 | **IPv4 已透传（2026-12-21）**：daemon 协商 `NEG_CAP_PEER_PASSTHROUGH_V2` 后缓存 `PeerAddr`（含 generation）；旧 daemon / IPv6 连接仍返回 `null` |
 | 零拷贝 | 无 | `sendLent` / `recvZcTcp` / UMEM 借出（[05](05-shared-memory-dataplane.md) §6–7） |
 | 批量 API | 有实现但语义较薄 | `acceptBatch` 三层回退、`sendBatchMulti`、批量 close |
 | 抓包可见性 | 标准工具直接可见 | AF_XDP 旁路，需镜像 TAP（[15](15-operations-runbook.md)） |
 | 典型用途 | 本地开发 / Mac/Linux 一键构建 / 协议一致性对照 | 生产高吞吐 |
 
-> `peerAddr` 之所以**不在** `isSocketApi` 的 23 项里，是刻意的：
-> traits/socket.zig L23 注释「`peerAddr` 是后端的『可选能力方法』，不纳入 isSocketApi 最小契约」。
-> 该差异会直接影响 WAF / 限流类的按 IP 决策，属于功能级缺口，登记于 [16](16-known-limitations.md) §3。
+> `peerAddr` 仍**不在** `isSocketApi` 的 23 项里（刻意保持“可选能力方法”）：
+> 双后端通过 ABI 能力协商（bit36）补齐 zlstack IPv4 供数；旧 daemon 与 IPv6 仍走身份未知路径
+> （见 [16](16-known-limitations.md) §2.10/§2.12）。
 
 ## 7. 门禁与验证
 
@@ -176,5 +176,5 @@ P0 文档列出的三条痛点中，**痛点 2（`protocols/udp.zig` 硬编码 `
   `impl/posix/socket.zig` L1087–1088、`backends/zlstack/socket.zig` L127–128。
 - 后端组织：`backends/zlstack/socket.zig` L1–56 与各文件 `wc -l`（2026-10-31）。
 - provider 注入：`impl/quic/quic_crypto.zig` L1–30。
-- 差异：`backends/zlstack/socket.zig` L56–60（`peerAddr` 桩）、`traits/socket.zig` L23。
+- 差异：`backends/zlstack/socket.zig` `peerAddr()`（IPv4 v2 缓存 / 旧 daemon 与 IPv6 为 null）、`traits/socket.zig` L23。
 - 门禁：[zlcore/scripts/ci_gate.sh](../../zlcore/scripts/ci_gate.sh) L4–65；编译期契约检查见 [traits/socket.zig](../../zlcore/src/traits/socket.zig)。

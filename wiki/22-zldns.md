@@ -112,3 +112,9 @@ zldns/tests/run_zlstack_e2e.sh ...   # 独立 netns + 真实 zlstackd 双后端
 - `zlstack` 后端的 DNS 上游由 daemon 配置，当前仅 IPv4 传输、A/AAAA。
 - ML-DSA 仅实验互通；无公共 CA/CT/在线 OCSP。
 - 负响应与失败不缓存。
+
+## 8. 仓库内文档
+
+- [zldns 架构](../../zldns/docs/wiki/01-architecture.md)
+- [zldns 配置与测试](../../zldns/docs/wiki/02-config-and-testing.md)
+- [zldns 已知限制](../../zldns/docs/wiki/03-known-limitations.md)

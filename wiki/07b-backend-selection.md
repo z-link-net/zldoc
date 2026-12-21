@@ -56,7 +56,7 @@ DPDK 模式误触 UMEM Lend 零拷贝通道导致 error.BadFd：
   register.zig:configureAppLendRing 盲目初始化 UMEM 借出栈，DPDK 模式下无 UMEM，
   导致 App 取得 chunk 并以 FLAG_LENT 发送后，在 tx_drain.zig 的 sendLentLocked 处
   因 handle 与 UMEM 不匹配报错 error.BadFd 丢弃。
-修复：在 configureAppLendRing 与 tx_drain.zig 中加入 config.global.backend == .af_xdp 守卫，
+修复：在 configureAppLendRing 与 tx_drain.zig 中加入 backend == .af_xdp 守卫（配置经 `config_access`/`cfg_injection` 注入读取），
      DPDK 模式下禁用 UMEM Lend，一律走标准 SHM TX ring。
 ```
 
@@ -153,7 +153,7 @@ USE_ZLBENCH=0 ./scripts/bench/http/run_6ip_multi_bench.sh 8443 10 100 2 https   
 | 物理机 + 10/25GbE + 有 IOMMU，追求 H2/H3 多流极限吞吐 | **DPDK 原生 PMD** | §6.2 的 30–48 万 QPS 量级；PMD busy-poll 无 doorbell 往返 |
 | 需要 UMEM 借出端到端零拷贝（`sendLent` / `zstack_send_commit` 有收益） | **AF_XDP（唯一）** | §3：非 af_xdp 后端借出栈被清零，`sendLent` 恒回退 |
 | 内核 < 5.11，或大页不可用 | **AF_XDP 拷贝模式**（`zc_policy = allow_copy`）或 **DPDK vdev** | `ring_init` 的 5.11+ 顺序要求；`/dev/hugepages` 缺失时池会回落 `/dev/shm`（[05](05-shared-memory-dataplane.md) §1） |
-| 想在同一份代码上验证驱动差异 / 写新后端 | 先看 `engine.zig` 的 `NicQueueEngine(DriverImpl)` | ⚠️ 它目前**只在 `unified_driver_test.zig` 实例化**，生产仍走 vtable（[07](07-backend-drivers.md) §2、[16](16-known-limitations.md) §2） |
+| 想在同一份代码上验证驱动差异 / 写新后端 | 按现有 `BackendOps` vtable 实现新后端 | `NicQueueEngine(DriverImpl)` 已于 2026-12-21 退役（无生产消费者，见 [16](16-known-limitations.md) §2.2） |
 | 笔记本 / 无 root / CI | **tap**（内存环模拟）或 `-Dbackend=posix` 走 zlcore POSIX 门面 | [09](09-zlcore-dual-backend.md) §6 |
 
 ## 8. 需要如实登记的现状
