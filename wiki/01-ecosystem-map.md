@@ -85,7 +85,7 @@
 | 工作区根 | `0.1.0`，`minimum_zig_version = "0.16.0"`，`fingerprint = 0x74b9b42db39b61c2` | [build.zig.zon](../../build.zig.zon) |
 | 各仓 build.zig.zon | zlstack / zlink / zlcore / zlwebserver / zlquic / zlstack-abi / zldns = `0.1.0`；zlstack-sdk / zlstack-cli = `0.2.0`；zlbench = `0.5.0` | 各仓 `build.zig.zon` 的 `.version` 字段 |
 | ABI 语义版本 | `0.1.0`（`metadata.version`），能力位 `FROZEN_CAPABILITIES = ZERO_COPY` | [zlstack-abi/src/metadata.zig](../../zlstack-abi/src/metadata.zig) |
-| ABI 布局/协商版本 | SHM 控制环 `SHM_ABI_VERSION_1 = 1` / `SHM_ABI_VERSION_2 = 2`；SHM 池 `POOL_LAYOUT_VERSION = 5` + `layout_hash`（accept 环已迁入 `AppControlShm`） | [shm_control.zig](../../zlstack-abi/src/shm_control.zig)、[shm_pool_types.zig](../../zlstack-abi/src/shm_pool_types.zig) |
+| ABI 布局/协商版本 | SHM 控制环 `SHM_ABI_VERSION_1 = 1` / `SHM_ABI_VERSION_2 = 2`；SHM 池 `POOL_LAYOUT_VERSION = 6`（动态子环表） + `layout_hash`（accept 环已迁入 `AppControlShm`） | [shm_control.zig](../../zlstack-abi/src/shm_control.zig)、[shm_pool_types.zig](../../zlstack-abi/src/shm_pool_types.zig) |
 | 管理协议版本 | `MGMT_VERSION = 1` | [mgmt_proto.zig](../../zlstack-abi/src/mgmt_proto.zig) |
 | CLI 输出契约 | JSON `schema = "zlstack.cli/v1"`；`VERSION = "0.2.0"`（与 zon 同步） | [zlstack-cli/src/main.zig](../../zlstack-cli/src/main.zig)、[version.zig](../../zlstack-cli/src/version.zig) |
 | zlbench 显示版本 | 默认 `0.5.0`，可 `-Dversion=` 覆盖；`-Dgit-sha=` 覆盖内嵌 sha | [zlbench/build.zig](../../zlbench/build.zig) |

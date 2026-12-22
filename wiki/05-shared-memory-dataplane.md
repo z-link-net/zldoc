@@ -13,9 +13,9 @@
 [zlstack/src/ipc/uds/register.zig](../../zlstack/src/ipc/uds/register.zig) L48–57
 
 ```text
-openAppShmPool(app_id, control_capacity, control_version)
+openAppShmPool(app_id, control_capacity, control_version, shard_count)
   path = "/dev/hugepages/zlstack_shm_pool_{app_id}"        ← 首选 hugetlbfs
-  createOrOpenWithControlCapacity(path, 65536, 2048, 65536, control_capacity, control_version, true)
+  createExclusiveWithControlCapacityAndShards(path, 65536, 2048, 65536, control_capacity, control_version, shard_count)
       │                                                        │      │     │
       │                                                        │      │     └─ ring_capacity
       │                                                        │      └──────── buffer_size
@@ -35,29 +35,31 @@ openAppShmPool(app_id, control_capacity, control_version)
 注释明确写着此前曾手工复刻三处并导致静默漂移，故收敛到该函数：
 
 ```text
-header → rx_ring → tx_ring → ref_counts → free_stack → lend_stack
-       → close_ring → udp_rx_ring → buffers → control_shm
+header → rx_sub_rings → udp_rx_sub_rings → rx_ring → tx_ring → ref_counts
+       → free_stack → lend_stack → close_ring → udp_rx_ring → buffers → control_shm
 （每段前 alignForward(…, 64)；total_size 最终按 2MB 大页对齐）
 ```
 
 | 段 | 元素类型 × 数量 | 说明 |
 |----|-----------------|------|
-| `header` | `ShmPoolHeader` | 魔数 `"ZLSP"` (`0x5A4C5350`)、header version `1`、size `4224B`；`POOL_LAYOUT_VERSION` 当前为 `5`；ABI `ShmPool` opener 拒绝零指纹旧池；zlcore 已改走 `validateMappedPool`；字段 offset 与 `layout_hash=7002059228566075174` 由 `zlstack-abi/src/shm_layout_test.zig` 冻结 |
+| `header` | `ShmPoolHeader` | 魔数 `"ZLSP"` (`0x5A4C5350`)、header version `1`、size `2240B`；`POOL_LAYOUT_VERSION` 当前为 `6`；ABI `ShmPool` opener 拒绝零指纹旧池；zlcore 已改走 `validateMappedPool`；字段 offset 与默认 4 shard 的 `layout_hash=15488981634538804591` 由 `zlstack-abi/src/shm_layout_test.zig` 冻结 |
+| `rx_sub_rings` / `udp_rx_sub_rings` | `ShmSubRing × shard_count` | v6 动态 per-shard 子环控制块表（`shard_count` 为 2 的幂、1..=16；旧固定 `[4]` 数组已移除） |
 | `rx_ring` / `tx_ring` | `ShmSlot × ring_capacity` | `ShmSlot = { sequence: atomic(u64) align(64), desc: ShmDescriptor }`，sequence 为 Disruptor 式防 ABA/覆盖序列号 |
 | `ref_counts` | `atomic(u32) × buffer_count` | Buffer 引用计数（`retainBuffer` / `releaseBuffer`） |
 | `free_stack` | `u32 × buffer_count` | 空闲 buffer 索引栈，受 `alloc_lock` 保护 |
 | `lend_stack` | `u64 × max_lend_entries` | 借出 chunk 的 Treiber 栈槽；`max_lend_entries = max(buffer_count, MAX_AF_XDP_QUEUES × MAX_LEND_STACK_PER_QUEUE)` |
 | `close_ring` | `ShmCloseSlot` × `LIFECYCLE_RING_CAPACITY` | 连接关闭无锁环；accept 统一走 `control_shm`（§4） |
-| `udp_rx_ring` | `ShmUdpDesc × (DEFAULT_UDP_SUB_RING_CAPACITY × MAX_SHM_SHARDS)` | UDP 专属描述符环 |
+| `udp_rx_ring` | `ShmUdpDesc × (DEFAULT_UDP_SUB_RING_CAPACITY × shard_count)` | UDP 专属描述符环，按实际 shard 数分配 |
 | `buffers` | `buffer_count × buffer_size`（默认 65536 × 2048 ≈ 128 MB） | 载荷区 |
 | `control_shm` | `AppControlShm` | 生命周期控制环，容量由注册时协商（§4） |
 
 几何常量（全部进入 `layout_hash`）：
 
 ```text
-MAX_SHM_SHARDS                   = 4      LIFECYCLE_RING_CAPACITY          = 65536
+MAX_SHM_SHARDS                   = 16     LIFECYCLE_RING_CAPACITY          = 65536
 MAX_AF_XDP_QUEUES                = 4      DEFAULT_UDP_SUB_RING_CAPACITY    = 65536
-MAX_LEND_STACK_PER_QUEUE         = 16384  POOL_LAYOUT_VERSION              = 1
+MAX_LEND_STACK_PER_QUEUE         = 16384  POOL_LAYOUT_VERSION              = 6
+DEFAULT_SHM_SHARDS               = 4      （旧 createOrOpen 未显式传 shard_count 的兼容默认）
 ```
 
 ## 3. 环的所有权模型
@@ -65,8 +67,8 @@ MAX_LEND_STACK_PER_QUEUE         = 16384  POOL_LAYOUT_VERSION              = 1
 | 环 | 方向 | 模型 | 入口 API |
 |----|------|------|----------|
 | 总 RX 环 | daemon → App | SPMC（多分片生产、App 多 worker 消费） | `rxPush` / `rxPushShard*` / `drainRxRingForWorker` / `rxPopBatch` |
-| Per-Shard RX 子环 ×4 | daemon shard *i* → App | **SPSC**，每子环带 `drain_lock` + `push_lock` | `rxPushShardDetailed(shard_idx, desc)`（L1052）、`rxPushShardBatch` |
-| UDP RX 子环 ×4 | daemon → App（UDP） | SPSC，独立容量与掩码 | `udpPushShard` / `drainUdpSubRingForWorker` / `udpPopBatch` |
+| Per-Shard RX 子环 ×`shard_count` | daemon shard *i* → App | **SPSC**，每子环带 `drain_lock` + `push_lock` | `rxPushShardDetailed(shard_idx, desc)`（按 `shard_count` 取模）、`rxPushShardBatch` |
+| UDP RX 子环 ×`shard_count` | daemon → App（UDP） | SPSC，独立容量与掩码 | `udpPushShard` / `drainUdpSubRingForWorker` / `udpPopBatch` |
 | TX 环 | App → daemon | MPSC（App 多线程生产） | `txPush`（L1389）、`txPushBatch`（L1426，CAS 批量预留） |
 
 `ShmSubRing` 结构（L35–40）为 `write_index` / `read_index` / `drain_lock` / `push_lock` 四个 `align(64)` 字段，
@@ -281,9 +283,11 @@ SDK 侧的租约封装见 [11](11-sdk-and-cli-toolchain.md)。
 
 ## 10. 防漂移：`layout_hash`
 
-`computeLayoutHash()`（FNV-1a 64）折叠：`POOL_LAYOUT_VERSION`、`MAX_SHM_SHARDS`、`MAX_AF_XDP_QUEUES`、
+`computeLayoutHashForShards(shard_count)`（FNV-1a 64；`computeLayoutHash()` 为默认 4 shard 兼容入口）
+折叠：`POOL_LAYOUT_VERSION`、`MAX_SHM_SHARDS`、实际 `shard_count`、`MAX_AF_XDP_QUEUES`、
 `MAX_LEND_STACK_PER_QUEUE`、`LIFECYCLE_RING_CAPACITY`、`DEFAULT_UDP_SUB_RING_CAPACITY`、
-`@sizeOf`/`@alignOf(ShmPoolHeader)` 及一批布局敏感类型（L259 起）。
+`@sizeOf`/`@alignOf(ShmPoolHeader)` 及一批布局敏感类型。区域偏移由
+`checkedPoolRegionOffsetsWithShards(..., shard_count)` 唯一计算。
 
 - creator 初始化时写入 `header.layout_hash`；
 - `ShmPool.validateMappedPool` 加载后比对 magic、version、`layout_hash`、`pool_size`、
