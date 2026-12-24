@@ -27,7 +27,7 @@
 | `backend_desc` | `PacketDesc` / `PacketFlags` | zlstack 驱动层 |
 | `mgmt_proto` | 管理/遥测协议头 | zlstack / zlstack-cli |
 | `lease` | 缓冲区租约语义 | SDK / zlcore |
-| ~~`udp_ownership`~~ | **已退役（2026-12-21 Step 2）**：无上层消费者；状态机、契约消息 18/19 与能力位 bit34/35 已删除（见 [16](16-known-limitations.md) §2.11） | — |
+| ~~`udp_ownership`~~ | **已退役（2026-12-21 Step 2）**：无上层消费者；状态机、契约消息 18/19 与能力位 bit34/35 已删除（见 [16](16-known-limitations.md) §2.11）；其中 bit34 后续由 `NEG_CAP_WORKER_RX_EFD` 复用，bit35 保持空洞 | — |
 | `net_addr` | 双栈 `SocketAddr` | 全部 |
 | `tls_offload` | Inline TLS 卸载契约（daemon 显式返回 NOT_SUPPORTED，见 [16](16-known-limitations.md)） | zlstack / SDK |
 
@@ -124,7 +124,7 @@ zlcore 侧另有一套 `HandleKind`/`HandleCodec`（[zlcore/src/traits/socket.zi
 | 3 | `TLS` | 同上 |
 | 4 | `HTTP3_QUIC` | 同上 |
 | 8 / 9 / 10 | `TCP_FAST_OPEN` / `TCP_SACK` / `BATCH_SEND` | 同上 |
-| 独立位段 | `NEG_CAP_DYNAMIC_RING`（bit 0）、`NEG_CAP_DNS_CONFIG`（bit 32）、`NEG_CAP_UDP_AUTO`（bit 33）、`NEG_CAP_PEER_PASSTHROUGH_V2`（bit 36）；bit 34/35（原 UDP ownership）已退役并保留空洞；`MAX_IPC_RECORD_BYTES` 已由 1024 扩为 4096（AcceptBatch v2 2504 字节） | [ipc.zig](../../zlstack-abi/src/ipc.zig) |
+| 独立位段 | `NEG_CAP_DYNAMIC_RING`（bit 0）、`NEG_CAP_DNS_CONFIG`（bit 32）、`NEG_CAP_UDP_AUTO`（bit 33）、`NEG_CAP_WORKER_RX_EFD`（bit 34，Stage3-① per-worker RX 唤醒 eventfd）、`NEG_CAP_PEER_PASSTHROUGH_V2`（bit 36）；bit 35（原 UDP ownership）已退役并保留空洞；`MAX_IPC_RECORD_BYTES` 已由 1024 扩为 4096（AcceptBatch v2 2504 字节） | [ipc.zig](../../zlstack-abi/src/ipc.zig) |
 
 协商规则（[ipc.zig](../../zlstack-abi/src/ipc.zig) L9–16 注释）：
 
@@ -132,6 +132,14 @@ zlcore 侧另有一套 `HandleKind`/`HandleCodec`（[zlcore/src/traits/socket.zi
   daemon 只回自己支持的子集。
 - **SHM 控制环动态容量是独立位段**，与语义能力不重叠。
 - 旧版 daemon/app 对未知位**必须忽略**（append-only 协商纪律）。
+- **`requested_abi_version` 门控**（`RegisterAppReq.requested_abi_version`；`RegisterAppResp` 结构零改动）：
+  `3 = ABI_VERSION_REQUEST_PEER_PASSTHROUGH_V2`（`>=3` 启用 v2 对端透传）；
+  `4 = ABI_VERSION_REQUEST_WORKER_RX_EFD`（协商 `NEG_CAP_WORKER_RX_EFD`）。请求 v4 且
+  `worker_count ∈ [1, MAX_WORKER_RX_EFDS=MAX_SHM_SHARDS=16]` 时，daemon 创建 N 个 per-worker
+  RX eventfd 并在 `register_app` 响应 SCM_RIGHTS 中按 `[rx_efd, tx_efd, worker0..workerN-1]`
+  追加下发（共 `2+N` fd，`fd_count ∈ {0,2,3..18}` 合法）；任一创建失败则整组回退为共享 `rx_efd`。
+  旧 client（v<4）回 2 fd；旧 daemon 收到 v4 仍按 `>=3` 处理并回 2 fd/无该位，client 检测到
+  无能力位后回退共享监听。
 
 ## 7. 演进纪律（改契约前必读）
 

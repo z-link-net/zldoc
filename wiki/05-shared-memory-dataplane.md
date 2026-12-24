@@ -147,6 +147,19 @@ ShmPoolHeader.app_sleeping_count : atomic(u32)  ← 多 worker 场景替代单 b
 - App 侧另有双检：置位后再确认 RX 环无待消费数据才真正入睡（`shm.zig` L37 起），避免「置位后立刻有包」的丢唤醒。
 - 头未映射时 `appIsSleeping()` 保守返回 true（宁可多唤醒）。
 - 历史演进被写成注释：单 bit 会被先醒来的 worker 清除，导致仍在睡眠的 worker 漏唤醒，**故改用计数**（L108–115）。
+- **per-worker 睡眠位与定向唤醒（Stage3-①）**：`ShmWakeFlags` 在 `flags` 中为每个 app worker
+  分配睡眠位（`APP_WORKER_SLEEPING_SHIFT=2`，最多 `MAX_SLEEP_WORKERS=16` 位），另有
+  `APP_TX_PENDING`(bit18) / `DAEMON_WAKE_AWARE`(bit19)。daemon 的
+  `appIsAwakeForShard(shard_idx)` 按 `target_worker = (shard_idx % shard_count) % worker_count`
+  （`App.workerRxTargetIndex`）查对应 worker 位，前提不满足时回退全局 `appIsAwake`
+  （`app_sleeping_count == 0`）。
+- **per-worker RX eventfd**：`RegisterAppReq.requested_abi_version >= 4` 时 daemon 为每个 app
+  worker 创建独立 eventfd，随 `register_app` 响应 `[rx_efd, tx_efd, worker0..N-1]` 下发并回置
+  `NEG_CAP_WORKER_RX_EFD`（bit34）。RX 数据面唤醒（`app_context_rx_drain`、terminal/direct-shm、
+  completion_scan、retry traffic_retry 归一化）按 `App.rxEfdForShard(shard_idx)` 只写归属 worker
+  的 efd，消除共享 `app_rx_eventfd` 在全部 worker epoll 上的惊群；控制面（accept 等）继续写共享
+  `app.rx_efd`，共享 fd 仍注册在各 worker epoll 作回退。app 侧 worker w 仅把 `worker_w` 的 efd
+  加入自己的 epoll；旧 daemon（无能力位）自动回退共享通道。
 
 > 已知冗余：`SHM_FLAG_APP_SLEEPING` / `SHM_FLAG_DAEMON_SLEEPING` 在
 > [zlcore/src/backends/zlstack/shm.zig](../../zlcore/src/backends/zlstack/shm.zig) L11–12 各自再定义了一次，

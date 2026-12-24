@@ -39,7 +39,7 @@ MAX_IPC_RECORD_BYTES = 1024                 ← 含头部在内的单条控制�
 
 | 值 | 名称 | 用途 |
 |----|------|------|
-| 1 | `register_app` | App 注册，返回协商能力与 SHM 池信息 |
+| 1 | `register_app` | App 注册，返回协商能力、SHM 池信息与 fd；协商 `NEG_CAP_WORKER_RX_EFD` 时响应 SCM_RIGHTS 为 `[rx_efd, tx_efd, worker0..N-1]`（共 `2+worker_count` 个），否则为 `[rx_efd, tx_efd]`（legacy 0 个） |
 | 2 | `bind_port` | 绑定单个监听端口 |
 | 3 | `connect_req` | 主动外连 |
 | 4 | `accept_conn` | 接受单个连接（v2 追加 `peer_ip4/peer_ip6/peer_port/peer_family/generation`；旧 client 收 legacy 16B 前缀） |
@@ -56,8 +56,8 @@ MAX_IPC_RECORD_BYTES = 1024                 ← 含头部在内的单条控制�
 | 15 | `set_tls_crypto` | 下发对称密钥以启用网卡 Inline TLS 卸载（**daemon 未接线，显式返回 NOT_SUPPORTED**，见 [16](16-known-limitations.md) §2） |
 | 16 | `get_dns_config` | 返回 daemon `[dns]` 上游给 zldns；需协商 `NEG_CAP_DNS_CONFIG` |
 | 17 | `bind_udp_auto` | daemon 选择独占临时 UDP 端口并返回 listener |
-| 18 | ~~`prepare_udp_ownership`~~ | **已退役（2026-12-21）**：消息与能力位 bit34 已删除，见 [16](16-known-limitations.md) §2.11 |
-| 19 | ~~`activate_udp_ownership`~~ | **已退役（2026-12-21）**：消息与能力位 bit35 已删除，同上 |
+| 18 | ~~`prepare_udp_ownership`~~ | **已退役（2026-12-21）**：消息已删除，见 [16](16-known-limitations.md) §2.11；原能力位 bit34 后由 `NEG_CAP_WORKER_RX_EFD` 复用 |
+| 19 | ~~`activate_udp_ownership`~~ | **已退役（2026-12-21）**：消息与能力位 bit35 已删除，同上（bit35 保持空洞） |
 
 ### 2.2 批量上限
 
