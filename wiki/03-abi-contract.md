@@ -152,7 +152,7 @@ zlcore 侧另有一套 `HandleKind`/`HandleCodec`（[zlcore/src/traits/socket.zi
 4. **缓存行隔离**：所有 SPSC 游标 `align(64)`，`AppAcceptEntry` 特意填充到 128 字节跨 2 条缓存行。
 5. **池映射几何由 `layout_hash` 管辖**：creator 写入，ABI `ShmPool.validateMappedPool` 对 magic/version/hash/size/ring/control 全部 fail-closed；zlcore 的 IPC 映射已改为调用该验证器（`mapRegisteredPool`），不再走无指纹的旧偏移分支。部署仍应按 [迁移指南](../../zlstack-abi/docs/wiki/09-versioning-migration.md) 同批重建。
    （[shm_pool.zig](../../zlstack-abi/src/shm_pool.zig) L251–252、L759–760）。
-6. **版本轴**：`abi_version`（协商）/ `POOL_LAYOUT_VERSION`（池几何，当前 **6**，动态子环表）/ `MGMT_VERSION`（管理协议）/
+6. **版本轴**：`abi_version`（协商）/ `POOL_LAYOUT_VERSION`（池几何，当前 **7**，动态子环表 + 睡眠槽拆行）/ `MGMT_VERSION`（管理协议）/
    `metadata.version`（semver）四轴独立，任何一轴变化都要同时评估两侧二进制。2026-12 起 accept 环已统一迁入
    `AppControlShm`，不再有独立的旧版接受环（[shm_control.zig](../../zlstack-abi/src/shm_control.zig)、
    [shm_pool_types.zig](../../zlstack-abi/src/shm_pool_types.zig)）。

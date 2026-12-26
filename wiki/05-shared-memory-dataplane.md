@@ -42,7 +42,7 @@ header → rx_sub_rings → udp_rx_sub_rings → rx_ring → tx_ring → ref_cou
 
 | 段 | 元素类型 × 数量 | 说明 |
 |----|-----------------|------|
-| `header` | `ShmPoolHeader` | 魔数 `"ZLSP"` (`0x5A4C5350`)、header version `1`、size `2240B`；`POOL_LAYOUT_VERSION` 当前为 `6`；ABI `ShmPool` opener 拒绝零指纹旧池；zlcore 已改走 `validateMappedPool`；字段 offset 与默认 4 shard 的 `layout_hash=15488981634538804591` 由 `zlstack-abi/src/shm_layout_test.zig` 冻结 |
+| `header` | `ShmPoolHeader` | 魔数 `"ZLSP"` (`0x5A4C5350`)、header version `1`、size `3328B`；`POOL_LAYOUT_VERSION` 当前为 `7`；ABI `ShmPool` opener 拒绝零指纹旧池；zlcore 已改走 `validateMappedPool`；字段 offset 与默认 4 shard 的 `layout_hash=10807942269617648500` 由 `zlstack-abi/src/shm_layout_test.zig` 冻结 |
 | `rx_sub_rings` / `udp_rx_sub_rings` | `ShmSubRing × shard_count` | v6 动态 per-shard 子环控制块表（`shard_count` 为 2 的幂、1..=16；旧固定 `[4]` 数组已移除） |
 | `rx_ring` / `tx_ring` | `ShmSlot × ring_capacity` | `ShmSlot = { sequence: atomic(u64) align(64), desc: ShmDescriptor }`，sequence 为 Disruptor 式防 ABA/覆盖序列号 |
 | `ref_counts` | `atomic(u32) × buffer_count` | Buffer 引用计数（`retainBuffer` / `releaseBuffer`） |
@@ -58,7 +58,7 @@ header → rx_sub_rings → udp_rx_sub_rings → rx_ring → tx_ring → ref_cou
 ```text
 MAX_SHM_SHARDS                   = 16     LIFECYCLE_RING_CAPACITY          = 65536
 MAX_AF_XDP_QUEUES                = 4      DEFAULT_UDP_SUB_RING_CAPACITY    = 65536
-MAX_LEND_STACK_PER_QUEUE         = 16384  POOL_LAYOUT_VERSION              = 6
+MAX_LEND_STACK_PER_QUEUE         = 16384  POOL_LAYOUT_VERSION              = 7
 DEFAULT_SHM_SHARDS               = 4      （旧 createOrOpen 未显式传 shard_count 的兼容默认）
 ```
 
@@ -130,29 +130,32 @@ header 段 576 字节（ACCEPT_PAD_HEADER_SIZE），随后 accept_entries[N] + c
 > 分 Shard 无锁 Accept 队列是 2026-09-30 阶梯压测中 4-App 场景 +72.1% QPS 的主要归因项
 > （[dual-host-benchmark.md §19](../../zlstack/docs/dual-host-benchmark.md)，见 [14](14-performance-baseline.md)）。
 
-## 5. 唤醒协议：need_wakeup 与睡眠计数
+## 5. 唤醒协议：need_wakeup 与睡眠槽
 
-高吞吐下「每次投递都 `write(eventfd)`」会把 CPU 烧在 syscall 上。机制（[shm_pool.zig](../../zlstack-abi/src/shm_pool.zig) L96–115）：
+高吞吐下「每次投递都 `write(eventfd)`」会把 CPU 烧在 syscall 上。v7 起 app 睡眠状态迁移到 header 末尾的
+独立 cacheline 睡眠槽（[shm_pool_types.zig](../../zlstack-abi/src/shm_pool_types.zig)）：
 
 ```text
-ShmPoolHeader.flags              : atomic(u32)  SHM_FLAG_APP_SLEEPING = 1<<0 / SHM_FLAG_DAEMON_SLEEPING = 1<<1
-ShmPoolHeader.app_sleeping_count : atomic(u32)  ← 多 worker 场景替代单 bit
+ShmPoolHeader.flags              : atomic(u32)  DAEMON_SLEEPING=1<<1 / APP_TX_PENDING=1<<18 / DAEMON_WAKE_AWARE=1<<19（兼容位）
+ShmPoolHeader.app_sleeping_count : atomic(u32)  v6 睡眠计数（v7 deprecated，保留 offset）
+ShmPoolHeader.app_sleep_slots[17]: ShmSleepSlot × 17（v7；每槽 64B：0..15=app worker，16=global 兼容槽）
 ```
 
-- App 每个 worker **进入阻塞 `epoll_wait` 前** `fetchAdd(1)`，醒来 `fetchSub(1)`
-  （[shm.zig](../../zlcore/src/backends/zlstack/shm.zig) L19–27 `markAppSleeping` / `clearAppSleeping`）。
-- daemon 投递前判定 `appIsAwake(app) = (app_sleeping_count == 0)`
-  （[state.zig](../../zlstack/src/ipc/uds/state.zig) L801–803）：**仅当全部 worker 都在忙轮询**才跳过 `write(eventfd)`；
+- App worker **进入阻塞 `epoll_wait` 前**对自身槽位 `store(1, .seq_cst)`，醒来 `store(0, .seq_cst)`
+  （[shm.zig](../../zlcore/src/backends/zlstack/shm.zig) `markAppSleeping` / `clearAppSleeping`）：
+  写侧只触碰自身独占 cacheline，无 `header.flags` 的 fetchOr/fetchAnd，也无
+  `app_sleeping_count` 的 fetchAdd/fetchSub。
+- daemon 投递前判定 `appIsAwake(app) = 全部 worker 槽位（及全局槽）为 0`
+  （[state.zig](../../zlstack/src/ipc/uds/state.zig)）：**仅当全部 worker 都在忙轮询**才跳过 `write(eventfd)`；
   任一 worker 睡眠则必须写唤醒。
-- App 侧另有双检：置位后再确认 RX 环无待消费数据才真正入睡（`shm.zig` L37 起），避免「置位后立刻有包」的丢唤醒。
+- App 侧另有双检：置位后再确认 RX 环无待消费数据才真正入睡，避免「置位后立刻有包」的丢唤醒。
 - 头未映射时 `appIsSleeping()` 保守返回 true（宁可多唤醒）。
-- 历史演进被写成注释：单 bit 会被先醒来的 worker 清除，导致仍在睡眠的 worker 漏唤醒，**故改用计数**（L108–115）。
-- **per-worker 睡眠位与定向唤醒（Stage3-①）**：`ShmWakeFlags` 在 `flags` 中为每个 app worker
-  分配睡眠位（`APP_WORKER_SLEEPING_SHIFT=2`，最多 `MAX_SLEEP_WORKERS=16` 位），另有
-  `APP_TX_PENDING`(bit18) / `DAEMON_WAKE_AWARE`(bit19)。daemon 的
+- 历史演进：单 bit 会被先醒来的 worker 清除，导致仍在睡眠的 worker 漏唤醒；v6 改用
+  `app_sleeping_count` 计数，v7 用 per-worker 独占槽位同时保留多 worker 语义并消除共享行 RMW。
+- **per-worker 睡眠槽与定向唤醒（Stage3-①）**：daemon 的
   `appIsAwakeForShard(shard_idx)` 按 `target_worker = (shard_idx % shard_count) % worker_count`
-  （`App.workerRxTargetIndex`）查对应 worker 位，前提不满足时回退全局 `appIsAwake`
-  （`app_sleeping_count == 0`）。
+  （`App.workerRxTargetIndex`）查对应 worker 槽位（并先查 global 兼容槽），前提不满足时回退全局
+  `appIsAwake`。`flags` 上旧 per-worker 睡眠位与 `APP_WORKER_SLEEPING_MASK` 常量仅保留兼容，不再写入。
 - **per-worker RX eventfd**：`RegisterAppReq.requested_abi_version >= 4` 时 daemon 为每个 app
   worker 创建独立 eventfd，随 `register_app` 响应 `[rx_efd, tx_efd, worker0..N-1]` 下发并回置
   `NEG_CAP_WORKER_RX_EFD`（bit34）。RX 数据面唤醒（`app_context_rx_drain`、terminal/direct-shm、
