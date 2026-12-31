@@ -161,13 +161,12 @@ src/http3/{server.zig, client.zig, qpack.zig, qpack_dyn.zig, huffman.zig}
 - 对端地址**经 zlquic 引擎连接级透传**：`Request.peer_ip4` / `peer_known`（L94 注释），
   firewall / guard / rate_limit 因此 **在 H3 上可以按真实来源 IP 决策**；
   并有 2026-10-27 的接线回归测试（L265）。
-- 而 TCP 路径的 `zlcore.impl.socket.peerAddr()` 在 zlstack 后端是**恒 `null` 的一期桩**
-  （[09](09-zlcore-dual-backend.md) §6）。
+- TCP 路径的 `zlcore.impl.socket.peerAddr()` 在 zlstack 后端经 daemon peer passthrough v2
+  提供 IPv4（旧 daemon/IPv6 仍为 `null`，[09](09-zlcore-dual-backend.md) §6）。
 
-结论：同一条防火墙规则在 H3 与 H1/H2 上的生效程度**不同**。
-2026-12 起 `[firewall].unknown_peer` 可显式设为 `"reject"`，让 `peer_known=false` 的连接直接 403；
-默认仍是 `"allow"`（保持不误杀），所以**默认配置下黑名单在 zlstack 后端仍不产生按 IP 的拦截**。
-这是当前生态里最容易造成安全策略误判的一处不对称，登记于 [16](16-known-limitations.md) §2.10、[17](17-security-boundaries.md) §8。
+结论：H1/H2/H3 与 posix/zlstack（IPv4 v2）均可按真实来源 IP 决策；剩余不对称仅在旧 daemon 与
+IPv6 的 zlstack TCP 连接（`peer_known=false` 按 `unknown_peer` 策略）。登记于
+[16](16-known-limitations.md) §2.10/§2.12、[17](17-security-boundaries.md) §8。
 
 其它形状约束（adapter L15–16 注释）：
 

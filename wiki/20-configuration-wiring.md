@@ -76,30 +76,13 @@
 因此只会**多报不会漏报**，是死配置的**下界**。反例：`explicit_iface_netmask` 被自动探测门控读取
 （`load()` L1472/L1481），属于「被多报」。
 
-人工复核后**确认写入点之外无任何读取点**的 7 个（命令见 §5 ④）：
+人工复核后**确认写入点之外无任何读取点**的字段已于 2026-12-20 清理（记录见 [16](16-known-limitations.md) §3.13）：
 
-| 字段 | 定义 | 后果 |
-|------|------|------|
-| `af_xdp_mode` | L275 `?[]const u8 = null`（仅 L1057 写入） | AF_XDP 工作模式**不可配**，代码里只有默认值 |
-| `af_xdp_bind_try` | L262 `false`（仅 L1046 写入） | bind 重试次数不生效 |
-| `af_xdp_try_xsk` | L261 `false`（仅 L1045 写入） | 是否尝试 `xsk_socket` 的开关不生效 |
-| `af_xdp_poll_fd` | L264 `true`（仅 L1048 写入） | 轮询 fd 行为不受配置控制 |
-| `af_xdp_port` | L95 `?u16 = null`（仅 L905 写入） | XDP 程序端口映射不可指定 |
-| `explicit_iface_ipv6` | L229（由 TOML L1018 / env L1311 置位） | 六个 `explicit_iface_*` 里**只有它零读取**；其余五个（ip/mac/netmask/mtu/gateway）在 `load()` L1472–1483 作为自动探测门控被真读 |
-| `rt_tcp_msl_ms` | L427 原子 | **setter 与 getter 都存在**（`rtTcpMslMs()` L568），但 getter **全仓零调用**——见 §4 |
+- **已删除 6 个死字段**：`af_xdp_mode`、`af_xdp_bind_try`、`af_xdp_try_xsk`、`af_xdp_poll_fd`、`af_xdp_port`、`explicit_iface_ipv6`（`Config`/`TomlConfig`/`WorkerConfig` 定义与映射一并移除）。旧配置若仍写这些键：非严格模式按未知键告警，`ZLSTACK_CONFIG_STRICT=true` 拒绝启动。
+- **更正：`rt_tcp_msl_ms` 不是死配置**——`mgmt_sysctl.zig` 的 `zlink.tcp_msl_ms` 运行时写路径读取 `rtTcpMslMs()`（getter 有真实调用点），保留。
+- **更正：`flow_ctrl_enabled` / `flow_ctrl_sample_interval_ms` 是已接线字段**——它们是 `[zlink]` 段 TOML 键（`config.zig` 映射，`backend/af_xdp/flow_ctrl.zig` 消费）；此前只是 `zlstack.toml` 的注释放错了区块，现已移入 `[zlink]` 段。
 
-`flow_ctrl_enabled` / `flow_ctrl_sample_interval_ms` 更特殊：它们在 `zlstack.toml` 里**只存在于注释行**
-（L276/L278 形如 `# flow_ctrl_enabled = true`），代码零引用——属于「文档暗示可配、实际无人读」。
-
-还有一类比上面两者都隐蔽：**已经走到了下游结构体，但下游也没人读**。实例是自适应负载阈值三字段
-`adaptive_low_load_qps`/`adaptive_high_load_qps`/`adaptive_sample_interval_ms`：`Config`（L167/L169/L171）
-→ TOML 解析（L642–644）→ 应用（L932–934）→ `getWorkerConfig()` 复制进 `WorkerConfig`（L478–480 与
-`config/worker_config.zig` L55/L57/L59）——**四跳全通，消费点为零**。后果不只是“改了没反应”，
-而是**枚举值被摊平**：`worker_mode` 的三个消费点里 `.adaptive` 与 `.many_to_many` 行为完全一致
-（`runtime/core/runtime.zig` L189–193 两条 arm 同调 `driveQueueLocal`；`bootstrap.zig` L297/L334 合并判断），
-所以“选了 adaptive”等于选了 many_to_many（[16](16-known-limitations.md) §3.14）。
-误导面不在本页才出现：`zlstack/docs/CONFIG_REFERENCE.md` L44–46 已把三个阈值当可配项列出（含
-`ZLSTACK_ADAPTIVE_*` 变量名）——**字段手册能保证“默认值抄对了”，保证不了“有人读它”**。
+自适应阈值三字段 `adaptive_low_load_qps`/`adaptive_high_load_qps`/`adaptive_sample_interval_ms` 已从 `Config`/`TomlConfig`/`WorkerConfig` 全部移除（2026-12-20）。`worker_mode = "adaptive"` 仍与 `many_to_many` 等价（`runtime/core/runtime.zig` `.adaptive` 分支同样调 `driveQueueLocal`；`bootstrap.zig` 合并判断）——若未来实现分档调度，需重新引入阈值字段；在此之前模式别名保留但不产生分档行为（[16](16-known-limitations.md) §3.14）。
 
 ## 4. 运行时调参链：SDK 侧已收口，daemon 侧仍分层
 
@@ -166,16 +149,17 @@ grep -ic unknown zlwebserver/src/core/config.zig # 0
 
 # ④ 字段去向（互斥四分类，实测：108 / 33 / 7 / 24，和=172）与只写不读字段逐个确认
 #    注意：确认“死”要看**是否存在读取点**，不是看命中行数（定义/解析/写入都是命中）
-grep -rn '\baf_xdp_mode\b\|\baf_xdp_bind_try\b\|\baf_xdp_poll_fd\b' zlstack/src | grep -v config.zig
-grep -n "explicit_iface_netmask\|explicit_iface_ipv6" zlstack/src/config.zig   # 前者 L1472/L1481 有读，后者只写不读
-grep -n "fn rtTcpMslMs" -A2 zlstack/src/config.zig                              # getter 存在；再 grep 零调用
+#    2026-12-20 清理后，下列 6 个死字段应零命中（含 config.zig）：
+grep -rn '\baf_xdp_mode\b\|\baf_xdp_bind_try\b\|\baf_xdp_try_xsk\b\|\baf_xdp_poll_fd\b\|\baf_xdp_port\b' zlstack/src
+grep -n "explicit_iface_netmask\|explicit_iface_ipv6" zlstack/src/config.zig   # netmask 在自动探测门控有读；ipv6 标记已删
+grep -rn "rtTcpMslMs" zlstack/src --include='*.zig' | grep -v config.zig       # 有真实调用点（mgmt_sysctl.zig）
 
 # ⑤ 运行时调参断点
 grep -rn 'g_config_intent' zlstack-sdk/src | grep -v 'g_config_intent\.\w* ='
 grep -rn 'rtMaxTcpConn\|rtTcpMslMs' zlstack/src | grep -v 'config.zig'
 
-# ⑥ “四跳全通、消费为零”的 adaptive_* 阈值（实测：定义 2 处 + 映射 3 处，无一处读取）
-grep -rn "adaptive_low_load_qps" --include=*.zig zlstack/
+# ⑥ adaptive_* 阈值已移除（2026-12-20）；worker_mode=adaptive 仍与 many_to_many 同分支
+grep -rn "adaptive_low_load_qps" --include=*.zig zlstack/   # 应零命中
 grep -n -A4 "switch (self.worker_mode)" zlstack/src/runtime/core/runtime.zig   # adaptive ⇒ driveQueueLocal
 ```
 
@@ -214,9 +198,9 @@ grep -n -A4 "switch (self.worker_mode)" zlstack/src/runtime/core/runtime.zig   #
 | env 通用反射 vs 逐个显式 | `zlstack/src/config.zig` L1289–1310（`inline for`+类型分支）、L1360（`[]const u8`）；`zlwebserver/src/main.zig` L68–90 |
 | 未知键默认忽略 | `zlstack/src/config.zig` L817–824；`zlstack/src/config/toml_validate.zig` L63–78；`zlwebserver/src/core/config.zig`（`grep -i unknown` 零命中） |
 | 子结构仅为解析视图 | `zlstack/src/config/{backend,ipc,obs,worker}_config.zig` 的 import 面（`grep -rln` 只命中 `config.zig`，`worker_config` 另见 `ipc/uds/register.zig`） |
-| 7 个只写不读字段（含“被多报”的反例） | 定义 `zlstack/src/config.zig` L95/L229/L261/L262/L264/L275/L427；写入点 L905/L1018/L1045/L1046/L1048/L1057/L1311；`rt_tcp_msl_ms` 的 getter 在 L568 但**零调用**。反例：`explicit_iface_netmask` 在 L1472/L1481 被自动探测门控读取，**不属于死字段** |
-| `adaptive_*` 四跳全通仍零消费、`adaptive` 等于 `many_to_many` | `config.zig` L167/L169/L171（定义）、L478–480（`getWorkerConfig()`）、L642–644（TOML 解析结构）、L932–934（应用）；`config/worker_config.zig` L55/L57/L59；`runtime/core/runtime.zig` L189–193；`runtime/core/bootstrap.zig` L297、L334 |
-| `flow_ctrl_*` 只在 toml 注释中 | `zlstack.toml` L276、L278 |
+| 7 个只写不读字段 -> 2026-12-20 清理 6 个（历史证据） | 原定义 `zlstack/src/config.zig` L95/L229/L261/L262/L264/L275/L427；写入点 L905/L1018/L1045/L1046/L1048/L1057/L1311。清理时更正：`rt_tcp_msl_ms` 由 `mgmt_sysctl.zig` 的 `zlink.tcp_msl_ms` 真实读取（不是死字段）；`explicit_iface_netmask` 在自动探测门控被读取，保留 |
+| `adaptive_*` 四跳全通零消费 -> 2026-12-20 移除 | 原定义 `config.zig` L167/L169/L171、`config/worker_config.zig` L55/L57/L59；`.adaptive` 与 `many_to_many` 同分支：`runtime/core/runtime.zig` L189–193；`runtime/core/bootstrap.zig` L297、L334 |
+| `flow_ctrl_*` 原被误记为“只在 toml 注释中” | 实为 `[zlink]` 段键：`config.zig`（TomlConfig + apply）、`backend/af_xdp/flow_ctrl.zig` 消费；2026-12-20 已将 `zlstack.toml` 注释移入 `[zlink]` 段 |
 | SDK 侧断点 | `zlstack-sdk/src/client.zig` L401、L1067–1085；`zlstack-sdk/src/config_set.zig` L1–36；`zlstack-sdk/include/zlstack.h` L47、L139 |
 | daemon 侧断点 | `zlstack/src/abi/zstack_exports.zig` L136–142；`zlstack/src/abi/zig_api.zig` L1653–1654；`zlstack/src/abi/v1_api.zig` L318–327；`zlstack/src/config.zig` L426–427、L553–573、L1510–1511 |
 | 引擎真实读取点 | `zlstack/src/runtime/core/protocol_engine_factory.zig` L10、L25（`zcfg.` 共 57 处）；`zlink/src/core/config.zig` L83；`zlink/src/core/engine_session_api.zig` L1136；`zlink/src/core/tcp/engine_tcp.zig` L1663 |

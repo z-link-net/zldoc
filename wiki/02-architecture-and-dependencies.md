@@ -26,7 +26,7 @@
 |------|------|----------|----------------------|
 | zlstack | zlink | `.path = "../zlink"` | `@import("zlink")` 共 **96 个文件**（含 `src/tests`；分布见 §3.2） |
 | zlstack | zlstack-abi | `.path = "../zlstack-abi"` | `@import("zlstack_abi")` 共 70 个文件 |
-| zlstack | toml | `vendor/toml`（仓内 vendored） | TOML 配置解析 |
+| zlstack | toml | `https://github.com/sam701/zig-toml`（`zig-0.16` 分支 `8685923`） | TOML 配置解析（远程 tar 包锁定） |
 | zlcore | zlstack-abi | `.path = "../zlstack-abi"` | 契约类型 + C ABI 元数据 |
 | zlcore | zlquic | `.path = "../zlquic"` | 实现并**注入** zlquic 定义的 provider 接口 |
 | zlwebserver | zlcore | `.path = "../zlcore"` | 唯一的网络 API 入口；2026-12 起不再直接依赖 `zlquic`/`zlstack` |

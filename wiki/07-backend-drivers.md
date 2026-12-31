@@ -42,30 +42,15 @@ fn bootInitBackend(cfg) BackendOps {
 这条与 `trait.zig` L25 的注释「CONTRACT 架构：后端要么初始化成功，要么失败退出」呼应：
 **没有自动回退机制**。配置 `af_xdp` 但驱动不支持，结果是 daemon 退出，而不是悄悄改用 TAP。
 
-## 2. 编译期单态化引擎（P2）与其真实接线状态
+## 2. 编译期单态化引擎（P2，已退役）
 
-[engine.zig](../../zlstack/src/backend/engine.zig) 头部自述目标：
-「通过 Zig comptime 消除一切间接函数调用 (`call [rax]`)，使驱动方法在编译期被彻底内联进 Worker 核心事件循环」。
-
-```zig
-pub fn NicQueueEngine(comptime DriverImpl: type) type   // rxBurst / txBurst / refillSlots
-                                                    // reapTxCompletions / flushTx / getSlice(,Const)
-```
-
-已有两份驱动实现满足该契约：
-
-| 实现 | 文件 | 自述 |
-|------|------|------|
-| `AfXdpEngineDriver` | [af_xdp/engine_driver.zig](../../zlstack/src/backend/af_xdp/engine_driver.zig) | `rxBurst` 直接把 XSK RX Ring 描述符映射为 `PacketDesc`（0 拷贝）；`txBurst` 直接把 `slot_id` 写 XSK TX Ring；`refillSlots` 注入 Fill Ring；`reapTxCompletions` 回收 Completion Ring |
-| `DpdkEngineDriver` | [dpdk/engine_driver.zig](../../zlstack/src/backend/dpdk/engine_driver.zig) | 含 `MAX_SLOTS` 空闲槽位生命周期管理 |
-
-> ⚠️ **必须如实登记的现状**：`NicQueueEngine(...)` 的**单态化实例目前只出现在**
-> [unified_driver_test.zig](../../zlstack/src/backend/unified_driver_test.zig)（L16、L25）。
-> 生产热路径走的是 `BackendOps` 虚表：IO 入站调用 `backend.recvBatchPkt`
-> （[rx_ingress.zig](../../zlstack/src/runtime/datapath/rx_ingress.zig) L885），
-> 后端来源是 `backend_select.select(...)`（bootstrap.zig L138）。
-> 即：**P2 统一驱动层已完成契约与实现，但尚未替换运行期 vtable 路径**。
-> 登记于 [16-生态级已知限制](16-known-limitations.md) §3。
+> **已退役（2026-12-21）**：P2 统一驱动 `NicQueueEngine(DriverImpl)` 无任何生产消费者
+> （此前仅在 `unified_driver_test.zig` 实例化），已删除 `backend/engine.zig`、
+> `af_xdp/engine_driver.zig`、`dpdk/engine_driver.zig` 与 `backend/unified_driver_test.zig`，
+> 以及 `trait.zig`/`lib.zig`/`dpdk/main.zig` 的导出。运行期唯一驱动路径为现有
+> `BackendOps` vtable（IO 入站调用 `backend.recvBatchPkt`，后端来源
+> `backend_select.select(...)`）；新后端按 `backend/trait.zig` 接入即可。
+> 登记于 [16-生态级已知限制](16-known-limitations.md) §2.2。
 
 ## 3. 硬件适配矩阵（生产选型依据）
 
@@ -263,8 +248,7 @@ var tx_capture = ring.ByteRing(512 * 1024){};        // L66  捕获方向 512KB
 ## 编写依据
 
 - 契约与 fail-closed：`backend/trait.zig` L18–75、`runtime/core/bootstrap.zig` L135–160。
-- 单态化引擎：`backend/engine.zig` L1–60、`af_xdp/engine_driver.zig` L1–35、
-  `backend/unified_driver_test.zig` L11–45（唯一实例化点）。
+- 单态化引擎 `NicQueueEngine` 与 `*_engine_driver.zig` 已于 2026-12-21 退役（无生产消费者）。
 - 矩阵：`backend/select.zig` L21–120（条目数复现：`grep -c 'driver_name = "' zlstack/src/backend/select.zig` → 14）。
 - AF_XDP：`af_xdp/umem.zig` L30–45、`config_helpers.zig` L35–40、`real_mode_helpers.zig` L93–123、
   `tx_path.zig` L287–288/L446–447、`bpf.zig` L1–30、`src/config.zig` L234–306、`bpf/` 目录实测。

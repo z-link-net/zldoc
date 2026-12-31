@@ -9,16 +9,16 @@
 
 | 项目 | 层 | 语言 | `src/` 规模¹ | 主要产物 | 直接依赖（build.zig.zon） | 自有 Wiki |
 |------|----|------|-------------|----------|---------------------------|-----------|
-| [zlstack](../../zlstack/) | 运行时 + 驱动 | Zig | 358 文件 / 101,343 行 / 899 测试声明 | `zlstackd`、`zlstack`(lib)、`zlstat-bin`、`dpdk_connectivity_check` + 可选 bench/probe | `zlink`、`zlstack-abi`、`vendor/toml` | [docs/wiki/Home.md](../../zlstack/docs/wiki/Home.md)（22 页） |
+| [zlstack](../../zlstack/) | 运行时 + 驱动 | Zig | 358 文件 / 101,343 行 / 899 测试声明 | `zlstackd`、`zlstack`(lib)、`zlstat-bin`、`dpdk_connectivity_check` + 可选 bench/probe | `zlink`、`zlstack-abi`、`zig-toml`（远程） | [docs/wiki/Home.md](../../zlstack/docs/wiki/Home.md)（22 页） |
 | [zlink](../../zlink/) | 协议引擎 | Zig | 92 / 33,892 / 305 | `zlink`(lib)、`zlink-demo`、`benchmark_tcp`/`benchmark_udp` 等 bench、`zlink-fuzz-asan` | 无（仅 `std`） | [docs/wiki/Home.md](../../zlink/docs/wiki/Home.md)（23 页） |
 | [zlcore](../../zlcore/) | 门面 / 抽象 | Zig | 94 / 30,418 / 273 | `zlcore`(lib) | `zlstack-abi`、`zlquic` | [docs/wiki/index.md](../../zlcore/docs/wiki/index.md)（19 页） |
 | [zlwebserver](../../zlwebserver/) | 应用 | Zig | 114 / 23,920 / 285 | `zlwebserver` | `zlcore`（2026-12 起不再直接依赖/链接 `zlstack`、`zlquic`） | [docs/wiki/Home.md](../../zlwebserver/docs/wiki/Home.md)（27 页） |
-| [zlquic](../../zlquic/) | 协议库（被 zlcore 引用） | Zig（hybrid 可选 ngtcp2） | 55 / 27,669 / 292 | `zlquic`(lib) | 默认 native 无 Zig 依赖；`-Dengine=hybrid` 链接 ngtcp2 | [docs/wiki/00-Home.md](../../zlquic/docs/wiki/00-Home.md)（17 页） |
+| [zlquic](../../zlquic/) | 协议库（被 zlcore 引用） | Zig（hybrid 可选 ngtcp2） | 55 / 27,669 / 292 | `zlquic`(lib) | 默认 native 无 Zig 依赖；`-Dengine=hybrid` 链接 ngtcp2 | [docs/wiki/00-Home.md](../../zlquic/docs/wiki/00-Home.md)（18 页） |
 | [zlstack-abi](../../zlstack-abi/) | 契约 | Zig / C ABI | 30 / 8,694 / 171 | `zlstack_abi`(lib)、`abi_layout_oracle`、`c_abi_metadata_probe`、`drift_check_probe` | 无 | [docs/wiki/Home.md](../../zlstack-abi/docs/wiki/Home.md)（15 页） |
 | [zlstack-sdk](../../zlstack-sdk/) | 接入 | Zig / C / Go / Rust / Python / Node.js | 20 / 3,595 / 41 | `zlstack_sdk`(lib)、`echo_server`、`sdk_c_provider_probe`、`c_abi_smoke`、`c_link_smoke`、`tcp_server_example` | `zlstack-abi`、`zlcore` | [docs/wiki/Home.md](../../zlstack-sdk/docs/wiki/Home.md)（16 页） |
 | [zlstack-cli](../../zlstack-cli/) | 运维 | Zig | 47 / 14,784 / 179 | `zlstack-cli` | `zlstack-abi` | [docs/wiki/Home.md](../../zlstack-cli/docs/wiki/Home.md)（17 页） |
 | [zlbench](../../zlbench/) | 验证 | Zig（hybrid H3 可选 ngtcp2） | 103 / 32,130 / 252 | `zlbench` | `zlcore`、`zlquic` | [docs/wiki/Home.md](../../zlbench/docs/wiki/Home.md)（24 页） |
-| [zldns](../../zldns/) | 应用 / DNS | Zig | 19 / 3,284 / 28 | `zldns` | `zlcore`（另需 `zlquic`/`zlstack-abi`/`zlstack` 同工作区） | README（无独立 wiki） |
+| [zldns](../../zldns/) | 应用 / DNS | Zig | 19 / 3,284 / 29 | `zldns` | `zlcore`（另需 `zlquic`/`zlstack-abi`/`zlstack` 同工作区） | [docs/wiki/01-architecture.md](../../zldns/docs/wiki/01-architecture.md)（3 页） |
 
 ¹ 口径：`find src -name '*.zig'`；`cat` 行数；测试声明为 `grep -rh '^test "' src` 与 `grep -rh '^test {' src` 之和。
 均为**静态计数**，不等于 `zig build test` 实际执行数（后者受条件编译与模块图裁剪影响，见 [13](13-build-test-gates.md) §3）。
@@ -73,7 +73,7 @@
 | [docs/](../../docs/) | 文档 | 工作区根跨模块文档索引（[INDEX.md](../../docs/INDEX.md)） |
 | `zlbench_head/`（已移除） | 参照副本 | 历史参照副本，已从工作区移除，不纳入规模统计与依赖图 |
 | [zlchaos/](../../zlchaos/) | 混沌/故障编排 | 场景、拓扑与校验脚本集合，不是 Zig 构建产物，也不进入根 `build.zig` 编排 |
-| `zig-pkg/toml-0.3.0-*` | 第三方包 | TOML 解析器（各仓以本地路径或 `vendor/toml` 方式引用） |
+| `zig-pkg/toml-0.3.0-*` | 第三方包 | TOML 解析器（`zlstack` / `zldns` 通过 `build.zig.zon` 锁定远程 tarball 哈希） |
 | `zlstack/zlink`、`zlstack/zlcore` … | 符号链接 | zlstack 仓库内为方便跨仓阅读建立的链接，不是独立项目 |
 
 > 复现：`ls -l zlstack/ | grep '\->'`。
@@ -85,7 +85,7 @@
 | 工作区根 | `0.1.0`，`minimum_zig_version = "0.16.0"`，`fingerprint = 0x74b9b42db39b61c2` | [build.zig.zon](../../build.zig.zon) |
 | 各仓 build.zig.zon | zlstack / zlink / zlcore / zlwebserver / zlquic / zlstack-abi / zldns = `0.1.0`；zlstack-sdk / zlstack-cli = `0.2.0`；zlbench = `0.5.0` | 各仓 `build.zig.zon` 的 `.version` 字段 |
 | ABI 语义版本 | `0.1.0`（`metadata.version`），能力位 `FROZEN_CAPABILITIES = ZERO_COPY` | [zlstack-abi/src/metadata.zig](../../zlstack-abi/src/metadata.zig) |
-| ABI 布局/协商版本 | SHM 控制环 `SHM_ABI_VERSION_1 = 1` / `SHM_ABI_VERSION_2 = 2`；SHM 池 `POOL_LAYOUT_VERSION = 5` + `layout_hash`（accept 环已迁入 `AppControlShm`） | [shm_control.zig](../../zlstack-abi/src/shm_control.zig)、[shm_pool_types.zig](../../zlstack-abi/src/shm_pool_types.zig) |
+| ABI 布局/协商版本 | SHM 控制环 `SHM_ABI_VERSION_1 = 1` / `SHM_ABI_VERSION_2 = 2`；SHM 池 `POOL_LAYOUT_VERSION = 7`（动态子环表 + 睡眠槽拆行） + `layout_hash`（accept 环已迁入 `AppControlShm`） | [shm_control.zig](../../zlstack-abi/src/shm_control.zig)、[shm_pool_types.zig](../../zlstack-abi/src/shm_pool_types.zig) |
 | 管理协议版本 | `MGMT_VERSION = 1` | [mgmt_proto.zig](../../zlstack-abi/src/mgmt_proto.zig) |
 | CLI 输出契约 | JSON `schema = "zlstack.cli/v1"`；`VERSION = "0.2.0"`（与 zon 同步） | [zlstack-cli/src/main.zig](../../zlstack-cli/src/main.zig)、[version.zig](../../zlstack-cli/src/version.zig) |
 | zlbench 显示版本 | 默认 `0.5.0`，可 `-Dversion=` 覆盖；`-Dgit-sha=` 覆盖内嵌 sha | [zlbench/build.zig](../../zlbench/build.zig) |
