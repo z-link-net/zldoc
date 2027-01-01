@@ -132,7 +132,7 @@ close_pending_gc == close - destroy
 live == 0 && close_pending_gc == 0
 ```
 
-这就是 §19 那句「`alloc == established == close == destroy`，无任何资源泄漏」的**可执行形式**。
+这就是 §19 所述资源守恒（`alloc == established == close == destroy`）的**可执行形式**。
 
 ### 5.3 数字自身的可信度
 

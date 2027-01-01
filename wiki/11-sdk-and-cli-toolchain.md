@@ -150,7 +150,7 @@ Go/Rust/Node/Python 均提供 `sendWithProgress`/等价封装；同时补齐发�
 
 ## 7. Envoy 网络过滤器扩展
 
-[`filters/envoy/`](../../zlstack-sdk/filters/envoy/README.md) 是唯一非 Zig/非脚本语言的**产品级**集成点（不是示例）：
+[`filters/envoy/`](../../zlstack-sdk/filters/envoy/README.md) 是非 Zig/非脚本语言的集成点（不是示例）：
 
 ```text
 include/  zlstack_envoy_common.h / lease_holder.h / io_handle.h / transport_socket.h / filter.h
@@ -160,7 +160,7 @@ CMakeLists.txt（独立编译验证）  BUILD（Bazel，适配 Envoy in-tree/ext
 
 桥接方式：把 Envoy 的 `Network::IoHandle` 与 `Network::TransportSocket` 接到 `zstack_recv_zerocopy` / `zstack_send_commit`，
 `ZlstackLeaseHolder` 用 C++ 智能指针保证析构时归还 UMEM 槽位（对应 [05](05-shared-memory-dataplane.md) §7 的租约语义）。
-README 声称「完全兼容 Envoy L7 HCM / Router / Wasm 过滤器链」——这是**接口层兼容性声明**，
+README 提供 Envoy L7 HCM / Router / Wasm 过滤器链的**接口层兼容性声明**（非官方完整兼容认证），
 Envoy 真实集成与性能数据不在本仓验证范围内（GATE 8/9 只跑 `zlstack_filter_test` 单元层），登记于 [16](16-known-limitations.md) §4。
 
 ## 8. zlstack-cli：管理面的官方消费者
@@ -198,7 +198,7 @@ pub const DEFAULT_SOCK_PATH = abi.contract.paths.mgmt;
 |----|----------------|--------------|
 | `panorama` | 全维度分类诊断子命令 | `top`、`flow`、`latency`、`pipeline`、`tx`、`drop`、`capacity`、`ss`、`workers`、`io-plane`、`stats`、`all`、`mirror`、`dump-parse` |
 | `deep` | 增强深度诊断子命令 | `conn-stats`、`ring-depth`、`bpf-state`、`cc-stats` |
-| `workflow` | 场景化一键联合诊断工作流 | `diag-latency`（latency→pipeline→tx）、`diag-drop`（drop→ss→capacity）、`diag-capacity`（capacity→pipeline→nic） |
+| `workflow` | 场景化联合诊断工作流 | `diag-latency`（latency→pipeline→tx）、`diag-drop`（drop→ss→capacity）、`diag-capacity`（capacity→pipeline→nic） |
 | `utility` | 辅助命令 | `doctor`、`log-level`、`sysctl`（list/get/set）、`completion`（bash/zsh/fish） |
 
 2026-12 新增：`sysctl` 支持查询与动态调整运行时参数（区分 `runtime` 可热改与 `restart_required`），

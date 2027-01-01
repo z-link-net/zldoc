@@ -137,7 +137,7 @@ ipc_client / transfer / poll / udp / shm / stats
 | 零拷贝 | 无 | `sendLent` / `recvZcTcp` / UMEM 借出（[05](05-shared-memory-dataplane.md) §6–7） |
 | 批量 API | 有实现但语义较薄 | `acceptBatch` 三层回退、`sendBatchMulti`、批量 close |
 | 抓包可见性 | 标准工具直接可见 | AF_XDP 旁路，需镜像 TAP（[15](15-operations-runbook.md)） |
-| 典型用途 | 本地开发 / Mac/Linux 一键构建 / 协议一致性对照 | 生产高吞吐 |
+| 典型用途 | 本地开发 / Mac/Linux 构建 / 协议一致性对照 | 生产高吞吐 |
 
 > `peerAddr` 仍**不在** `isSocketApi` 的 23 项里（刻意保持“可选能力方法”）：
 > 双后端通过 ABI 能力协商（bit36）补齐 zlstack IPv4 供数；旧 daemon 与 IPv6 仍走身份未知路径

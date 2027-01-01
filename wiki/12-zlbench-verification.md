@@ -57,7 +57,7 @@ src/proto/   hpack.zig  qpack.zig(+qpack_dyn)  protobuf.zig  websocket_frame.zig
 
 | 场景 | 文件 | 语义 | 与生态门禁的关系 |
 |------|------|------|------------------|
-| blast | — | 极速压测（对标 wrk 的基本面） | `zlbench_jobs.jsonl` 里可见 `"scenario":"blast"` |
+| blast | — | 高吞吐压测（对标 wrk 的基本面） | `zlbench_jobs.jsonl` 里可见 `"scenario":"blast"` |
 | ladder | `ladder.zig` | 自动化并发阶梯扫描 + **加权 SLA 门禁** | `zlbench.toml [ladder].gradients = [5000,10000,20000,30000,50000]` |
 | soak | `soak.zig` | 长稳 + 周期采样（默认 3600s / 60s 采样 / 10000 并发） | 内存环/租约泄漏类缺陷的唯一可靠捕获路径（[05](05-shared-memory-dataplane.md) §7） |
 | baseline | `baseline.zig` | 基线捕获与**历史回归对比** | `[baseline] qps_regression_pct=5.0 / p99_regression_pct=20.0 / max_error_rate_pct=1.0` |

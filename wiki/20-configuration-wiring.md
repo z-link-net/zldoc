@@ -10,7 +10,7 @@
 1. **配置入口有四种形态，不只一种**：扁平 `Config` struct + TOML + env（zlstack）、
    struct + TOML + **逐个显式** env（zlwebserver）、**trait 契约 + 默认实现**（zlcore）、
    **由调用方构造**（zlink 是库，自己不读文件）。把「改了 toml 没效果」当成同一类 bug 会走错方向。
-2. **env 机制两仓强弱差异极大**：zlstack 用 `inline for std.meta.fields(Config)` 自动映射
+2. **env 机制两仓差异明显**：zlstack 用 `inline for std.meta.fields(Config)` 自动映射
    （新增字段无需写 env 代码，任何 `ZLSTACK_<FIELD>` 都生效）；zlwebserver 现有 **66 个**
    `ZLWEBSERVER_*` 名字（含 `ZLWEBSERVER_CONFIG`/`_CONFIG_FILE` 两个定位项），仍需逐个手写分支。
    同一个直觉在两个仓里结论相反。
