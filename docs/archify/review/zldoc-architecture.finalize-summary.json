@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/root/work1/z-link-net/zldoc/docs/archify/zldoc-architecture.json",
+    "sha256": "138c1a3350866b1da30e6fa505bc702f6c2f0f56e2a97aa249fa58d04e02c7a3",
+    "bytes": 5399
+  },
+  "artifact": {
+    "path": "/root/work1/z-link-net/zldoc/docs/archify/zldoc-architecture.html",
+    "sha256": "741f26eeb4966fe462502f4616b72a2f8bfb4e468710b225ef58a0e828d5ea62",
+    "bytes": 1221865
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/root/work1/z-link-net/zldoc/docs/archify/review/zldoc-architecture.finalize.json",
+    "summaryReceipt": "/root/work1/z-link-net/zldoc/docs/archify/review/zldoc-architecture.finalize-summary.json",
+    "browserCheckReceipt": "/root/work1/z-link-net/zldoc/docs/archify/review/zldoc-architecture.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "c858df8148eff9eaffe87cd94a835509f108f00b",
+    "count": 9
+  },
+  "visualReview": "not-requested",
+  "durationMs": 11859,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "routesOverSuggestedBends": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [],
+      "detours": [
+        {
+          "relationship": {
+            "id": "reader-wiki",
+            "from": "reader",
+            "to": "wiki",
+            "label": "阅读",
+            "collectionIndex": 0,
+            "artifactIndex": 1
+          },
+          "bends": 3,
+          "stretch": 1.177,
+          "directCorridorBlockers": [
+            {
+              "id": "ecosystem",
+              "label": "生态地图",
+              "box": [
+                732,
+                69,
+                230,
+                66
+              ]
+            }
+          ]
+        }
+      ],
+      "truncated": false
+    },
+    "repair": "Trace each path to its arrowhead at desktop size. Keep clear paths and user-fixed geometry. Only if a path is hard to follow in an editable draft, try one placement repair from references/architecture-layout-repair.md and rerun finalize."
+  }
+}

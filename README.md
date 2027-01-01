@@ -6,6 +6,8 @@
 > （分层职责、构建依赖、ABI/IPC/SHM 契约、端到端时序、驱动抽象、门禁与基准、运维入口等）。
 > 单仓内部细节以各仓 `docs/wiki/` 为权威；二者冲突时以源码为准，漂移登记在
 > [18-文档地图与导航](wiki/18-doc-navigation.md) §4。
+>
+> 架构图：[docs/archify/zldoc-architecture.html](docs/archify/zldoc-architecture.html)
 
 ## 项目脚本
 

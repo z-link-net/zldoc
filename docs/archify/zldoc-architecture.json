@@ -1,0 +1,242 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "zldoc 文档体系架构",
+    "locale": "zh-CN",
+    "output": "docs/archify/zldoc-architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/z-link-net/zldoc",
+      "provider": "github",
+      "revision": "c858df8148eff9eaffe87cd94a835509f108f00b"
+    },
+    "views": [
+      {
+        "id": "content",
+        "label": "内容结构",
+        "focus": [
+          "wiki",
+          "ecosystem",
+          "architecture",
+          "contracts",
+          "navigation"
+        ],
+        "note": "Wiki 页面与契约域。"
+      },
+      {
+        "id": "maintenance",
+        "label": "维护",
+        "focus": [
+          "reader",
+          "scripts",
+          "alignment",
+          "wiki"
+        ],
+        "note": "阅读、校验与根工作区对齐。"
+      }
+    ]
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "reader",
+      "type": "external",
+      "label": "开发者 / 维护者",
+      "sublabel": "阅读与查询"
+    },
+    {
+      "id": "wiki",
+      "type": "frontend",
+      "label": "跨项目 Wiki",
+      "sublabel": "wiki/*.md · 22 页",
+      "emphasis": true,
+      "sources": [
+        {
+          "path": "README.md",
+          "line": 1
+        },
+        {
+          "path": "wiki/Home.md",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "ecosystem",
+      "type": "backend",
+      "label": "生态地图",
+      "sublabel": "01-ecosystem-map",
+      "sources": [
+        {
+          "path": "wiki/01-ecosystem-map.md",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "type": "backend",
+      "label": "分层架构与依赖",
+      "sublabel": "02-architecture-and-dependencies",
+      "sources": [
+        {
+          "path": "wiki/02-architecture-and-dependencies.md",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "contracts",
+      "type": "backend",
+      "label": "跨项目契约",
+      "sublabel": "ABI · IPC · SHM · 错误语义",
+      "sources": [
+        {
+          "path": "wiki/03-abi-contract.md",
+          "line": 1
+        },
+        {
+          "path": "wiki/04-control-plane-ipc.md",
+          "line": 1
+        },
+        {
+          "path": "wiki/05-shared-memory-dataplane.md",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "navigation",
+      "type": "backend",
+      "label": "导航与文档地图",
+      "sublabel": "Home · 18-doc-navigation",
+      "sources": [
+        {
+          "path": "wiki/Home.md",
+          "line": 1
+        },
+        {
+          "path": "wiki/18-doc-navigation.md",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "scripts",
+      "type": "security",
+      "label": "文档校验脚本",
+      "sublabel": "check_docs_links · check_known_limitations"
+    },
+    {
+      "id": "alignment",
+      "type": "external",
+      "label": "根工作区契约",
+      "sublabel": "docs/cross-project-alignment.md"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "zldoc 仓库",
+      "wraps": [
+        "wiki",
+        "ecosystem",
+        "architecture",
+        "contracts",
+        "navigation",
+        "scripts"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "外部",
+      "wraps": [
+        "reader",
+        "alignment"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "reader-wiki",
+      "from": "reader",
+      "to": "wiki",
+      "label": "阅读",
+      "variant": "emphasis"
+    },
+    {
+      "id": "wiki-ecosystem",
+      "from": "wiki",
+      "to": "ecosystem",
+      "label": "项目矩阵",
+      "variant": "default"
+    },
+    {
+      "id": "wiki-architecture",
+      "from": "wiki",
+      "to": "architecture",
+      "label": "分层 / 依赖",
+      "variant": "default"
+    },
+    {
+      "id": "wiki-contracts",
+      "from": "wiki",
+      "to": "contracts",
+      "label": "契约真相源",
+      "variant": "default"
+    },
+    {
+      "id": "navigation-wiki",
+      "from": "navigation",
+      "to": "wiki",
+      "label": "页面索引",
+      "variant": "default"
+    },
+    {
+      "id": "scripts-wiki",
+      "from": "scripts",
+      "to": "wiki",
+      "label": "链接 / 限制检查",
+      "variant": "default"
+    },
+    {
+      "id": "architecture-alignment",
+      "from": "architecture",
+      "to": "alignment",
+      "label": "契约对齐",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "跨项目 Wiki",
+      "items": [
+        "只记录跨越两个及以上子项目的事实",
+        "单仓内部细节以各仓 docs/wiki/ 为权威",
+        "冲突时以源码为准并登记漂移"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "页面体系",
+      "items": [
+        "生态地图 / 分层架构 / ABI / IPC / SHM / 端到端时序",
+        "后端驱动 / 构建门禁 / 性能基准 / 运维 Runbook",
+        "已知限制 / 安全边界 / 配置接线 / 错误语义"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "校验与维护",
+      "items": [
+        "check_docs_links.py 检查文档链接",
+        "check_known_limitations.py 复核负面清单",
+        "跨仓契约以根 docs/cross-project-alignment.md 为唯一权威"
+      ]
+    }
+  ]
+}
