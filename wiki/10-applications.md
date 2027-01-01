@@ -1,6 +1,6 @@
 # 10 应用接入：zlwebserver 与 zlquic
 
-> **文档状态：CURRENT（2026-12-12 源码核查）**
+> **文档状态：CURRENT（2026-12-31 源码核查）**
 > 本页写 zlwebserver 如何经 zlcore 接入 HTTP/QUIC，以及 zlquic 的 provider 注入边界。
 > 关键依赖事实：`zlwebserver` 只依赖 `zlcore`；`zlcore` 依赖并引用 `zlquic`；`zlquic` 不依赖 `zlcore`。
 > 单项目内部细节以各自 wiki 为准（[zlwebserver](../../zlwebserver/docs/wiki/Home.md)、[zlquic](../../zlquic/docs/wiki/00-Home.md)）。
@@ -128,18 +128,24 @@ posix 后端则按传入的 worker 提示路由（1、2）。把这条写成测�
 引擎层（2026-12 现状）：
 
 ```text
-src/engine/native/{engine,connection,connection_flow,connection_mtu,connection_migration,frame,...}.zig  ← 默认引擎
-src/engine/ngtcp2/{engine.zig, crypto.zig}                                                              ← 可选 hybrid
+src/engine/native/{engine,connection,connection_flow,connection_mtu,connection_migration,frame,
+                  connection_handshake,connection_ingress,congestion,recovery,h3_adapter,h3_tunnel,...}.zig  ← 默认引擎
+src/engine/ngtcp2/{engine.zig, crypto.zig, binding.zig, callbacks.zig, h3_support.zig}                       ← 可选 hybrid
 src/quic/{connection.zig, stream.zig}
-src/http3/{server.zig, client.zig, qpack.zig, qpack_dyn.zig, huffman.zig}
+src/http3/{server.zig, client.zig, upstream_client.zig, qpack.zig, qpack_dyn.zig, huffman.zig}
 ```
 
 - **默认 `-Dengine=native`**：纯 Zig、零 C 依赖，不链接 ngtcp2、不引用 C 头文件（[build.zig](../../zlquic/build.zig) 的 `engine` 选项默认值）。
 - `-Dengine=hybrid` 才链接 **libngtcp2**（不链接 OpenSSL）；头文件目录解析优先级为
-  `-Dngtcp2-includedir` → `pkg-config libngtcp2`。
-- native 引擎只处理 **QUIC v1**；不支持 QUIC v2/draft、DATAGRAM（RFC 9221）与 0-RTT。连接迁移通过
-  `PATH_CHALLENGE/PATH_RESPONSE` 做路径校验；PMTU 探测受 `enable_pmtud` 控制
-  （[14-Protocol-Compliance](../../zlquic/docs/wiki/14-Protocol-Compliance.md)）。
+  `-Dngtcp2-includedir` → `pkg-config libngtcp2`；hybrid 扩展 `h3_support.zig` 对齐 native 的 HTTP/3 扩展能力。
+- native 引擎只处理 **QUIC v1**；不支持 QUIC v2/draft 与 DATAGRAM（RFC 9221）。**0-RTT / early data 已实现**
+  （服务端 native + hybrid/ngtcp2；native 内置客户端已接入，`h3://` 上游客户端 0-RTT 仍为 native；
+  完整互操作/降级验证见 [15-Roadmap](../../zlquic/docs/wiki/15-Roadmap.md)）。连接迁移通过
+  `PATH_CHALLENGE/PATH_RESPONSE` 做路径校验；PMTU 探测受 `enable_pmtud` 控制；native send pacing
+  默认开启（`enable_pacing=true`、`pacing_burst_packets=1`），IPv6 连接/地址已支持；未验证连接
+  受 `max_unvalidated_connections` 限制，弱签名证书默认拒绝
+  （[14-Protocol-Compliance](../../zlquic/docs/wiki/14-Protocol-Compliance.md)、
+  [08-Config-Errors-Logging](../../zlquic/docs/wiki/08-Config-Errors-Logging.md)）。
 - `zlquic/src/lib.zig` 末尾仍保留一段“已删除死模块”的旧注释（把 `native_engine.zig` 写成不存在）；
   该注释已滞后于 `engine/native/` 目录，阅读时以目录与 `build.zig` 为准。
 
@@ -153,6 +159,11 @@ src/http3/{server.zig, client.zig, qpack.zig, qpack_dyn.zig, huffman.zig}
 | 事件驱动 UDP | peer ring / SHM sub-ring / epoll 事件触发 `drainUdpEvent`，按 `udp_budget` 排空并做 DCID 亲和路由 | `src/core/worker_ops_udp.zig`、`worker_ops_udp_route.zig` |
 | 运行时目录 | `[metrics].proc_dir` 优先，其次 `ZLWEBSERVER_RUN_DIR`，否则按后端取默认目录 | `src/main_lifecycle.zig` `resolveRunDir` |
 | 多实例上下文 | `server_ctx` 承载每实例的配置与资源边界 | `src/core/server_context.zig` |
+| TLS 发送滞留与冲刷 | 2026-12-27：`encryptAndSend` 返回 `SendOutcome{consumed,pending}`；每连接 `tx_pending` 至多滞留当前未写完的一条 TLS record 剩余密文（下次 `encryptAndSend` 先冲刷）；`WouldBlock` 不再直接导致 H2 连接关闭或 `drain_incomplete`；`send_ready` 先冲刷 pending，已接入 pipeline_tls、worker_ops_send、100 Continue、流式文件与 H2 代理路径 | `zlwebserver/src/protocol/tls/tls_engine_io.zig`（TlsEngine）+ `pipeline_tls.zig` / `worker_ops_send.zig` 等 |
+| TLS 默认后量子 / SNI / mTLS | 默认启用混合套件 `mlkem768_x25519`（2026-12-20 起）；zlcore 提供 `tls_sni`/`tls_client_auth` 原语，zlwebserver TLS 引擎按 SNI 选证书并调用 `verifyClientAuthAndFinished` 完成 TCP/TLS mTLS，QUIC provider 同样支持 mTLS；zlcore 独立 `sw_engine` 服务端未接入 mTLS/SNI 选择（见 zlcore `10-tls-crypto.md`） | `zlwebserver/src/core/config_types.zig` + `src/protocol/tls/tls_engine*.zig`（+ `zlcore/src/impl/tls/{tls_record,tls_sni,tls_client_auth}.zig`） |
+| HTTP/2 流索引 | 2027-01-01：HTTP/2 流表改为开放寻址索引，降低流查找/创建热路径开销 | `zlwebserver/src/protocol/http2/*` |
+| HTTP/2/H3 代理与缓存 | 代理鉴权/ACL、代理缓存与缓存旁路、响应级重试、节点慢启动、粘性会话、HTTP 主动健康检查、IPv6 上游、多段 Range、防火墙对端身份；H3 会话桥接拆分 | `zlwebserver/src/core/worker_ops_upstream*.zig`、`proxy/*` |
+| 活跃连接自旋/时钟缓存 | 活跃 TCP 连接自旋轮次配置化；事件循环时钟刷新与 TLS/HTTP2 热路径缓存（2026-12-31） | `zlwebserver/src/core/worker_loop.zig` 等 |
 
 ## 7. H3 与 TCP 路径的 per-IP 差异（易踩坑）
 
@@ -162,10 +173,11 @@ src/http3/{server.zig, client.zig, qpack.zig, qpack_dyn.zig, huffman.zig}
   firewall / guard / rate_limit 因此 **在 H3 上可以按真实来源 IP 决策**；
   并有 2026-10-27 的接线回归测试（L265）。
 - TCP 路径的 `zlcore.impl.socket.peerAddr()` 在 zlstack 后端经 daemon peer passthrough v2
-  提供 IPv4（旧 daemon/IPv6 仍为 `null`，[09](09-zlcore-dual-backend.md) §6）。
+  提供 IPv4 + IPv6（`peer_family=10` + `peer_ip6`，2026-12-21 起；仅旧 daemon 无能力位时
+  回退 legacy `peer_known=false`，[09](09-zlcore-dual-backend.md) §6）。
 
-结论：H1/H2/H3 与 posix/zlstack（IPv4 v2）均可按真实来源 IP 决策；剩余不对称仅在旧 daemon 与
-IPv6 的 zlstack TCP 连接（`peer_known=false` 按 `unknown_peer` 策略）。登记于
+结论：H1/H2/H3 与 posix/zlstack（v2 能力协商后 IPv4+IPv6）均可按真实来源 IP 决策；剩余不对称仅在
+未协商 peer passthrough v2 的旧 daemon（`peer_known=false` 按 `unknown_peer` 策略）。登记于
 [16](16-known-limitations.md) §2.10/§2.12、[17](17-security-boundaries.md) §8。
 
 其它形状约束（adapter L15–16 注释）：

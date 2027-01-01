@@ -1,6 +1,6 @@
 # 21 错误码与故障传播（跨进程）
 
-> **文档状态：CURRENT（2026-10-31 源码核查）**
+> **文档状态：CURRENT（2026-12-31 源码核查）**
 > 本页回答一个问题：一个失败从 daemon 里出来，到 App 拿到返回码、到值班看到退出码，中间被改写了几次、在哪一层丢了信息。
 > 结论：**错误码的"值"只有一个真相源**（没有镜像枚举），但**解码方式**在几条路径上保真度不同——
 > 控制面满保真、数据面有损、前向兼容已设防（未知码降级为可识别错误，不再 trap）。
@@ -8,7 +8,7 @@
 
 ## 1. 一页结论
 
-1. **真相源唯一**：`zlstack-abi/src/error.zig` L13–66 的 `Error` 枚举，14 个值（`0` + 13 个负值）；C 宏在
+1. **真相源唯一**：`zlstack-abi/src/error.zig` 的 `Error` 枚举，15 个值（`0`、`-1..-13` 与 `-99`；2026-12 新增 `DNS_NOT_CONFIGURED = -13`）；C 宏在
    `zlstack-abi/include/zstack_abi.h` L95–108。zlstack 侧的 `ZlResult` 与 `fromZigError` 都是**别名**
    （`zlstack/src/abi/c_api.zig` L19/L23），不是第二套枚举——这一点做过专门收口（`error.zig` L50 注释）。
 2. **控制面（IPC）满保真**：12 个响应结构体**全部**带 `status: i32`，daemon 用 `@intFromEnum(zabi.Error.*)` 填；
@@ -39,10 +39,11 @@
 | `-10` | `ADDR_IN_USE` | 地址/端口占用（EADDRINUSE） | `..._ADDR_IN_USE` |
 | `-11` | `CLOSED` | 已关闭/管道破裂（EPIPE） | `..._CLOSED` |
 | `-12` | `BUFFER_TOO_SMALL` | 空间不足（ENOBUFS/EMSGSIZE） | `..._BUFFER_TOO_SMALL` |
+| `-13` | `DNS_NOT_CONFIGURED` | daemon 尚未配置 DNS 服务器（`get_dns_config`/DNS 解析不可用） | `..._DNS_NOT_CONFIGURED` |
 | `-99` | `UNKNOWN` | 兜底，**不重新分配值** | `..._UNKNOWN` |
 
 - C 侧类型是 `typedef int zlstack_error_t`（`zstack_abi.h` L93），与 `enum(c_int)` 同宽；`error.zig` L105–107 有 `@sizeOf` 断言。
-- `fromZigError`（L51–65）是**唯一**的 Zig error → 码的入口：12 个已知 error 精确命中，其余一律 `UNKNOWN`。因此**不会产生 14 个值以外的码**——这是前向兼容的反面：老客户端不会收到"奇怪的新码"，除非 daemon 是新版本。
+- `fromZigError` 是**唯一**的 Zig error → 码的入口：当前映射 12 个已知 error（`-13` 由 daemon 显式构造，不在 `fromZigError` 分支），其余一律 `UNKNOWN`。因此**不会产生值表以外的码**——这是前向兼容的反面：老客户端不会收到“奇怪的新码”，除非 daemon 是新版本。
 - 值表自身受单测覆盖：L83–103 逐值断言 14 个常量，L71–81 断言与 C 宏同名值。但**头文件与 enum 之间没有机械校验**（§4.4）。
 
 ### 2.1 调用方策略（头文件里的 6 条，不只是码表）
@@ -155,8 +156,8 @@ JSON 模式额外向 **stderr** 写一条 `status=degraded` 的结构化信封�
 | 4.1 | **P1** | 数据面把 13 个码压成 4–5 个 | `zlcore/src/backends/zlstack/direct_socket.zig` L112–131（`send` + `classifySendRc`：WOULD_BLOCK/BAD_FD/CLOSED/NO_MEMORY，其余 `SendFailed`）、L149–164（`recv` + `classifyRecvRc`：少 NO_MEMORY，其余 `RecvFailed`） | 热路径日志出现 `SendFailed` 时**无法判断**是 `-8` 超时还是 `-12` 缓冲不足。精确原因只能从 daemon 侧计数器/日志反查。控制面同名字段却是满保真的（§3.2）——差异本身就是坑 |
 | 4.2 | ~~P1~~ **已修复**（2026-10-31） | 解码未做范围校验（登记于 2026-10-30） | 修前：`ipc_client_conn.zig` L91 `@enumFromInt(status)`；`direct_socket.zig` L115/L146 同式。修后：`std.enums.fromInt` + `orelse`——`ipc_client_conn.zig` L110 → `error.IpcUnknownStatus`（原值留存在 L111–112，L99–102 可读回）；`direct_socket.zig` L122/L156 → `SendFailed`/`RecvFailed`。回归用例：`ipc_client_conn.zig` L138/L157、`direct_socket.zig` L284/L293，经 `zlcore/src/zlstack_backend_test.zig` L19/L22 引入 | `Error` 是穷尽枚举（无 `_` 兜底），ABI 允许 append，旧客户端收到 `-13` 之类原本会 trap/UB；现在统一降级为可识别错误。`cd zlcore && zig build test` → **161/161**（Debug 与 `-Doptimize=ReleaseFast` 均绿）。**同类写法已排查**：`ipc_client.zig` L211/L220、`udp.zig` L83、`event_queue.zig` L258 仍用 `@enumFromInt`，但输入是本进程 `std.atomic.Value(u8)`（`runtime.zig` L12，只由本进程 `store(@intFromEnum(...))` 写入），不构成前向兼容风险 |
 | 4.3 | **P2** | `zig-out/include/zstack_abi.h` 是**旧副本** | 实测 `grep -c '^#define ZLSTACK_ERROR_'`：`include/` → **13**，`zig-out/include/` → **7**（缺 -7…-12）；`zlstack-abi/build.zig` L37 只是 `installFile` 拷贝，没有生成步骤 | 读到 `zig-out/` 那份会以为 ABI 只有 7 个错误码。**真相源是 `include/`，`zig-out/` 是构建产物**——与 `zlstack.toml` 之于配置同理（[18](18-doc-navigation.md) §4） |
-| 4.4 | ~~P2~~ **已修复**（2026-12-06） | 错误码/事件码/能力位由清单生成；`contract_test.zig` 逐项断言枚举值与生成常量一致，CI 运行 `generate.py --check` | 改清单后重新生成即可，手改生成物会被 CI 拒绝 |
-| 4.5 | ~~P2~~ **已修复**（2026-12-06） | 四种绑定改为消费生成的 `*contract*` 文件（Python/Node/Rust/Go） | 新增错误码/事件码自动出现在绑定侧；`generate.py --check` 防漂移 |
+| 4.4 | ~~P2~~ **已修复**（2026-12-06） | — | 错误码/事件码/能力位由清单生成；`contract_test.zig` 逐项断言枚举值与生成常量一致，CI 运行 `generate.py --check` | 改清单后重新生成即可，手改生成物会被 CI 拒绝 |
+| 4.5 | ~~P2~~ **已修复**（2026-12-06） | — | 四种绑定改为消费生成的 `*contract*` 文件（Python/Node/Rust/Go） | 新增错误码/事件码自动出现在绑定侧；`generate.py --check` 防漂移 |
 | 4.6 | **P3** | 三套词表不互通 | §3.5：`ZLSTACK_ERROR_*`（ABI）/ Zig `error` / POSIX `errno`（CLI 文案） | 值班按 CLI 退出码定位到 `2` 后用 `curl --unix-socket` 复现，得到的是 HTTP 200 + 文本，**看不到错误码**；反向也不成立。CLI **从不打印 `ZLSTACK_ERROR_*`**（只打印 `errno=` 与自己写的 errno 文案） |
 
 ## 5. 排障速查

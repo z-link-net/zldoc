@@ -1,6 +1,6 @@
 # 09 zlcore 双后端门面契约
 
-> **文档状态：CURRENT（2026-10-31 源码核查）**
+> **文档状态：CURRENT（2026-12-31 源码核查；含 Shard-Direct TX 与 peer passthrough v2 IPv4+IPv6）**
 > zlcore 是**唯一面向应用的门面**：同一套 API 在编译期分流到 POSIX 内核栈或 zlstack 用户态栈。
 > 本页写「契约如何被强制」与「两个后端的真实差异」，契约门禁参见
 > [zlcore/scripts/ci_gate.sh](../../zlcore/scripts/ci_gate.sh)。
@@ -133,7 +133,7 @@ ipc_client / transfer / poll / udp / shm / stats
 |------|-------|---------|
 | 是否需要 daemon | 否 | **是**（`/var/run/zlstack.sock` 必须可达，否则 `-6 BACKEND_UNAVAILABLE`） |
 | 句柄语义 | tagged fd | tagged `conn_id`（自带 shard 位段） |
-| `peerAddr()` | 返回真实 IPv4 | **IPv4 已透传（2026-12-21）**：daemon 协商 `NEG_CAP_PEER_PASSTHROUGH_V2` 后缓存 `PeerAddr`（含 generation）；旧 daemon / IPv6 连接仍返回 `null` |
+| `peerAddr()` | 返回真实 IPv4/IPv6 | **IPv4+IPv6 已透传（2026-12-21）**：daemon 协商 `NEG_CAP_PEER_PASSTHROUGH_V2` 后缓存 `PeerAddr`（family/ip4/ip6/port + generation）；仅未协商该能力的旧 daemon 返回 `null` |
 | 零拷贝 | 无 | `sendLent` / `recvZcTcp` / UMEM 借出（[05](05-shared-memory-dataplane.md) §6–7） |
 | 批量 API | 有实现但语义较薄 | `acceptBatch` 三层回退、`sendBatchMulti`、批量 close |
 | 抓包可见性 | 标准工具直接可见 | AF_XDP 旁路，需镜像 TAP（[15](15-operations-runbook.md)） |
@@ -174,7 +174,7 @@ P0 文档列出的三条痛点中，**痛点 2（`protocols/udp.zig` 硬编码 `
 - 分流与门控：`zlcore/src/lib.zig` L1–120、`zlcore/build.zig` L7/L20–39/L65–67/L97。
 - 契约检查：`zlcore/src/traits/socket.zig` L23/L40–90/L195–240、`traits/event_loop.zig` L52、
   `impl/posix/socket.zig` L1087–1088、`backends/zlstack/socket.zig` L127–128。
-- 后端组织：`backends/zlstack/socket.zig` L1–56 与各文件 `wc -l`（2026-10-31）。
+- 后端组织：`backends/zlstack/` 34 个文件（2026-12-31 实测）；新增 `shard_direct_tx.zig`、`ipc_client_accept.zig`、`ipc_client_ext.zig`、`shm_lend.zig`、`udp_lease.zig`、`dns_*`、`context.zig` 等。
 - provider 注入：`impl/quic/quic_crypto.zig` L1–30。
-- 差异：`backends/zlstack/socket.zig` `peerAddr()`（IPv4 v2 缓存 / 旧 daemon 与 IPv6 为 null）、`traits/socket.zig` L23。
+- 差异：`backends/zlstack/socket.zig` `peerAddr()`（v2 能力协商后 IPv4+IPv6 缓存 / 未协商旧 daemon 为 null）、`traits/socket.zig` 契约；TX 路径在 zlstack 后端强制 Shard-Direct（`shard_direct_tx.zig`，缺失 `NEG_CAP_SHARD_DIRECT` 时 `initRuntime` 失败，无旧 TX ring 回退）。
 - 门禁：[zlcore/scripts/ci_gate.sh](../../zlcore/scripts/ci_gate.sh) L4–65；编译期契约检查见 [traits/socket.zig](../../zlcore/src/traits/socket.zig)。

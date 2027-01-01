@@ -7,7 +7,11 @@
 
 ## 1. 唯一权威基准源
 
-[zlstack/docs/dual-host-benchmark.md](../../zlstack/docs/dual-host-benchmark.md)——**1,456 行 / 25 个二级标题**，
+> ⚠️ 2026-12-31 核查：`zlstack/docs/dual-host-benchmark.md` 在当前 zlstack 工作树缺失（仅 git 历史可检索）。
+> 现存摘要见 [zlstack/docs/wiki/12-performance.md](../../zlstack/docs/wiki/12-performance.md)；历史数字引用需带日期，
+> 新结论应恢复该文档或重新跑同口径基准。
+
+原权威源：`zlstack/docs/dual-host-benchmark.md`（**1,456 行 / 25 个二级标题**），
 标题下第一句就定死了它的定位：
 
 ```text
@@ -29,7 +33,7 @@ wc -l zlstack/docs/dual-host-benchmark.md            # → 1456
 |------|----------|----------|
 | `zlstack/docs/dual-host-benchmark.md` | 无标记，但§21 标 `CURRENT` | **权威数值源** |
 | `zlstack/docs/RUNBOOK_PERF_TUNING.md` | `RUNBOOK (2026-10-02)` | 环境调优规程（零代码/低代码），含"451 RPS → 1.75 万 QPS"的成因 |
-| `zlstack/docs/48H_STABILITY_SOAK_PLAN.md` | `TARGET` | 长稳**验收目标**，第八节才是当前实现边界（§7 本页展开） |
+| `zlstack/docs/48H_STABILITY_SOAK_PLAN.md` | `TARGET` | 长稳**验收目标**，第八节才是当前实现边界（§7 本页展开）；**2026-12-31 核查该文件当前工作树缺失** |
 | `docs/pressure_testing_methodology.md` | **`HISTORICAL (2026-06)`** | 只读史；文中引用的 `zlstack/scratch/run_pressure_levels.py`、`manual_bench.sh`、`run_all_bench.sh` **目录已不存在**（`ls zlstack/scratch` → No such file）。新数据一律不从这里取 |
 
 ## 2. Append-Only 记录规范（为什么数据可以"很差"但不能被覆盖）

@@ -1,6 +1,6 @@
 # 06 端到端调用时序
 
-> **文档状态：CURRENT（2026-12-06 源码核查）**
+> **文档状态：CURRENT（2026-12-31 源码核查；含 Shard-Direct 注册/TX 与 pull-only RX）**
 > 本页把 [04](04-control-plane-ipc.md)（控制面）与 [05](05-shared-memory-dataplane.md)（数据面）串成可跟踪的调用链。
 > 所有箭头都对应**真实函数与文件行号**，不是概念图。
 
@@ -42,18 +42,23 @@ daemon 空转不建 backend，首个 App `bind_port` 才触发后端与 worker �
 5 追加最多 3 条额外 UDS 连接（共 ≤4）                          L266–283
    ↳ 目的注释：daemon 按 fd 哈希把连接分到不同 UDS worker，实现跨 worker 并行 IPC
 6 register_app（仅这一步持 control_mutex）                     L290–296
+   ↳ requested_abi_version=5（Shard-Direct 必需）；响应能力位须含 NEG_CAP_SHARD_DIRECT
    ↳ 注释明确：SHM open/mmap 属进程本地工作，持锁会阻塞主线程的 listenOnAllShards
 7 读 resp → mmap 整个池                                        L303–329
    ↳ open(resp.hugepage_path) → mmap(RDWR, SHARED, pool_size) → 立即 close(fd)
 8 按 poolRegionOffsetsWithHeaderSize() 摆位各区域指针          L336–357  ← F3：不再手工复刻偏移走位
    ↳ zlcore 的 mapRegisteredPool 调用 ShmPool.validateMappedPool，校验 magic/version/layout_hash/size/ring/control
 9 control_shm 指针取自 resp.control_shm_offset（>0 才映射）    L360–364
-10 init_state ← ready + 打印协商结果（abi 版本/容量/capabilities）L366–373
+10 缺失 NEG_CAP_SHARD_DIRECT → 直接失败（旧数据面已移除）       L548–552
+11 shard_direct_attach(18) → 收 1 个 memfd → mmap + validateHeader 并逐项比对响应几何/偏移/hash
+   ↳ attachShardDirectIn；失败释放映射/fd 并导致 initRuntime 失败
+12 init_state ← ready + 打印协商结果（abi 版本/容量/capabilities）
 ```
 
-`register_app` 走共享通道模式时返回 **2 个 fd**（rx/tx eventfd），旧模式返回 0 个
-（[ipc.zig](../../zlcore/src/backends/zlstack/ipc.zig) L372–374）；
-批量 accept 一次可返回 `2 × ACCEPT_BATCH_MAX` 个 eventfd（同文件 L7 注释）。
+`register_app` 在协商 `NEG_CAP_WORKER_RX_EFD`（v4）时返回 **`2 + worker_count` 个 fd**
+（`[rx_efd, tx_efd, worker0..N-1]`，上限 16 个 worker），否则 2 个（rx/tx eventfd）；
+`shard_direct_attach` 成功时再返回 **1 个 region memfd**；
+批量 accept 一次可返回 `2 × ACCEPT_BATCH_MAX` 个 eventfd。
 
 ## 3. 监听：`listen(port)` 与失败回滚
 
@@ -108,16 +113,21 @@ zlink 引擎：L2/L3/L4 解析 + SessionTable 查找 + TCP 状态机推进
    │        appIsAwake()==true ⇒ 跳过 write(eventfd)
    └─ 冲刷  delivery_flush（worker 批量），同样按 appIsAwake 决定是否唤醒
    ▼  需要载荷入池时：completion_scan 的 allocBuffer + getBufferSlice + @memcpy
-SHM RX 环（总环 SPMC / per-shard SPSC 子环 / UDP 子环）+ eventfd（按需）
+SHM RX 环（总环 SPMC / per-shard SPSC 子环 / UDP 子环）+ eventfd（按需，per-worker efd 协商后定向唤醒）
    ▼
 App：worker_epoll 收到 rx_eventfd → drainRxRingForWorker → per-conn rx_descs 队列
+   ▼
+AppShard 内部 typed RX（pull-only SPSC）：worker 主动 shardDrainTypedRx → popRxSpscForShard
+   → 按 rx_pull_short_idle_us / rx_pull_deep_idle_ms 退避；无推送/mailbox（旧 rx_handoff、
+   runtime_rx_mailbox 已删除，rx_spsc 开关已移除）
    ▼
 recv(conn_id, out)：partial_desc 续读 + rx_head 索引消费（避免 orderedRemove(0)）
 ```
 
 引擎侧的零拷贝采纳（`typed_rx_zero_copy`）发生在**协议引擎内部**（`rxCargo()`，
-[app_runtime.zig](../../zlstack/src/runtime/app/app_runtime.zig) L112–141），
+[app_runtime.zig](../../zlstack/src/runtime/app/app_runtime.zig)），
 决定「把物理缓冲区直接采纳」还是「克隆进引擎池」，见 [05](05-shared-memory-dataplane.md) §6.2。
+RX 属主命令每轮受 `rx_owner_command_budget` 限制（默认 64），预算耗尽保留 pending 并轮转。
 
 processing worker 的阶段划分（`PWorkerStage`，[worker_stage.zig](../../zlstack/src/runtime/worker/worker_stage.zig) L29–40）：
 
@@ -136,19 +146,26 @@ NAPI 式 Drain 状态机同样在此文件：`sleeping → active → busy/idle 
 
 ### 6.1 拷贝式 `send()`
 
-[transfer.zig](../../zlcore/src/backends/zlstack/transfer.zig) L78–141：
+[transfer.zig](../../zlcore/src/backends/zlstack/transfer.zig)：
 
 ```text
-stats.ipc_send_calls += 1                          ← 注释：热路径已移除 6 次 clock_gettime + 3 次 CAS（原 ~200–300ns/send）
+stats.ipc_send_calls += 1
 getConnCached(conn_id) → error.BadFd
 c.mutex.lock()；state == closed → ConnectionResetByPeer
 buffer_size == 0 / buf.len == 0 → WouldBlock / 返回 0
 shmAllocBufferWithWatermark(false) → null 即 WouldBlock      ← 水位背压
 write_len = sendChunkLen(buf.len, buffer_size)                ← POSIX 部分写契约
 @memcpy(slice[0..write_len], buf[0..write_len])
-txPushWithStatus(desc) 失败 → shmReleaseBuffer + WouldBlock   ← 环满必须回滚 buffer
-notifyTxFd(c.tx_eventfd)                                      ← 批量聚合：累计 64 次才 flush 一次
+shard_direct_tx.routeFor(shm_ctx, c.shard_id) → null ⇒ 失败（不回退旧 ring）
+shard_direct_tx.pushCopy(route, conn_id, buf_idx, 0, len, 0) 失败 → shmReleaseBuffer + WouldBlock
+shard_direct_tx.wakeShardIfSleeping(shm_ctx, route.shard)     ← 目标 worker 睡眠时才 futex WAKE
 ```
+
+旧 `txPushWithStatus` / 共享 `app_tx_eventfd` 唤醒链与 `tx_drain*.zig` 已移除；Shard-Direct
+`app_tx_submit` lane 由 daemon AppShard 在
+[shard_direct_consume.zig](../../zlstack/src/runtime/app/shard_direct_consume.zig) 直接消费，
+partial/WouldBlock 保留 pending 重试，每轮受 `tx_submit_budget_bytes`（默认 256 KiB）与
+`tx_submit_budget_time_us`（默认 200us）约束。
 
 **部分写契约**（注释原文指向 `docs/03_api.md`）：`buf` 超过单个 SHM buffer（默认 2048B）时只写前缀并返回实际写入量，
 调用方按 `sent += n` 续发；`pipeline` / `tls_engine` / `decouple_adapter` 都依赖此语义。
@@ -169,14 +186,21 @@ L147–176，逐级回退到 `send()`：
 g_pool_header == null   → send()                                       （未启用借出池）
 lendAcquireChunkForQueue(queue_id) 空 → send()                          （池耗尽）
 lendGetSlice(...) 空    → lendReturnChunkForQueue + send()
-lendPushTx(conn_id, chunk, 0, len) 失败 → 归还 chunk + WouldBlock
-notifyTxFd(...)                                                        ← FLAG_LENT 也必须唤醒 daemon
+shard_direct_tx.pushLent(route, conn_id, chunk, 0, len, generation) 失败
+    → 归还 chunk + WouldBlock
+shard_direct_tx.wakeShardIfSleeping(shm_ctx, shard)                    ← FLAG_LENT 也走 Shard-Direct 唤醒
 ```
 
-daemon 侧 [tx_drain.zig](../../zlstack/src/ipc/uds/tx_drain.zig) 处理 `FLAG_LENT`：
-`buf_index` 被解释为**共享 UMEM 借出 chunk 序号**（非 SHM buffer），载荷已由 App 直写在
-`chunk[headroom + offset ..]`，daemon 以 is_inside 直提路径零拷贝提交——省掉「SHM→UMEM」两跳 memcpy。
-每轮排空预算 `tx_submit_budget`（默认 256，[config.zig](../../zlstack/src/config.zig) L337）。
+daemon 侧 [shard_direct_consume.zig](../../zlstack/src/runtime/app/shard_direct_consume.zig) 消费
+`SubmitKind.lent_tx`：`buf_index` 被解释为**共享 UMEM 借出 chunk 序号**（非 SHM buffer），
+`generation` 放在提交描述符字段中；载荷已由 App 直写在 `chunk[headroom + offset ..]`，
+daemon 以 is_inside 直提路径零拷贝提交（省掉 SHM→UMEM 两次 memcpy）。
+`ipc/uds/cleanup.zig::quarantineAppLendChunks` 将残留 `app_borrowed`/`retry_queued` 置
+`quarantined`，`protocol_owned`/`tx_submitted` 保留至 DMA 完成；`shard_direct_cleanup.zig`
+在 App 退出时回收 pending/未消费 lane 描述符（pending copy 归还 SHM buffer，pending lent 按
+`app_borrowed` 归还 UMEM chunk）。
+每轮数量/字节/时间预算：`tx_submit_budget`（默认 256）/`tx_submit_budget_bytes`（256 KiB）/
+`tx_submit_budget_time_us`（200us）。
 
 ### 6.3 驱动侧 TX Kick 自适应聚合
 
@@ -191,7 +215,7 @@ if (count <= 2 or ctx.tx_kick_count >= ctx.tx_kick_threshold) { ... }
 （轻载立即刷新、重载积攒以降 syscall 率）。
 该优化与「分 Shard 无锁 Accept 队列」共同构成 2026-09-30 阶梯压测中 4-App 场景
 **20k 档 +72.1% QPS（72,794.64，P50 10.51ms，0 错误）**的主要归因（commit `ace6158`，
-[dual-host-benchmark.md §19](../../zlstack/docs/dual-host-benchmark.md)）。
+dual-host-benchmark.md §19（`zlstack/docs/dual-host-benchmark.md` 当前工作树缺失））。
 
 ## 7. Close 路径
 
@@ -235,8 +259,10 @@ if (count <= 2 or ctx.tx_kick_count >= ctx.tx_kick_threshold) { ... }
 - daemon 启动：`zlstack/src/main.zig` L143–227（含 L166/L188–190 的按需初始化注释）。
 - App 初始化：`zlcore/src/backends/zlstack/ipc_client.zig` L207–373；fd 数量约定 `ipc.zig` L7、L372–374。
 - listen/accept：同上 L821–863、L868–946、L1113–1180。
-- TX：`zlcore/src/backends/zlstack/transfer.zig` L78–176、L355；`zlstack/src/ipc/uds/tx_drain.zig` L22–25；
-  `zlstack/src/backend/af_xdp/tx_path.zig` L287–288/L446–447；`adaptive_batch.zig` L33。
+- TX：`zlcore/src/backends/zlstack/transfer.zig`、`shard_direct_tx.zig`、`udp.zig`；
+  `zlstack/src/runtime/app/shard_direct_consume.zig`、`shard_direct_cleanup.zig`；
+  `zlstack/src/backend/af_xdp/tx_path.zig`；`adaptive_batch.zig`。
+- RX pull：`zlstack/src/runtime/app/app_runtime_rx_drain.zig`、`app_runtime_lanes.zig`、`io/rx_spsc_lane.zig`。
 - RX 阶段与 Drain：`zlstack/src/runtime/worker/worker_stage.zig` L1–40；
   `zlstack/src/runtime/datapath/rx_ingress.zig` L1–12（模块职责清单）。
 - 性能归因：`zlstack/docs/dual-host-benchmark.md` §19（commit `ace6158`）。

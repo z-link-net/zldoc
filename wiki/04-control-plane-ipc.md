@@ -1,6 +1,6 @@
 # 04 控制面：UDS 与管理协议
 
-> **文档状态：CURRENT（2026-12-06 源码核查）**
+> **文档状态：CURRENT（2026-12-30 源码核查）**
 > 控制面是**唯一**跨进程的命令/生命周期通道，全部走 Unix Domain Socket；
 > 数据面走共享内存（见 [05](05-shared-memory-dataplane.md)）。本页给出路径、报文格式、
 > 消息类型、批量上限、daemon 侧实现落位与管理面命令契约。
@@ -32,10 +32,10 @@ IpcHeader (extern, 8 字节)
   msg_type  : IpcMsgType (u8)
   reserved  : u8 = 0                        ← 非 0 即被判为非法头
   len       : u16                           ← 后续载荷长度
-MAX_IPC_RECORD_BYTES = 1024                 ← 含头部在内的单条控制记录上限
+MAX_IPC_RECORD_BYTES = 4096                 ← 含头部在内的单条控制记录上限（AcceptBatch v2 2504B）
 ```
 
-### 2.1 消息类型全表（19 种）
+### 2.1 消息类型全表（1..18，19 空缺）
 
 | 值 | 名称 | 用途 |
 |----|------|------|
@@ -56,30 +56,35 @@ MAX_IPC_RECORD_BYTES = 1024                 ← 含头部在内的单条控制�
 | 15 | `set_tls_crypto` | 下发对称密钥以启用网卡 Inline TLS 卸载（**daemon 未接线，显式返回 NOT_SUPPORTED**，见 [16](16-known-limitations.md) §2） |
 | 16 | `get_dns_config` | 返回 daemon `[dns]` 上游给 zldns；需协商 `NEG_CAP_DNS_CONFIG` |
 | 17 | `bind_udp_auto` | daemon 选择独占临时 UDP 端口并返回 listener |
-| 18 | ~~`prepare_udp_ownership`~~ | **已退役（2026-12-21）**：消息已删除，见 [16](16-known-limitations.md) §2.11；原能力位 bit34 后由 `NEG_CAP_WORKER_RX_EFD` 复用 |
-| 19 | ~~`activate_udp_ownership`~~ | **已退役（2026-12-21）**：消息与能力位 bit35 已删除，同上（bit35 保持空洞） |
+| 18 | `shard_direct_attach` | 分配 Shard-Direct 独立 region（`ZLSD` v1），成功时经 SCM_RIGHTS 回 1 个 memfd；需 `requested_abi_version >= 5` 且回置 `NEG_CAP_SHARD_DIRECT` |
+
+> 历史兼容：原 `prepare_udp_ownership=18` / `activate_udp_ownership=19` 已退役删除
+> （见 [16](16-known-limitations.md) §2.11）；能力位 bit34 现为 `NEG_CAP_WORKER_RX_EFD`、
+> bit35 现为 `NEG_CAP_SHARD_DIRECT`。当前 zlstack 注册**强制要求** `requested_abi_version >= 5`，
+> 低于 5 返回 `NOT_SUPPORTED`（旧数据面已移除）。
 
 ### 2.2 批量上限
 
 | 常量 | 值 | 载荷后果 |
 |------|-----|----------|
-| `ACCEPT_BATCH_MAX` | 64 | 批量 accept 响应携带 `conn_ids: [64]u64` + `queue_ids: [64]u8`（512B + 64B），这是 `MAX_IPC_RECORD_BYTES` 从更小值放大到 1024 的原因（ipc.zig L51–53 注释） |
-| `CLOSE_BATCH_MAX` | 32 | 批量 close 载荷 `conn_ids: [32]u64` = 256B |
+| `ACCEPT_BATCH_MAX` | 64 | 批量 accept 响应 v2 含 `conn_ids[64] + queue_ids[64] + peer_ip4/port/generation/peer_ip6`，总 2504B（legacy 584B）；`MAX_IPC_RECORD_BYTES` 因此扩到 4096 |
+| `CLOSE_BATCH_MAX` | 32 | 批量 close 载荷 `conn_ids: [32]u64` = 256B（总记录 264B+头） |
 
 两者都进入 `c_layout_oracle` 的校验面（[c_layout_oracle.zig](../../zlstack-abi/src/c_layout_oracle.zig) L71）。
 
 ## 3. daemon 侧实现落位
 
-App IPC 服务端全部在 [zlstack/src/ipc/uds/](../../zlstack/src/ipc/uds)（23 个文件）。按职责分组：
+App IPC 服务端全部在 [zlstack/src/ipc/uds/](../../zlstack/src/ipc/uds)（34 个文件）。按职责分组：
 
 | 分组 | 文件 |
 |------|------|
-| 服务与事件循环 | `server.zig`、`handler.zig`、`io.zig`、`epoll_register.zig`、`eventfd_pool.zig`、`state.zig`、`util.zig` |
-| 注册与绑定 | `register.zig`、`bind.zig`、`conn_install.zig`、`connect.zig`、`app.zig` |
+| 服务与事件循环 | `server.zig`、`handler.zig`、`io.zig`、`epoll_register.zig`、`eventfd_pool.zig`、`limits.zig`、`cfg_injection.zig`、`state.zig`、`state_conn.zig`、`state_observability.zig`、`state_schedule.zig`、`util.zig` |
+| 注册与绑定 | `register.zig`、`bind.zig`、`conn_install.zig`、`connect.zig`、`app.zig`、`app_registry.zig`、`worker_tables.zig` |
 | Accept / Close | `accept.zig`、`close_conn.zig`、`handoff.zig`、`cleanup.zig` |
-| 数据面投递与回收 | `shm_forward.zig`、`delivery_route.zig`、`delivery_flush.zig`、`tx_drain.zig`、`reaped_traffic.zig`、`traffic_retry.zig`、`completion_scan.zig` |
+| 数据面投递与回收 | `shm_forward.zig`、`delivery_route.zig`、`delivery_ack.zig`、`delivery_flush.zig`、`tx_dispatch.zig`、`tx_schedule.zig`、`retry_wake.zig`、`reaped_traffic.zig`、`traffic_retry.zig`、`completion_scan.zig` |
+| Shard-Direct | `shard_direct_attach.zig`（region 分配/初始化/销毁；TX 已由 Shard-Direct lane 统一承载，旧 `tx_drain*.zig` 已移除） |
 
-线程模型（代码事实）：daemon 侧 UDS worker 各自一个 epoll，处理注册/绑定/accept/close/handoff/交付冲刷与 TX drain；
+线程模型（代码事实）：daemon 侧 UDS worker 各自一个 epoll，处理注册/绑定/accept/close/handoff/交付冲刷与调度；
 IO worker 与 processing worker 属于数据面调度，见 [07](07-backend-drivers.md) 与 [06](06-end-to-end-flows.md)。
 
 ## 4. 管理面协议（zlstackd ↔ zlstack-cli）

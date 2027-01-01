@@ -1,6 +1,6 @@
 # 02 分层架构与依赖方向
 
-> **文档状态：CURRENT（2026-12-11 源码核查）**
+> **文档状态：CURRENT（2026-12-30 源码核查）**
 > 本页定义生态的分层职责、**构建期依赖边集**、以及三条由脚本强制执行的边界规则。
 > 所有边集取自各仓 `build.zig.zon` 与源码 `@import`，与任何文档的宣传描述无关。
 
@@ -8,9 +8,9 @@
 
 | 层 | 项目 | 负责 | 明确不负责 | 关键源码 |
 |----|------|------|------------|----------|
-| L1 应用 | zlwebserver | HTTP/1.1·H2·H3 解析、路由、过滤器、静态/代理 | 不碰网卡、不实现 TCP 状态机 | [src/pipeline/](../../zlwebserver/src/pipeline)、[src/router/](../../zlwebserver/src/router) |
-| L1 协议库 | zlquic | QUIC/H3 协议库（**默认纯 Zig native，hybrid 可选 ngtcp2**），**只定义 provider 接口，被 zlcore 引用** | 不实现任何加密原语；不依赖 zlcore | [src/crypto_provider.zig](../../zlquic/src/crypto_provider.zig) |
-| L1 应用 | zldns | DNS 查询/加密服务端（DoH/DoT/DoQ），双后端经 zlcore | 不实现网络栈或 TLS 原语 | [zldns/src/](../../zldns/src/) |
+| L1 应用 | zlwebserver | HTTP/1.1·H2·H3 解析、路由、过滤器、静态/代理（含认证/ACL/代理缓存/主动健康检查/粘性会话/响应级重试/慢启动；TLS 默认启用后量子混合套件，发送 WouldBlock 时密文滞留并冲刷；H2 流开放寻址索引） | 不碰网卡、不实现 TCP 状态机 | [src/pipeline/](../../zlwebserver/src/pipeline)、[src/router/](../../zlwebserver/src/router)、[zlwebserver/docs/wiki/Home.md](../../zlwebserver/docs/wiki/Home.md) |
+| L1 协议库 | zlquic | QUIC/H3 协议库（**默认纯 Zig native，hybrid 可选 ngtcp2**；native 支持 pacing、IPv6、H3 扩展/tunnel；ngtcp2 引擎对齐 H3 扩展），**只定义 provider 接口，被 zlcore 引用** | 不实现任何加密原语；不依赖 zlcore | [src/crypto_provider.zig](../../zlquic/src/crypto_provider.zig)、[src/engine/native/h3_tunnel.zig](../../zlquic/src/engine/native/h3_tunnel.zig) |
+| L1 应用 | zldns | DNS 查询/加密服务端（DoH/DoT/DoQ），双后端经 zlcore；DoQ 具备流/队列内存预算；模块采用 `net_util`/`cert_gen`/`quic_udp` | 不实现网络栈或 TLS 原语 | [zldns/src/](../../zldns/src/)、[zldns/docs/wiki/01-architecture.md](../../zldns/docs/wiki/01-architecture.md) |
 | L1 验证 | zlbench | 多协议压测、场景模型、分布式打流、报表与门禁 API | 不进入产品运行时 | [src/engine/](../../zlbench/src/engine) |
 | 门面 | zlcore | traits 抽象 + POSIX/zlstack 双后端 + TLS/QUIC provider 实现注入 | **禁止** `@import("zlink")` | [src/traits/](../../zlcore/src/traits)、[src/backends/](../../zlcore/src/backends) |
 | 接入 | zlstack-sdk | C ABI 之上的多语言绑定与租约/poller 封装 | 不重复定义 ABI 类型 | [src/lib.zig](../../zlstack-sdk/src/lib.zig) |
@@ -76,7 +76,7 @@ zig build test-build-options -Dstack-backend=invalid   # 必须非零退出
 
 ### 3.2 zlstack 内部：谁可以 `@import("zlink")`
 
-规则原文（[zlstack/AGENTS.md](../../zlstack/AGENTS.md) L147）：
+规则原文（zlstack/AGENTS.md（`zlstack/AGENTS.md` 当前工作树缺失） L147）：
 「应用层/控制层/ABI 层不得直接 `@import("zlink")`（仅允许 adapter、backend 包类型与 runtime 协议 owner 引用）；
 越界由 `scripts/gate/audit_app_ipc_deps.sh` fail-closed 审计」。
 
@@ -116,11 +116,13 @@ zig build test-build-options -Dstack-backend=invalid   # 必须非零退出
 
 | 进程 | 形态 | 与其它进程的接口 |
 |------|------|------------------|
-| `zlstackd` | 常驻守护进程 | App IPC UDS（默认 `/var/run/zlstack.sock`）+ 管理 UDS（`/var/run/zlstack-mgmt.sock`）+ SHM 大页池 |
-| App 进程（zlwebserver / SDK 应用 / zlbench） | 多进程，每进程可绑独立 CPU | 经 zlcore（或 SDK）走同一契约 |
+| `zlstackd` | 常驻守护进程 | App IPC UDS（默认 `/var/run/zlstack.sock`）+ 管理 UDS（`/var/run/zlstack-mgmt.sock`）+ App SHM 池（v7）+ Shard-Direct 独立 region（`ZLSD` v1） |
+| App 进程（zlwebserver / SDK 应用 / zlbench） | 多进程，每进程可绑独立 CPU | 经 zlcore（或 SDK）走同一契约；注册 `requested_abi_version=5` 并 attach Shard-Direct region |
 | `zlstack-cli` / `zlstat-bin` | 短生命周期观测进程 | 管理 UDS + `/var/run/zlstack/` 导出文件 + `/dev/shm/zlstack_stats` |
 
-进程间唯一的**数据面**通道是共享内存环 + eventfd；唯一的**控制面**通道是 UDS。
+进程间**数据面**唯一路径是共享内存：App SHM 池的 RX 子环/控制环（daemon→App 事件与生命周期）
++ Shard-Direct region 的 per-(worker, shard) `app_tx_submit` lane（App→daemon TX，配合
+`wake_seq` futex 唤醒）；**控制面**唯一通道是 UDS。旧 UDS TX 排空与旧池 TX 环生产路径已移除。
 路径与消息格式见 [04-控制面：UDS 与管理协议](04-control-plane-ipc.md)、
 [05-数据面：共享内存环与零拷贝](05-shared-memory-dataplane.md)。
 
@@ -131,7 +133,7 @@ zig build test-build-options -Dstack-backend=invalid   # 必须非零退出
 | zlink 依赖任何其它子项目 | 引擎必须可独立测试与复用 | 成立（`build.zig.zon` 无依赖） |
 | zlcore `@import("zlink")` | 基座层不得反向依赖引擎 | 成立，有门禁 |
 | 应用层直接 `@import("zlstack")` 模块 | 应用只应面向 zlcore 门面 | 成立（zlwebserver 已无 `@import`/`linkLibrary` 边） |
-| zlstack-abi 含实现逻辑 | 契约层必须语言无关、可冻结 | 成立（30 文件全为布局/常量/纯函数 + 自测） |
+| zlstack-abi 含实现逻辑 | 契约层必须语言无关、可冻结 | 成立（32 个源文件，含 `shard_direct_shm.zig`，全为布局/常量/纯函数 + 自测） |
 | 数据面使用 `std.Io` 异步原语 | AF_XDP/XSK/SPSC/per-core 路径禁 Future；仅控制面可用 | 由 `audit_app_ipc_deps.sh` fail-closed 固化（AGENTS.md L143、脚本 L190） |
 
 ## 相关页面

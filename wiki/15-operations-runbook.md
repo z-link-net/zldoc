@@ -1,6 +1,6 @@
 # 15 运维 Runbook 与脚本入口
 
-> **文档状态：RUNBOOK（2026-12-11 源码核查）**
+> **文档状态：RUNBOOK（2026-12-31 源码核查）**
 > 本页是**跨仓的运维动线**：入口脚本在哪、systemd 单元怎么落的、故障时按什么顺序敲 CLI、容灾怎么切、
 > 以及**两条启动路径（开发态脚本 vs 生产 unit）的实际差异**——这个差异是当前最容易踩的坑。
 > 单条命令的完整参数以 `zlstack/scripts/README.md` 与 `zlstack-cli` 的 `--help` 为准。
@@ -132,11 +132,11 @@ DPDK 对应 `start_dpdk.sh`（vfio-pci 绑定与大页，见 [07b](07b-backend-s
 
 ## 5. 故障定位动线（CLI 是主要武器）
 
-`zlstack-cli` 的 **24 个子命令**按四组呈现（分组标题的唯一来源是 `CommandGroup` 枚举，帮助与补全都从它生成）：
+`zlstack-cli` 的 **25 个子命令**按四组呈现（分组标题的唯一来源是 `CommandGroup` 枚举，帮助与补全都从它生成）：
 
 | 组 | 标题 | 命令 |
 |----|------|------|
-| `panorama` | 全维度分类诊断子命令 | `top`（全景看板：架构/吞吐/RSS 分流/时延/丢包）、`flow`、`latency`（逐阶段分位数，源 Prometheus 直方图）、`pipeline`（SPSC 环 + Shard 分流均衡）、`tx`、`drop`（全链路丢包归因诊断树）、`capacity`（8 级流水线容量利用率与首要瓶颈）、`ss`、`workers`/`sw`（偏斜与空转判定）、`io-plane`（队列 owner / flow-listener 路由 / **failure_reason**）、`all`、`mirror`、`stats`、`dump-parse`（离线崩溃黑匣子） |
+| `panorama` | 全维度分类诊断子命令（2026-12-20 视图文件改 snake_case，如 `bpf_state.zig`；`--output` 使用 `O_NOFOLLOW`） | `top`（全景看板：架构/吞吐/RSS 分流/时延/丢包）、`flow`、`latency`（逐阶段分位数，源 Prometheus 直方图）、`pipeline`（SPSC 环 + Shard 分流均衡）、`tx`、`drop`（全链路丢包归因诊断树）、`capacity`（8 级流水线容量利用率与首要瓶颈）、`ss`、`workers`/`sw`（偏斜与空转判定）、`io-plane`（队列 owner / flow-listener 路由 / **failure_reason**）、`all`、`mirror`、`stats`、`dump-parse`（离线崩溃黑匣子） |
 | `deep` | 增强深度诊断子命令 | `conn-stats`→`show pipeline`、`ring-depth`→`show queue`（硬件环 + SPSC lane + 背压）、`bpf-state`→`show info`（`xdp_ports`/`xsks_map`）、`cc-stats`→`show tx`（ring 背压 / **UMEM 水位仲裁**） |
 | `workflow` | 场景化一键联合诊断 | **`diag-latency`**（latency → pipeline → tx）、**`diag-drop`**（drop → ss → capacity）、**`diag-capacity`**（capacity → pipeline → nic） |
 | `utility` | 辅助命令 | `doctor`、`log-level`→`log set-level`（err/warn/info/debug，**运行期可调，不用重启 daemon**）、`completion`（bash/zsh/fish） |

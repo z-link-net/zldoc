@@ -1,6 +1,6 @@
 # 20 配置项接线全表
 
-> **文档状态：CURRENT（2026-12-11 源码核查；四类流向仍以 2026-10-31 全量人工复核为基线）**
+> **文档状态：CURRENT（2026-12-31 源码核查；四类流向仍以 2026-10-31 全量人工复核为基线）**
 > 生态里「配了」和「生效」之间隔着**四层**。本页给每一层一个入口、一个消费方、一条可复现命令。
 > 单仓的字段手册不在本页：`zlstack` 的机器生成全表见
 > [CONFIG_REFERENCE.md](../../zlstack/docs/CONFIG_REFERENCE.md)，本页只写**跨仓的通路事实**。
@@ -11,7 +11,7 @@
    struct + TOML + **逐个显式** env（zlwebserver）、**trait 契约 + 默认实现**（zlcore）、
    **由调用方构造**（zlink 是库，自己不读文件）。把「改了 toml 没效果」当成同一类 bug 会走错方向。
 2. **env 机制两仓强弱差异极大**：zlstack 用 `inline for std.meta.fields(Config)` 自动映射
-   （新增字段无需写 env 代码，任何 `ZLSTACK_<FIELD>` 都生效）；zlwebserver 现有 **34 个**
+   （新增字段无需写 env 代码，任何 `ZLSTACK_<FIELD>` 都生效）；zlwebserver 现有 **66 个**
    `ZLWEBSERVER_*` 名字（含 `ZLWEBSERVER_CONFIG`/`_CONFIG_FILE` 两个定位项），仍需逐个手写分支。
    同一个直觉在两个仓里结论相反。
 3. **未知配置键的处理已改善，但仍不是硬失败**：zlstack 有 `config/toml_validate.zig` 做未知键校验，
@@ -28,7 +28,7 @@
 | zlstack | `zlstack.toml` + `ZLSTACK_*` + 内置默认值 | `Config` 顶层 **177** 字段（`src/config_types.zig`）；toml 出现 **133** 个有效键（含注释形态），与字段交集 **93** | **通用反射**：`applyEnvFieldOverrides`（`inline for`）自动覆盖全字段，支持 bool/u8/u16/u32/usize/u64/`[]const u8`/枚举 | 有校验器，**默认不启用**（strict=false 仅告警） |
 | zlink | **无文件入口**：`Config` 由调用方构造 | 顶层 **12** + `TcpConfig` **22** + `TableConfig` **14** | 无（库不读 env） | `validate()` **硬失败**（如 `enable_nagle=true` → `Error.NotSupported`） |
 | zlcore | `traits/config.zig`（契约）+ `impl/default/default_config.zig`（默认实现） | 契约面 **22** 个 `pub fn`/`pub const`；两份合计 225 行 | 由宿主应用决定 | 契约层不定义 |
-| zlwebserver | `zlwebserver.toml`（9 段：upstreams/keepalive/tuning/tls/proxy/guard/firewall/access_log/metrics）+ `ZLWEBSERVER_*`（**34** 个名字） | `Config` **22** 字段 | **逐个显式** if 分支 | 未知键/段**告警但继续加载**（`unknown_key_warnings`） |
+| zlwebserver | `zlwebserver.toml`（9 段：upstreams/keepalive/tuning/tls/proxy/guard/firewall/access_log/metrics）+ `ZLWEBSERVER_*`（**66** 个名字，2026-12-31 实测） | `Config` 顶层字段（以 `src/core/config.zig` 为准） | **逐个显式** if 分支 | 未知键/段**告警但继续加载**（`unknown_key_warnings`） |
 
 一个反直觉点：**zlink 是唯一"配错就起不来"的仓**（validate 硬失败），而 zlstack/zlwebserver 都是
 "配错告警后继续默认值"。库层严格、进程层宽松——所以拼写错误一定发生在进程层，不会在引擎层暴露。
@@ -49,6 +49,24 @@
 | zlwebserver | `[tuning].zero_copy_tx` | `false` | 直接 UMEM 借出零拷贝发送；非 AF_XDP/DPDK 模式须关闭 |
 | zlwebserver | `[firewall].unknown_peer` | `allow` | 对端身份未知时的策略；`reject` 会拦截所有无 IPv4 身份的 TCP 路径 |
 
+2026-12-27 之后的架构/配置变更（已写入 `zlstack/docs/CONFIG_REFERENCE.md`，共 **276** 字段）：
+
+| 仓 | 键 / 环境变量 | 默认 | 语义 |
+|----|---------------|------|------|
+| zlstack | ~~`shard_direct_enabled` / `ZLSTACK_SHARD_DIRECT`~~、~~`lent_async_tx` / `ZLSTACK_LENT_TX_ASYNC`~~ | 已删除 | Shard-Direct 成为唯一数据面；旧开关从配置模板/Config/校验中移除，保留旧键只会被当作未知键（严格模式拒绝） |
+| zlstack | `rx_pull_short_idle_us` / `rx_pull_deep_idle_ms` | `250` / `1` | pull-only RX 空闲退避；deep 值 2026-12-31 由 5ms 降为 1ms 以降低低载尾延迟 |
+| zlstack | `app_tx_quantum_bytes` / `app_tx_deficit_cap_bytes` / `app_tx_max_burst_bytes` | `4096` / `16384` / `8192` | Typed TX per-App 字节 DRR 量子/deficit 上限/单轮突发上限 |
+| zlstack | `rx_owner_command_budget` | `64` | RX 源属主命令单轮数量预算；耗尽保留 pending 下一轮继续 |
+| zlstack | `tx_submit_budget` / `tx_submit_budget_bytes` / `tx_submit_budget_time_us` | `256` / `262144` / `200` | Shard-Direct copy TX 单轮数量/字节/时间预算（0 表示不额外限制） |
+| zlstack | `tcp_defer_pure_ack` / `ZLSTACK_TCP_DEFER_PURE_ACK` | `false` | 映射 zlink `tcp.defer_pure_ack`，抑制跨进程部署每请求独立纯 ACK（延迟 ACK 上限由 zlink `tcp.delayed_ack_timeout_ms` 默认 40ms 控制） |
+| zlstack | `af_xdp_sched_yield_enabled` / `af_xdp_sched_yield_quiet_streak` / `af_xdp_sched_yield_quiet_interval` / `af_xdp_sched_yield_active_interval` | `true` / `64` / `256` / `1024` | AF_XDP poll 循环周期让出 CPU 的档位与间隔（原硬编码） |
+| zlstack | `af_xdp_napi_kick_interval_rounds` / `af_xdp_napi_kick_min_interval_us` / `af_xdp_idle_wakeup_interval_us` | `32` / `1000` / `100000` | NAPI kick 候选轮间隔/最小 sendto 间隔/阻塞态安全网唤醒间隔 |
+| zlstack | `app_shard_engine_probe_interval_rounds` / `worker_idle_medium_rounds` / `worker_idle_deep_rounds` | `8` / `16` / `64` | AppShard engine 探针周期与 App worker 空闲退避轮数 |
+| zlwebserver | `[tuning].h2_max_streams` / `zero_copy_tx`、TLS/代理/健康检查相关键 | 见 zlwebserver 文档 | H2 运行时流上限、直接 UMEM 零拷贝 TX；默认 TLS 后量子混合套件、代理鉴权/ACL/缓存/重试/慢启动/粘性会话/主动健康检查/IPv6 上游 |
+
+> 提醒：`zlstack` 当前字段数已达 **276**（`CONFIG_REFERENCE.md` 机器生成口径）；下文的
+> 四类流向计数（108/33/7/24）是 2026-10-31 的旧人工复核基线，新增字段尚未重新归类。
+
 ## 3. zlstack 的字段流向哪里
 
 `Config` 是**扁平**结构，定义已从 `src/config.zig` 迁到 **`src/config_types.zig`**（`config.zig` 仅
@@ -56,9 +74,10 @@
 是 TOML **解析用的分层视图**，除 `worker_config` 被 `ipc/uds/register.zig` 复用外，
 **其余三个只被 `config.zig` 自己引用**——不要以为改了子结构就改了运行时行为。
 
-> **数字基线**：2026-12-11 实测 `Config` 顶层 **177** 字段（上一版 172）；下面的四类流向
-> **仍是 2026-10-31 的全量人工复核结果（108/33/7/24，和=172）**，新增 5 个字段尚未重新归类。
-> 引用四分类时请同时说明这是旧基线，不要把 172 与 177 混用。
+> **数字基线**：2026-12-31 `CONFIG_REFERENCE.md` 机器生成口径为 **276** 个 `Config` 字段
+>（2026-12-11 曾为 177，随后新增 Shard-Direct/调度/RX 预算等字段并删除 `shard_direct_enabled`、
+> `lent_async_tx` 等）；下面的四类流向**仍是 2026-10-31 的全量人工复核结果（108/33/7/24，和=172）**，
+> 新增字段尚未重新归类。引用四分类时请同时说明这是旧基线，不要与当前 276 混用。
 
 按「字段名在 `zlstack/src` 内是否被 `config.zig` 以外的**生产代码**以成员访问方式读取」实测，
 四类**互斥**归类（优先级 runtime > backend > 上报 > 无）：
@@ -101,7 +120,7 @@ daemon / embedded provider 仍保留 `rtSetMaxTcpConn` / `rtSetTcpMslMs` 等实�
 ```bash
 cd /root/work1/z-link-net
 
-# ① 字段规模与 toml 键交集（实测 2026-12-11：177 / 12 / 22；toml 133 键、交集 93）
+# ① 字段规模与 toml 键交集（Config 字段数见 docs/CONFIG_REFERENCE.md 当前共 276；toml 键交集随新增字段变化）
 #    注意：zlstack 的 Config 本体在 src/config_types.zig，不在 src/config.zig
 python3 - <<'PY'
 import re, pathlib
@@ -140,7 +159,7 @@ PY
 # ② env 机制对比
 grep -n 'inline for (std.meta.fields(Config))' zlstack/src/config.zig      # 通用反射（L1292）
 grep -c 'envValue("ZLWEBSERVER' zlwebserver/src/main.zig                    # 手写分支数
-grep -rho 'ZLWEBSERVER_[A-Z_]*' zlwebserver/src | sort -u                   # 34 个名字
+grep -rho 'ZLWEBSERVER_[A-Z0-9_]*' zlwebserver/src | sort -u              # 66 个名字
 
 # ③ 未知键默认忽略
 sed -n '817,824p' zlstack/src/config.zig          # strict 由 ZLSTACK_CONFIG_STRICT 决定，缺省 false
@@ -163,7 +182,7 @@ grep -rn "adaptive_low_load_qps" --include=*.zig zlstack/   # 应零命中
 grep -n -A4 "switch (self.worker_mode)" zlstack/src/runtime/core/runtime.zig   # adaptive ⇒ driveQueueLocal
 ```
 
-脚本口径提醒：②里 `ZLWEBSERVER_*` 的 34 个**含** `ZLWEBSERVER_CONFIG`/`_CONFIG_FILE`
+脚本口径提醒：②里 `ZLWEBSERVER_*` 的 66 个**含** `ZLWEBSERVER_CONFIG`/`_CONFIG_FILE`
 （定位配置文件，不是配置项）；④的四分类靠 `if/elif` 互斥实现，完整脚本与字段级清单未附在本页
 （本页只给出口径与代表样本；要复算全量需先取 §5 ① 的 177 个字段名，再逐字段到
 `zlstack/src/{runtime,backend,ipc,observability}` 下 grep `\.<字段>`）。
