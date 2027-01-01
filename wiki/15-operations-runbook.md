@@ -1,6 +1,6 @@
 # 15 运维 Runbook 与脚本入口
 
-> **文档状态：RUNBOOK（2026-12-11 源码核查）**
+> **文档状态：RUNBOOK（2026-12-31 源码核查）**
 > 本页是**跨仓的运维动线**：入口脚本在哪、systemd 单元怎么落的、故障时按什么顺序敲 CLI、容灾怎么切、
 > 以及**两条启动路径（开发态脚本 vs 生产 unit）的实际差异**——这个差异是当前最容易踩的坑。
 > 单条命令的完整参数以 `zlstack/scripts/README.md` 与 `zlstack-cli` 的 `--help` 为准。
@@ -122,7 +122,7 @@ DPDK 对应 `start_dpdk.sh`（vfio-pci 绑定与大页，见 [07b](07b-backend-s
 
 | 工具 | 覆盖 | 关键判定 |
 |------|------|----------|
-| [scripts/diag/zlstack_doctor.sh](../../zlstack/scripts/diag/zlstack_doctor.sh)（**607 行**） | 6 类：CPU 拓扑与 NUMA 亲和、内核版本/BPF 选项/`memlock` 上限、HugePages 预留与 hugetlbfs 挂载、**网卡驱动兼容性与 AF_XDP 零拷贝支持分级**及 RSS 队列、ring buffer/MTU/offload 特性、运行时目录权限与必备工具链 | 输出「一键诊断汇总 + 针对性修复建议脚本」，目标是"杜绝 90% 的初始部署与配置错误"。AF_XDP 内核门槛与 `zc_policy` 见 [07b](07b-backend-selection.md) §3–4 |
+| [scripts/diag/zlstack_doctor.sh](../../zlstack/scripts/diag/zlstack_doctor.sh)（**607 行**） | 6 类：CPU 拓扑与 NUMA 亲和、内核版本/BPF 选项/`memlock` 上限、HugePages 预留与 hugetlbfs 挂载、**网卡驱动兼容性与 AF_XDP 零拷贝支持分级**及 RSS 队列、ring buffer/MTU/offload 特性、运行时目录权限与必备工具链 | 输出诊断汇总与针对性修复建议脚本，覆盖常见部署与配置检查项（不保证覆盖所有环境）。AF_XDP 内核门槛与 `zc_policy` 见 [07b](07b-backend-selection.md) §3–4 |
 | `zlstack-cli doctor` | 环境与连通性自检（UDS / daemon / stats.bin / 延迟文件） | 纯客户端命令，`raw = null`（不依赖 daemon 应答也能跑） |
 | `scripts/joint_debug/http_probe.sh <SUT_IP> <PORT> <path> <out>` | 用户态 HTTP 最小冒烟 | 通过标准：输出 `HTTP/1.1 200` **且** curl 退出码 0 |
 | `scripts/diag/verify_rss_distribution.sh` | Toeplitz 是否真的把多源 IP 分到多队列 | 多 VIP 打流的前置证明（[12](12-zlbench-verification.md) §5） |
@@ -132,13 +132,13 @@ DPDK 对应 `start_dpdk.sh`（vfio-pci 绑定与大页，见 [07b](07b-backend-s
 
 ## 5. 故障定位动线（CLI 是主要武器）
 
-`zlstack-cli` 的 **24 个子命令**按四组呈现（分组标题的唯一来源是 `CommandGroup` 枚举，帮助与补全都从它生成）：
+`zlstack-cli` 的 **25 个子命令**按四组呈现（分组标题的唯一来源是 `CommandGroup` 枚举，帮助与补全都从它生成）：
 
 | 组 | 标题 | 命令 |
 |----|------|------|
-| `panorama` | 全维度分类诊断子命令 | `top`（全景看板：架构/吞吐/RSS 分流/时延/丢包）、`flow`、`latency`（逐阶段分位数，源 Prometheus 直方图）、`pipeline`（SPSC 环 + Shard 分流均衡）、`tx`、`drop`（全链路丢包归因诊断树）、`capacity`（8 级流水线容量利用率与首要瓶颈）、`ss`、`workers`/`sw`（偏斜与空转判定）、`io-plane`（队列 owner / flow-listener 路由 / **failure_reason**）、`all`、`mirror`、`stats`、`dump-parse`（离线崩溃黑匣子） |
+| `panorama` | 全维度分类诊断子命令（2026-12-20 视图文件改 snake_case，如 `bpf_state.zig`；`--output` 使用 `O_NOFOLLOW`） | `top`（全景看板：架构/吞吐/RSS 分流/时延/丢包）、`flow`、`latency`（逐阶段分位数，源 Prometheus 直方图）、`pipeline`（SPSC 环 + Shard 分流均衡）、`tx`、`drop`（全链路丢包归因诊断树）、`capacity`（8 级流水线容量利用率与首要瓶颈）、`ss`、`workers`/`sw`（偏斜与空转判定）、`io-plane`（队列 owner / flow-listener 路由 / **failure_reason**）、`all`、`mirror`、`stats`、`dump-parse`（离线崩溃黑匣子） |
 | `deep` | 增强深度诊断子命令 | `conn-stats`→`show pipeline`、`ring-depth`→`show queue`（硬件环 + SPSC lane + 背压）、`bpf-state`→`show info`（`xdp_ports`/`xsks_map`）、`cc-stats`→`show tx`（ring 背压 / **UMEM 水位仲裁**） |
-| `workflow` | 场景化一键联合诊断 | **`diag-latency`**（latency → pipeline → tx）、**`diag-drop`**（drop → ss → capacity）、**`diag-capacity`**（capacity → pipeline → nic） |
+| `workflow` | 场景化联合诊断 | **`diag-latency`**（latency → pipeline → tx）、**`diag-drop`**（drop → ss → capacity）、**`diag-capacity`**（capacity → pipeline → nic） |
 | `utility` | 辅助命令 | `doctor`、`log-level`→`log set-level`（err/warn/info/debug，**运行期可调，不用重启 daemon**）、`completion`（bash/zsh/fish） |
 
 值班起手式（三条就够定位大类）：
@@ -146,7 +146,7 @@ DPDK 对应 `start_dpdk.sh`（vfio-pci 绑定与大页，见 [07b](07b-backend-s
 ```bash
 zlstack-cli -s /run/zlstack/zlstack-mgmt.sock doctor        # 连得上吗
 zlstack-cli ... top                                         # 哪一层不对劲
-zlstack-cli ... diag-drop                                   # 丢包归因一键串三条视图
+zlstack-cli ... diag-drop                                   # 丢包归因串联三条视图
 ```
 
 `--json` 供机器消费、退出码语义与"daemon 不可达"降级见 [11](11-sdk-and-cli-toolchain.md) §8.3–8.4。

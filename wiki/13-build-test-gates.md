@@ -1,6 +1,6 @@
 # 13 构建系统与测试门禁
 
-> **文档状态：CURRENT（2026-12-11 源码核查）**
+> **文档状态：CURRENT（2026-12-31 源码核查）**
 > 本页写**跨仓的构建契约与门禁体系**：根工作区如何转发选项、`ci_gate.sh` 的 12 阶段各自防什么、
 > 以及"测试数量"这类数字该怎么读。单仓内部约定以各自 wiki 为准。
 
@@ -97,21 +97,24 @@ fi
 
 ## 4. 测试规模的口径（怎么数、怎么读）
 
-**静态声明数**（`grep -rn '^test "' <repo>/src <repo>/tests | wc -l`，2026-12-11）：
+**静态声明数**（`grep -rhE '^test "' <repo>/src | wc -l`；`find src -name '*.zig'`；`xargs wc -l`，2026-12-31 实测）：
 
-| 仓 | test 声明 | `src/` .zig 文件 | `src/` 行数 |
-|----|-----------|------------------|-------------|
-| zlstack | **894** | 358 | 101,343 |
-| zlink | 338 | 92 | 33,892 |
-| zlquic | 287 | 55 | 27,669 |
-| zlwebserver | 283 | 114 | 23,920 |
-| zlcore | 270 | 94 | 30,418 |
-| zlbench | 250 | 103 | 32,130 |
-| zlstack-cli | 177 | 47 | 14,784 |
-| zlstack-abi | 171 | 30 | 8,694 |
-| zlstack-sdk | 40 | 20 | 3,595 |
-| zldns | 28 | 19 | 3,284 |
-| **合计** | **2,737** | **932** | **260,729** |
+| 仓 | `src/` 命名 test 声明 | `src/` 匿名 test | `src/` .zig 文件 | `src/` 行数 |
+|----|----------------------:|----------------:|------------------:|------------:|
+| zlstack | **946** | 5 | 369 | 109,105 |
+| zlwebserver | 580 | 2 | 160 | 54,401 |
+| zlink | 323 | 7 | 94 | 35,239 |
+| zlquic | 314 | 5 | 59 | 32,877 |
+| zlcore | 285 | 3 | 99 | 33,774 |
+| zlbench | 272 | 2 | 110 | 35,128 |
+| zlstack-cli | 178 | 2 | 47 | 14,805 |
+| zlstack-abi | 169 | 1 | 32 | 8,854 |
+| zlstack-sdk | 41 | 1 | 21 | 3,615 |
+| zldns | 28 | 1 | 20 | 3,372 |
+| **合计** | **3,136** | **29** | **1,011** | **331,170** |
+
+> 另有 `tests/` 目录顶层测试未计入（如 `zlstack-abi/tests/drift_check.zig` 1 条；
+> 计入各仓 `tests/` 后为 3,179 命名，见 [16](16-known-limitations.md) §5.8）。
 
 **判读三条规矩**（都有实据）：
 
@@ -307,11 +310,11 @@ zig build test-all                                  # 10 仓全量（口径见 �
 - 选项默认值：`zlstack/build.zig` L30–31；`zlcore/build.zig` L7；`zlwebserver/build.zig` L7–30；
   `zlstack-sdk/build.zig` L14–18、L32–40；`zlbench/build.zig` L16–18、L166、L172–177。
 - 规模与测试数：`grep -rn '^test "' <repo>/src <repo>/tests | wc -l` 与
-  `find <repo>/src -name '*.zig' | xargs wc -l`（2026-12-11 实测，合计 2,737 / 932 / 260,729）；
+  `find <repo>/src -name '*.zig' | xargs wc -l`（2026-12-31 实测，合计 3,136 命名（+29 匿名）/ 1,011 / 331,170）；
   静态声明数与实测执行数的差异见 §4 与 `zlink/docs/wiki/10-build-testing.md` §5。
 - 12 阶段与退出码：`zlstack/scripts/gate/ci_gate.sh` L1–262（含 L34–57 finish/run_stage、L66–68 shrink guard、L96–103 负向断言、L108–127 DPDK、L192–219 CLI 契约）。
 - 边界审计：`zlstack/scripts/gate/audit_app_ipc_deps.sh` L50–80、L112–165（7 目录 + 4 路径 + 到期日 + 棘轮）。
 - 跨仓契约：`zlstack-abi/tests/check_provider_matrix.py` L1–20 docstring；`zlstack-abi/scripts/ci_gate.sh` L68–106（6 步）；
   `zlcore/scripts/ci_gate.sh`；`zlstack-sdk/scripts/ci_gate.sh` GATE 1/3。
-- CI 覆盖：各仓 `.github/workflows/`（2026-12-11 实测 10 个代码仓均有；zlstack-abi 为 `abi-ci.yml`）+ `grep 'run: '` 逐步取回；
+- CI 覆盖：各仓 `.github/workflows/`（2026-12-11 实测 10 个代码仓均有；zlstack-abi 为 `abi-ci.yml`；2026-12-31 未重新审计）+ `grep 'run: '` 逐步取回；
   `zlwebserver/build.zig` L123–147（test / test-http3 步骤）、`zlwebserver/scripts/proxy_e2e_check.sh`。

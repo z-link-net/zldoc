@@ -1,6 +1,6 @@
 # zldns：DNS 应用（DoH / DoT / DoQ）
 
-> 状态：CURRENT（2026-12-11 源码核查）。本文只写 zldns 的能力边界与入口；跨仓契约以
+> 状态：CURRENT（2026-12-21 源码核查；含 DoQ 流/队列内存预算与模块重命名）。本文只写 zldns 的能力边界与入口；跨仓契约以
 > [`docs/cross-project-alignment.md`](../../docs/cross-project-alignment.md) 为准。
 
 ## 1. 定位
@@ -118,3 +118,10 @@ zldns/tests/run_zlstack_e2e.sh ...   # 独立 netns + 真实 zlstackd 双后端
 - [zldns 架构](../../zldns/docs/wiki/01-architecture.md)
 - [zldns 配置与测试](../../zldns/docs/wiki/02-config-and-testing.md)
 - [zldns 已知限制](../../zldns/docs/wiki/03-known-limitations.md)
+
+## 2026-12 近期变更（源码核查）
+
+- 模块拆分/重命名：`netutil.zig` → `net_util.zig`、`certgen.zig` → `cert_gen.zig`，新增 `quic_udp.zig` 承载 DoQ UDP 路径（`8cd88fb`）。
+- DoQ 服务端新增硬内存预算：单连接流缓冲 `4 * 65535` B、待处理作业队列 1024 项 / 8 MiB、待发送完成队列 1024 项 / 8 MiB、QUIC `max_streams_bidi=256`/`uni=8`；超限关闭连接/流（`6276604`）。
+- TOML 依赖改为远程 `zig-toml`（`f220179`），不再本地 vendor；post-handshake crypto 解析错误在 `a0ad6e5` 中忽略。
+- 详细架构/配置/限制见 [zldns/docs/wiki/01-architecture.md](../../zldns/docs/wiki/01-architecture.md)、[02-config-and-testing.md](../../zldns/docs/wiki/02-config-and-testing.md)、[03-known-limitations.md](../../zldns/docs/wiki/03-known-limitations.md)。

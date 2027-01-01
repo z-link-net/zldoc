@@ -1,11 +1,15 @@
 # 05 数据面：共享内存环与零拷贝
 
-> **文档状态：CURRENT（2026-12-06 源码核查）**
-> 数据面**不走 UDS**：控制面只负责建连与信令，字节流的搬运全部发生在共享大页池的无锁环上。
-> 本页给出池几何、区域布局、环的所有权模型、唤醒协议、两条 RX 交付路径与 TX 借出（lend）机制，
-> 以及进程崩溃后的环救援字段。契约定义在
+> **文档状态：CURRENT（2026-12-31 源码核查；Shard-Direct 成为唯一生产 TX 数据面）**
+> 数据面**不走 UDS**：控制面只负责建连与信令，字节流搬运发生在共享内存：
+> App SHM 池（v7，生命周期/事件/UDP）与独立的 Shard-Direct region（`ZLSD` v1，App→daemon
+> TX 提交与唤醒）。App 内部 typed RX 已统一为 **pull-only SPSC**（删除旧
+> `runtime_rx_mailbox` / `rx_handoff` 与 `rx_spsc` 开关），由 AppShard worker 主动拉取
+> `RxEnvelope`；旧 UDS TX 排空路径（`tx_drain*` / `lent_async_lane`）已移除。
+> 本页给出池几何、区域布局、环的所有权模型、唤醒协议、Shard-Direct TX 直连、
+> TX 借出（lend）机制与崩溃救援字段。契约定义在
 > [shm_pool.zig](../../zlstack-abi/src/shm_pool.zig)、[shm_control.zig](../../zlstack-abi/src/shm_control.zig)、
-> [ipc.zig](../../zlstack-abi/src/ipc.zig)。
+> [shard_direct_shm.zig](../../zlstack-abi/src/shard_direct_shm.zig)、[ipc.zig](../../zlstack-abi/src/ipc.zig)。
 
 ## 1. 池的创建者与路径
 
@@ -69,7 +73,7 @@ DEFAULT_SHM_SHARDS               = 4      （旧 createOrOpen 未显式传 shard
 | 总 RX 环 | daemon → App | SPMC（多分片生产、App 多 worker 消费） | `rxPush` / `rxPushShard*` / `drainRxRingForWorker` / `rxPopBatch` |
 | Per-Shard RX 子环 ×`shard_count` | daemon shard *i* → App | **SPSC**，每子环带 `drain_lock` + `push_lock` | `rxPushShardDetailed(shard_idx, desc)`（按 `shard_count` 取模）、`rxPushShardBatch` |
 | UDP RX 子环 ×`shard_count` | daemon → App（UDP） | SPSC，独立容量与掩码 | `udpPushShard` / `drainUdpSubRingForWorker` / `udpPopBatch` |
-| TX 环 | App → daemon | MPSC（App 多线程生产） | `txPush`（L1389）、`txPushBatch`（L1426，CAS 批量预留） |
+| TX 环（池内契约保留） | App → daemon | MPSC（App 多线程生产） | `txPush` / `txPushBatch`（ABI 契约保留；当前生产 TX 已走 Shard-Direct `app_tx_submit` lane，见 §6.3） |
 
 `ShmSubRing` 结构（L35–40）为 `write_index` / `read_index` / `drain_lock` / `push_lock` 四个 `align(64)` 字段，
 即「一个子环四条缓存行」，避免多分片写入时的伪共享。
@@ -128,7 +132,7 @@ header 段 576 字节（ACCEPT_PAD_HEADER_SIZE），随后 accept_entries[N] + c
 > **与 UDS 批量消息的关系**：`ACCEPT_BATCH_MAX = 64` / `CLOSE_BATCH_MAX = 32`（控制面，见 [04](04-control-plane-ipc.md) §2.2）
 > 与这里的环容量是两回事——前者是「一次 UDS 往返能带多少个 ID」，后者是「跨进程环本身的多深」。
 > 分 Shard 无锁 Accept 队列是 2026-09-30 阶梯压测中 4-App 场景 +72.1% QPS 的主要归因项
-> （[dual-host-benchmark.md §19](../../zlstack/docs/dual-host-benchmark.md)，见 [14](14-performance-baseline.md)）。
+> （dual-host-benchmark.md §19（`zlstack/docs/dual-host-benchmark.md` 当前工作树缺失），见 [14](14-performance-baseline.md)）。
 
 ## 5. 唤醒协议：need_wakeup 与睡眠槽
 
@@ -169,34 +173,37 @@ ShmPoolHeader.app_sleep_slots[17]: ShmSleepSlot × 17（v7；每槽 64B：0..15=
 > 而 `ShmPoolHeader` 本身是直接 import ABI 类型（同文件 L9 注释说明理由：尺寸相等不足以证明偏移一致）。
 > 判定逻辑也各有一份（daemon `appIsAwake` vs app `appIsSleeping`）。登记于 [16](16-known-limitations.md) §4。
 
-## 6. RX 交付：**两条路径并存**
+## 6. RX 交付与 TX 直连：pull-only SPSC + Shard-Direct
 
 > ⚠️ 早期审计文档（已删除）把「zlink 引擎 → App」结论为「恒拷贝」。
 > 该结论已**过时**：当前源码同时存在采纳路径与拷贝路径，且采纳路径是默认姿态。
 
-### 6.1 投递侧：直投 vs 经 worker 冲刷
+### 6.1 投递侧：daemon → App 池的直投与冲刷
 
 | 路径 | 代码 | 行为 |
 |------|------|------|
-| **直投** | [shm_forward.zig](../../zlstack/src/ipc/uds/shm_forward.zig) L222 `tryDirectDelivery()` | 绕过 MPSC/UDS worker，直接 `rxPushShardDetailed(shard_idx, item.desc)` 写入目标 shard 的 SPSC 子环；`appIsAwake` 为真时跳过 eventfd 写（L245） |
-| **冲刷** | [delivery_flush.zig](../../zlstack/src/ipc/uds/delivery_flush.zig) L258 | worker 批量冲刷时同样用 `appIsAwake` 决定是否唤醒 |
-| **拷贝交付** | [completion_scan.zig](../../zlstack/src/ipc/uds/completion_scan.zig) L75–102 | `allocBuffer()` → `getBufferSlice(buf_idx)` → `@memcpy(dst[0..payload.len], payload)`；含 `runtimePacketPayload` 校验，失败即 `releaseBuffer` 回滚 |
+| **直投** | [shm_forward.zig](../../zlstack/src/ipc/uds/shm_forward.zig) `tryDirectDelivery()` | 绕过 MPSC/UDS worker，直接 `rxPushShardDetailed(shard_idx, item.desc)` 写入目标 shard 的 SPSC 子环；`appIsAwake` 为真时跳过 eventfd 写 |
+| **冲刷** | [delivery_flush.zig](../../zlstack/src/ipc/uds/delivery_flush.zig) | worker 批量冲刷时同样用 `appIsAwake` 决定是否唤醒 |
+| **拷贝交付** | [completion_scan.zig](../../zlstack/src/ipc/uds/completion_scan.zig) | `allocBuffer()` → `getBufferSlice(buf_idx)` → `@memcpy(dst[0..payload.len], payload)`；含 `runtimePacketPayload` 校验，失败即 `releaseBuffer` 回滚 |
+| **App 内部 typed RX** | [app_runtime_rx_drain.zig](../../zlstack/src/runtime/app/app_runtime_rx_drain.zig)、[app_runtime_lanes.zig](../../zlstack/src/runtime/app/app_runtime_lanes.zig) | **pull-only SPSC**：AppShard worker 主动 `shardDrainTypedRx` / `popRxSpscForShard` 从自身 lane 拉取 `RxEnvelope`；生产者先 `reserveRx` 占槽再 `commitRx` 发布，容量不足在分离所有权前失败。旧 `runtime_rx_mailbox` 与 `rx_handoff` 已删除，`rx_spsc` 开关已移除（强制启用）。空闲退避配置：`rx_pull_short_idle_us`（默认 250）、`rx_pull_deep_idle_ms`（默认 1，2026-12-31 由 5ms 降为 1ms 以降低低载尾延迟）。诊断：`worker_pull_*` 指标 |
 
 即：**描述符层面永远零拷贝**（环上传的是 24 B 描述符），差别在于**载荷是否被复制进池 buffer**。
+daemon→App 的池内 RX 子环仍存在（生命周期/事件/收包交付）；App worker 消费 typed RX 时
+不再依赖推送与 mailbox，而是每轮按预算主动拉取，无数据时按 `rx_pull_*` 退避。
 
 ### 6.2 引擎侧：typed-RX 采纳 vs 池克隆
 
-[config.zig](../../zlstack/src/config.zig) L108–120 的默认值：
+[config.zig](../../zlstack/src/config.zig) 的默认值：
 
 ```zig
 zero_copy:          bool = true,
-typed_rx_zero_copy: bool = true,   // L114，注释：Zero-copy (true) is the default production posture
+typed_rx_zero_copy: bool = true,   // 注释：Zero-copy (true) is the default production posture
 tx_zero_copy_mode:  TxZeroCopyMode = .auto,
 lend_high_watermark: u32 = 75,
 lend_low_watermark:  u32 = 25,
 ```
 
-裁决在 [app_runtime.zig](../../zlstack/src/runtime/app/app_runtime.zig) L112–141 `rxCargo()`：
+裁决在 [app_runtime.zig](../../zlstack/src/runtime/app/app_runtime.zig) 的 `rxCargo()`：
 
 ```text
 若 cfg.typed_rx_zero_copy
@@ -211,7 +218,47 @@ lend_low_watermark:  u32 = 25,
 关键事实：**采纳条件包含一个运行时标记**（物理 reclaim 回调注册标记）。
 只有真正从 AF_XDP claim 路径上来的缓冲区带该标记；TAP / 模拟 / 预置测试包**不带**，
 因此自动落到拷贝路径。代码注释亦声明：在硬件门禁验证 deferred-reclaim 记账之前，采纳由 `typed_rx_zero_copy` 旋钮控制。
-环境变量 `ZLSTACK_TYPED_RX_ZERO_COPY` 可覆盖（config.zig L1205）。
+环境变量 `ZLSTACK_TYPED_RX_ZERO_COPY` 可覆盖。
+
+### 6.3 Shard-Direct 独立 region：唯一的生产 TX 提交路径
+
+2026-12-31 起 `shard_direct_enabled` 与 `lent_async_tx` 配置项已删除，Shard-Direct 成为唯一
+数据面；旧 `tx_drain.zig` / `tx_drain_lent.zig` / `tx_drain_batch_async.zig` / `lent_async_lane.zig`
+及对应 UDS TX 排空路径已移除。关键事实（核实于当前源码）：
+
+- **region 归属**：daemon 是创建者，经 `shard_direct_attach`（IPC 18）以 memfd 下发；
+  布局为独立 `ZLSD` v1 region（header 128B + lane 256B × lane_count + slot 128B × lane_count × capacity），
+  不改变 App 池 v7 布局；默认 `worker_count=4, shard_count=4, ring_capacity=256`。
+- **注册门控**：`zlstack` 注册强制要求客户端 `requested_abi_version >= 5` 且回置
+  `NEG_CAP_SHARD_DIRECT`（bit35）；zlcore `initRuntime` 在缺失该能力位时直接失败
+  （`legacy data path has been removed`），不再回退旧 TX 环。详细字段见
+  [ABI 03 §10](../../zlstack-abi/docs/wiki/03-shm-contract.md#10-shard-direct-独立数据面-region布局版本-1)
+  与 [ABI 04 §1.5](../../zlstack-abi/docs/wiki/04-control-plane.md#15-shard-direct-attachipc-18注册后独立-region)。
+- **提交**：zlcore 在 `transfer.zig` / `udp.zig` 调 `shard_direct_tx.pushCopy/pushLent`，
+  按 `(worker, conn_shard)` 映射到 `app_tx_submit` lane（每对 `(worker, shard)` 2 条 lane：
+  `app_tx_submit=0`、`app_result_release=1`）。lane 满返回 `false`，调用方归还 buffer 并返回
+  `WouldBlock`（不写旧池 TX 环）；`copy_tx` 引用池 buffer，`lent_tx` 引用 UMEM chunk 并把
+  generation 放入描述符字段。
+- **消费**：daemon 的 AppShard worker 在 owner 线程内用
+  [shard_direct_consume.zig](../../zlstack/src/runtime/app/shard_direct_consume.zig) 校验并消费提交，
+  直接调用协议发送；partial/WouldBlock 保留 pending 在后续轮次重试；每轮受
+  `tx_submit_budget_bytes` / `tx_submit_budget_time_us` 预算约束并跨 worker lane 轮转；
+  统计 `direct_tx_consumed/bytes/dropped/retries` 与 lane 排队年龄/发送时长。
+- **唤醒**：成功发布 `write_index` 后，zlcore 的 `shard_direct_tx.wakeShardIfSleeping` 仅在目标
+  worker 处于睡眠态时递增该 shard 的 worker-0 `app_tx_submit` lane（`shard*2+0`）reserved
+  第 4 cache line 的 `wake_seq` 并做非 private futex WAKE，跳过旧共享
+  `app_tx_eventfd → IO worker → wakeAppWorkers` 路径。claimed 位仅保留/测试使用，不得用于跳过通知；
+  注意当前唤醒判定读取 `ShmPoolHeader.flags` 的 per-worker 睡眠位，而 v7 写入
+  `app_sleep_slots`，两字段不一致见 [16 §2.14](16-known-limitations.md)；
+  lent chunk 生命周期：`ipc/uds/cleanup.zig::quarantineAppLendChunks` 将残留 `app_borrowed`/
+  `retry_queued` 转为 `quarantined`，保留 `protocol_owned`/`tx_submitted` 至 DMA 完成；
+  App 退出时 `shard_direct_cleanup.zig` 回收 pending/未消费 lane 描述符（pending lent 按
+  `app_borrowed` 归还 UMEM chunk）。
+- **调度公平性**：QueueOwner 侧以 per-App 字节 DRR（`app_tx_quantum_bytes` /
+  `app_tx_deficit_cap_bytes` / `app_tx_max_burst_bytes`，含 reserved 预算）调度并发提交；
+  RX 属主命令受 `rx_owner_command_budget` 约束，终态回收与普通命令共享预算并轮转。
+- **未接线项**：`zlstack/src/io/shard_direct_route.zig` 的路由快照/epoch 语义仍为预实现，
+  未接入生产路由；`shard_direct_primitives.zig` 的通用 SPSC/credit 原语同样标注未接线。
 
 ## 7. TX 零拷贝：Direct UMEM Chunk Lending
 
@@ -337,8 +384,12 @@ SDK 侧的租约封装见 [11](11-sdk-and-cli-toolchain.md)。
 - 池创建参数与 hugetlbfs 回退：`zlstack/src/ipc/uds/register.zig` L48–57（`createOrOpenWithControlCapacity(path, 65536, 2048, 65536, …)`）。
 - 区域顺序与常量：`zlstack-abi/src/shm_pool.zig`；旧 `LEGACY_HEADER_SIZE` 与池内 accept ring 已删除。
 - 唤醒协议：`shm_pool.zig` L96–115；`zlcore/src/backends/zlstack/shm.zig` L11–40；`zlstack/src/ipc/uds/state.zig` L795–803。
-- 双路径交付：`zlstack/src/ipc/uds/shm_forward.zig` L222/L245、`completion_scan.zig` L75–102、
-  `delivery_flush.zig` L258、`zlstack/src/runtime/app/app_runtime.zig` L112–141。
+- 交付与 Shard-Direct：`zlstack/src/ipc/uds/shm_forward.zig`、`delivery_flush.zig`、
+  `completion_scan.zig`、`runtime/app/shard_direct_consume.zig`、`runtime/app/shard_direct_cleanup.zig`、
+  `zlcore/src/backends/zlstack/shard_direct_tx.zig`、`transfer.zig`、`udp.zig`。
+- pull-only RX：`zlstack/src/runtime/app/app_runtime_rx_drain.zig`、`app_runtime_lanes.zig`、
+  `io/rx_spsc_lane.zig`；提交 `11176f5`（删除 `rx_handoff`/`runtime_rx_mailbox`）与 `db21068`。
+- 零拷贝配置默认值见 `zlstack/src/config_types.zig`；布局见 `zlstack-abi/src/shard_direct_shm.zig`。
 - 零拷贝配置默认值：`zlstack/src/config.zig` L108–120、L306、L1205、L1458–1466。
 - Lend：`shm_pool_lend.zig`、`zlstack/src/io/lend_arbiter.zig` 头部注释与 L38–60、
   `zlstack/src/backend/af_xdp/main.zig` L578–596。

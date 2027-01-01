@@ -183,7 +183,7 @@ virtio_user → net_virtio_user0,path=/dev/vhost-net,queues=1
 （[zlstack/build.zig](../../zlstack/build.zig) L135–183、L10–13 的 `linkSystemLibrary("dpdk")` +
 `addIncludePath` + `dummy.c`），默认 `tap` 路径根本不编译 DPDK 源码。
 CI 第 4 阶段跑 `scripts/gate/check_dpdk_compile.sh`：无 libdpdk 时显式 `SKIP`，
-`--require-dpdk` 升级为硬失败（[AGENTS.md](../../zlstack/AGENTS.md) L55，见 [13](13-build-test-gates.md)）。
+`--require-dpdk` 升级为硬失败（AGENTS.md（`zlstack/AGENTS.md` 当前工作树缺失） L55，见 [13](13-build-test-gates.md)）。
 
 DPDK 的定性分两层：**af_packet vdev 是默认/可回退路径**；**原生硬件 PMD（`net_ixgbe` + `vfio-pci`）
 已在 2026-10-28 的双机实录中跑通**，但仍属实验性，`BackendOps` 能力面窄于 AF_XDP
@@ -236,7 +236,7 @@ var tx_capture = ring.ByteRing(512 * 1024){};        // L66  捕获方向 512KB
    且 App 必须成功完成 `share_umem`；否则 `sendLent` 会**逐条件回退** `send()`
    （见 [06](06-end-to-end-flows.md) §6.2）。
 4. 压测对比口径必须固定：同一协议矩阵、同一端口物理隔离方案
-   （[dual-host-benchmark.md §20](../../zlstack/docs/dual-host-benchmark.md)，见 [14](14-performance-baseline.md)）。
+   （dual-host-benchmark.md §20（`zlstack/docs/dual-host-benchmark.md` 当前工作树缺失），见 [14](14-performance-baseline.md)）。
 
 ## 相关页面
 

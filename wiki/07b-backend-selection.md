@@ -49,7 +49,7 @@ DPDK 不填它，是因为 `rte_eth_tx_burst` 的完成回收由 PMD 内部描�
 
 ## 3. 最关键的一条能力差异：DPDK 上没有 UMEM 借出
 
-这不是推测，而是**一次真实故障的修复记录**（[docs/dual-host-benchmark.md](../../zlstack/docs/dual-host-benchmark.md) §23 根因 2，2026-10-28）：
+这不是推测，而是**一次真实故障的修复记录**（docs/dual-host-benchmark.md（`zlstack/docs/dual-host-benchmark.md` 当前工作树缺失） §23 根因 2，2026-10-28）：
 
 ```text
 DPDK 模式误触 UMEM Lend 零拷贝通道导致 error.BadFd：
@@ -60,15 +60,21 @@ DPDK 模式误触 UMEM Lend 零拷贝通道导致 error.BadFd：
      DPDK 模式下禁用 UMEM Lend，一律走标准 SHM TX ring。
 ```
 
-落在代码里的两处守卫（与 [05](05-shared-memory-dataplane.md) §3、[06](06-end-to-end-flows.md) §5 同一处）：
+**2026-12-31 现状校正**：`tx_drain.zig` 已随 Shard-Direct 唯一数据面改造删除；借出几何发布现位于
+`ipc/uds/bind.zig::publishLendGeometry`（读取 AF_XDP 借出池几何，非 AF_XDP 后端几何为 0、
+`lend_geometry_published` 保持 false，`share_umem` 返回禁用/零几何），lent 提交由
+`runtime/app/shard_direct_consume.zig::sendLentSlice` 消费。注册阶段 `configureAppLendRing`
+仅清零占位，等待后端就绪后发布。
+
+历史守卫（2026-10 故障修复，作为回归背景保留）：
 
 | 位置 | 行为 |
 |------|------|
-| `ipc/uds/register.zig` L66–84 `configureAppLendRing` | `if (global.backend != .af_xdp)` → 借出栈四字段**清零并 return**（不 `lendInitStack()`） |
-| `ipc/uds/tx_drain.zig` | 非 af_xdp 不进入 `sendLentLocked` 的 UMEM 路径 |
+| 历史 `ipc/uds/register.zig` `configureAppLendRing` | `if (global.backend != .af_xdp)` → 借出栈四字段**清零并 return**（不 `lendInitStack()`）；现逻辑演化为占位清零 + `bind.zig` 按 AF_XDP 数据面就绪发布几何 |
+| 历史 `ipc/uds/tx_drain.zig` | 非 af_xdp 不进入 `sendLentLocked` 的 UMEM 路径（该模块已删除） |
 
 **对应用的直接含义**：`zstack_alloc_tx_buf` / `zstack_send_commit`（[11](11-sdk-and-cli-toolchain.md) §2）与 zlcore 的 `sendLent()` 在 DPDK 后端上**没有收益路径**，
-`sendLent` 会逐级回退到普通 `send()`（[06](06-end-to-end-flows.md) §5），即「**多一次 memcpy**」。
+`sendLent` 会逐级回退到普通 `send()`（Shard-Direct `pushCopy` 路径，[06](06-end-to-end-flows.md) §5），即「**多一次 memcpy**」。
 零拷贝借出相关的调参项（`af_xdp_lend_chunks`、`lend_high_watermark/lend_low_watermark`）在非 af_xdp 后端上是**死配置**。
 
 ## 4. 两者的失败姿态：一个拒降级，一个拒启动

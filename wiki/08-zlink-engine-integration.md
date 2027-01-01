@@ -1,6 +1,6 @@
 # 08 zlink 协议引擎集成
 
-> **文档状态：CURRENT（2026-12-12 源码核查）**
+> **文档状态：CURRENT（2026-12-31 源码核查；含延时 ACK 上限定时器 / defer_pure_ack / 会话诊断 / 哈希优化）**
 > zlink 是生态里唯一的**协议引擎**：被 zlstack 嵌入，自身不持有任何 I/O 资源。
 > 本页写「zlstack 如何把 zlink 接进运行时」，引擎内部算法以
 > [zlink Wiki](../../zlink/docs/wiki/Home.md)（22 页）为准。
@@ -178,7 +178,7 @@ L680（`engine.txRingDepth() != 0` 作为「仍有活干」判据之一）、
 | 会话表 | `session/{table,tcp_table,udp_table}.zig` | 三层哈希（主桶链 + 组相联 8 路），O(1) 查找；监听器**仍占 TCP 槽位**，可建连接 = `nextPow2(max_tcp_conn) − 监听器数`（设计而非缺陷） |
 | 内存池 | `mem/{pool,buffer}.zig` | 三级 slab 固定 2048 / 512 / 256；`PacketBufHot` 严格 64 B 缓存行（`buf_addr 8 + ol_flags 8 + data_off/data_len/buf_len/refcnt/owner_core 各 2 + l2/l3/l4_len 各 1 + pad 3 + next 8 + seq 4`），`next`/`seq` 被特意移入 Hot 以避免链表与 TCP 排序跨缓存行 |
 | 定时器 | `timer/{timer,wheel}.zig` | 分层时间轮；`DEFAULT_TIMER_CAPACITY = 4096`（注释：降到 4096 是为避免冷启动 65536×4 大数组的 page fault）、`MAX_TIMERS = 65536`；事件类型含 `tcp_retransmit / tcp_close_timeout / tcp_persist / tcp_keepalive / tcp_tlp(RFC 8375) / arp_timeout / custom` |
-| TCP | `l4/tcp/*` | 状态机 `tcp_state.zig`、SACK 计分板 `tcp_scoreboard.zig`、DSACK `tcp_dsack.zig`、重传 `tcp_rtx.zig`；无状态 SYN Cookie（32 位 SipHash） |
+| TCP | `l4/tcp/*` | 状态机 `tcp_state.zig`、SACK 计分板 `tcp_scoreboard.zig`（丢失段检测 O(N)）、DSACK `tcp_dsack.zig`、重传 `tcp_rtx.zig`；无状态 SYN Cookie（32 位 SipHash）；延时 ACK 上限定时器（`delayed_ack_timeout_ms` 默认 40ms ≤500ms）与 `defer_pure_ack`；会话表哈希在 x86_64 SSE4.2 下走 CRC32C，PCB 索引 backward-shift 删除；`ZLSTACK_TCP_SESSION_TRACE`（非空且非 0）打开异常关闭轨迹 |
 | L2/L3 | `l2/{ethernet,arp}.zig`、`l3/{ipv4,ipv6,icmpv6,ndp,iface,route,ipv{4,6}_reassembly}.zig` | **不处理 VLAN**（ethernet.zig 注释：仅 14 字节基础头）；IPv6 扩展头 {0,43,51,60} 已跳过、分片走重组 |
 | 批量 | `core/batch.zig` | `BATCH_SEGMENT_LIMIT = 64` 为段宽（固定），`BATCH_SIZE` 为 `ingestBatch` 组批深度（可配置）——两者语义不同 |
 | 防护 | `core/{flow_ctrl,dos_protection,resource}.zig` | 由 `engine.setFlowCtrl()` 注入；与 zlstack 的 `runtime_pressure.zig` 相连 |

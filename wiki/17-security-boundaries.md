@@ -1,6 +1,6 @@
 # 17 安全边界与信任模型
 
-> **文档状态：CURRENT（2026-12-11 源码核查）**
+> **文档状态：CURRENT（2026-12-31 源码核查；WAF/peer passthrough 已按 v2 IPv4+IPv6 收口）**
 > 本页只写**跨仓的信任边界**：谁被假定不可信、每个监听点实际做了什么校验、哪些"防御"其实默认不生效。
 > 结论先行：**生态对"本机内其他进程"的防御是实的，对"网络对端"的防御有一半是形式存在的。**
 > 单仓的漏洞登记以各自 wiki 安全页为准；跨仓缺项统一进 [16](16-known-limitations.md)。
@@ -206,7 +206,7 @@ pub fn allowPeer(self: *Firewall, ip4: u32, known: bool) bool {
    `guard.zig` 头部还记录了一个同类前科：**「P1 修复：`TokenBucketFilter` 此前造而未装（无任何调用点）」**，
    修复后才由 H1/H2/H3 三条路径共享同一个进程级令牌桶（per-IP 4096 槽、全原子无锁）。
 2. **UDP/H3 入向其实已带源**（`UdpDatagramView.remote_ip/remote_port`），缺的**只有 TCP accept 路径**。
-   根因与取证链写死在 [zlstack/docs/waf-peer-passthrough-abii-plan.md](../../zlstack/docs/waf-peer-passthrough-abii-plan.md)，
+   根因与取证链写死在 zlstack/docs/waf-peer-passthrough-abii-plan.md（`zlstack/docs/waf-peer-passthrough-abii-plan.md` 当前工作树缺失），
    该文档记录 Stage 2/3 已落地（2026-12-21）：ABI bit36 + 4096 记录长度 + IPv4/IPv6/generation 透传；旧 daemon 兼容降级。
 
 > 若当前需要在 zlstack 后端上做 IP 级防护，唯一有效的位置是**网卡/交换侧**（或回到 posix 后端）；

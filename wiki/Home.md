@@ -1,6 +1,6 @@
 # z-link-net 生态 Wiki 首页
 
-> **文档状态：CURRENT（2026-12-11 源码核查）**
+> **文档状态：CURRENT（2026-12-31 源码核查）**
 > 本 Wiki 位于 `zldoc/wiki/`，覆盖 **z-link-net 生态的跨项目视角**：分层职责、构建期依赖、
 > 跨进程 ABI/IPC/SHM 契约、端到端数据流、统一驱动抽象、双后端门面、门禁与基准、运维入口、
 > 配置项接线通路、生态级负面清单与安全边界。
@@ -67,15 +67,15 @@
 | **提交代码前**                  | [13 构建与门禁](13-build-test-gates.md) → [02](02-architecture-and-dependencies.md) §4（边界审计）                                                                                                              |
 | **维护文档**                    | [18 文档地图](18-doc-navigation.md) → [19 量化口径](19-glossary.md) → [20 配置接线](20-configuration-wiring.md)                                                                                                 |
 
-## 生态速览（实测数据，2026-12-11）
+## 生态速览（实测数据，2026-12-31）
 
 - **工具链**：`zig version` → `0.16.0`；工作区根 `build.zig.zon` 声明
   `minimum_zig_version = "0.16.0"`、`version = "0.1.0"`、**10 个本地路径依赖**（含 `zldns`）。
 - **子项目**：**10 个可独立构建的 Zig 仓库**（zlstack / zlink / zlcore / zlwebserver / zlquic /
   zlstack-abi / zlstack-sdk / zlstack-cli / zlbench / zldns），另有 `zldoc`（文档）与
   `zlchaos`（混沌/故障编排，非 Zig 构建产物，见 [01](01-ecosystem-map.md) §3）。
-- **源码规模**：`src/` 合计 **932 个 .zig 文件 / 260,729 行**；顶层测试声明
-  **2,696 个命名块 + 29 个匿名块 = 2,725 个**（口径：`grep -rh '^test "' src` 与 `^test {`）。
+- **源码规模**：`src/` 合计 **1,011 个 .zig 文件 / 331,170 行**；顶层测试声明
+  **3,136 个命名块 + 29 个匿名块 = 3,165 个**（口径：`grep -rh '^test "' src` 与 `^test {`）。
   这是**静态声明数**，不等于 CI 实际执行数；口径与“声明数 ≠ 执行数”的区别见 [19](19-glossary.md) §4。
 - **最大依赖扇入**：`zlstack-abi` 被 zlstack / zlcore / zlstack-sdk / zlstack-cli 四仓直接依赖，
   仍是唯一的跨进程契约源；`zlcore` 被 zlwebserver / zlbench / zldns 依赖。
@@ -89,15 +89,15 @@
 
 | 仓          | 已合入的能力 / 行为变化                                                                                                                                                                                  |
 | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| zlstack     | DPDK 数据包批量回收路径（`rte_pktmbuf_free_bulk`）与 `ZLSTACK_DISABLE_BULK_FREE` 回退开关；SHM 单轮转发预算 `ZLSTACK_SHM_FWD_BUDGET`（默认 512）；`af_xdp_fail_reason_path` 配置项；默认配置常量集中定义 |
-| zlwebserver | 事件驱动 UDP 接收；HTTP/1.1 pipelining 合批；`sendfile` 静态文件零拷贝（posix 明文 H1）；运行时 `h2_max_streams`；`[metrics].proc_dir` 与 `ZLWEBSERVER_RUN_DIR`；多实例 `server_ctx`                     |
-| zlquic      | **默认引擎改为 native（纯 Zig、零 C 依赖）**，`-Dengine=hybrid` 才链接 ngtcp2；大文件流式响应与客户端流回收；连接迁移路径校验与 PMTU 探测                                                                |
-| zlcore      | UDP GRO/GSO、io_uring 跨 fd 批量发送（不可用时回退逐 fd）；X25519MLKEM768 密钥派生按 RFC 10024 修正；纯 Zig TLS-over-TCP 客户端；ML-DSA-65；超时扫描快照 seqlock                                         |
-| zlstack-abi | SHM 池布局版本升至 **5**，accept 环统一迁入 `AppControlShm`；合约常量单一真相源与 `generate.py --check`                                                                                                  |
+| zlstack     | **Shard-Direct 成为唯一数据面**（`ZLSD` v1 region / IPC 18 / ABI v5 强制；删除 `shard_direct_enabled`/`lent_async_tx` 与 `tx_drain*`）；RX 收敛 pull-only SPSC（删 `rx_handoff`/`runtime_rx_mailbox`）；per-App DRR 与 RX 命令预算；热路径调度参数配置化（`Config` 276 字段）；AF_XDP 批量回收与 SHM 预算 |
+| zlwebserver | TLS 发送 WouldBlock 密文滞留/冲刷（`tx_pending`，2026-12-27）；默认后量子混合套件 `mlkem768_x25519`；HTTP/2 流开放寻址索引（2027-01-01）；事件循环时钟缓存；代理鉴权/ACL/缓存/重试/慢启动/粘性会话/主动健康检查/IPv6 上游；H3 会话桥接拆分 |
+| zlquic      | **默认引擎 native（纯 Zig）**；native send pacing（`enable_pacing`/`pacing_burst_packets`）、IPv6、未验证连接上限、弱签名证书拒绝；0-RTT/early data 服务端+客户端代码点；hybrid `h3_support` 对齐 H3 扩展/tunnel |
+| zlcore      | Shard-Direct 发送（`shard_direct_tx`，含 copy/lent）；per-worker 睡眠槽与 POSIX 嵌套 epoll 补拉；TLS AES-GCM 密钥缓存多路组相联；TLS SNI/client auth/异步 TCP client；TCP_NODELAY level 修复 |
+| zlstack-abi | SHM 池布局 **7**（动态子环表+睡眠槽）；新增 `shard_direct_shm`（`ZLSD` v1）与 IPC 18/能力位 35/协商 v5；`MAX_IPC_RECORD_BYTES=4096`；C 探针 `checks=258` |
 | zlstack-sdk | `client.zig` 拆分为多模块；HTTP 协议跨语言互操作测试；socket 统计快照；带进度的发送接口                                                                                                                  |
 | zlstack-cli | 新增 `sysctl`（list/get/set）、bash/zsh/fish 补全、JSON 结构化错误；视图层拆分                                                                                                                           |
-| zlbench     | `agent` 驻留模式与 SSH 分发配置；QPACK 动态表互操作模式；`-Dwebui/-Dagent/-Dorchestrator` 子系统裁剪；控制面外部绑定**无令牌时改为告警放行**                                                             |
-| zldns       | 重构为模块化架构（`forward`/`http1`/`cache`/`encrypted`/`tls_*`/`quic_*` 等独立模块）                                                                                                                    |
+| zlbench     | `agent` 驻留模式与 SSH 分发；服务端采样与产物索引（`server_sample*`/`artifact_index`）；客户端/服务端时序配对（`server_pairing`）；`proc_sample` 重命名与基线管理拆分；控制面访问控制/SSRF 防护/导入鉴权 |
+| zldns       | 模块化架构（`forward`/`http1`/`cache`/`encrypted`/`tls_*`/`quic_*`）；`net_util`/`cert_gen` 重命名与 `quic_udp` 拆分；DoQ 流/队列内存预算；TOML 改远程依赖；新增 docs/wiki 三页 |
 
 > 想先跑起来：[15-运维 Runbook](15-operations-runbook.md) §1（唯一脚本入口）→ §3（启停两条路径）→ §4（上线前自检）。
 > 想知道「哪些能力其实还不生效」：直接读 [16-生态级已知限制与负面清单](16-known-limitations.md)。

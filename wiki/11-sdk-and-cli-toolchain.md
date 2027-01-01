@@ -1,6 +1,6 @@
 # 11 接入工具链：zlstack-sdk 与 zlstack-cli
 
-> **文档状态：CURRENT（2026-12-11 源码核查）**
+> **文档状态：CURRENT（2026-12-31 源码核查；含 SDK 错误清理与 CLI 视图重命名/O_NOFOLLOW）**
 > 本页写生态的两个**外围工具仓**：`zlstack-sdk`（非 Zig 语言的接入面）与 `zlstack-cli`（运维观测面）。
 > 两者都不在数据路径上：SDK 是 C ABI 门面的实现者与转发者，CLI 是管理面 UDS 的纯客户端。
 > 单仓内部细节以各自 wiki 为准（[zlstack-cli 17 页](../../zlstack-cli/docs/wiki/Home.md)）。
@@ -9,8 +9,8 @@
 
 | 仓 | 规模 | 依赖（`build.zig.zon`） | 在链路中的位置 |
 |----|------|--------------------------|----------------|
-| zlstack-sdk | `src/` 20 文件 3,595 行；`bindings/` 5 语言 | `zlstack_abi`（`.path = "../zlstack-abi"`）、`zlcore`（`.path = "../zlcore"`） | 应用 ↔ **libzlstack_sdk.so** ↔ zlcore ↔ daemon |
-| zlstack-cli | `zlstack-cli/src/` 17 个顶层文件 5,602 行 + `src/views/` 25 文件 7,916 行 | `zlstack_abi` | 运维 ↔ **管理面 UDS** ↔ daemon（[04](04-control-plane-ipc.md) §3） |
+| zlstack-sdk | `src/` 21 文件 3,615 行；顶层测试 41 命名 + 1 匿名；`bindings/` 5 语言（2026-12-21 移除 `UnsupportedUdpOwnershipProtocol` 错误日志分支） | `zlstack_abi`（`.path = "../zlstack-abi"`）、`zlcore`（`.path = "../zlcore"`） | 应用 ↔ **libzlstack_sdk.so** ↔ zlcore ↔ daemon |
+| zlstack-cli | `zlstack-cli/src/` 17 个顶层文件 5,602 行 + `src/views/` 25 文件 7,916 行；`src/` 合计 47 文件 14,805 行，178 命名 + 2 匿名测试（2026-12-31） | `zlstack_abi` | 运维 ↔ **管理面 UDS** ↔ daemon（[04](04-control-plane-ipc.md) §3） |
 
 两个方向性事实：
 
@@ -150,7 +150,7 @@ Go/Rust/Node/Python 均提供 `sendWithProgress`/等价封装；同时补齐发�
 
 ## 7. Envoy 网络过滤器扩展
 
-[`filters/envoy/`](../../zlstack-sdk/filters/envoy/README.md) 是唯一非 Zig/非脚本语言的**产品级**集成点（不是示例）：
+[`filters/envoy/`](../../zlstack-sdk/filters/envoy/README.md) 是非 Zig/非脚本语言的集成点（不是示例）：
 
 ```text
 include/  zlstack_envoy_common.h / lease_holder.h / io_handle.h / transport_socket.h / filter.h
@@ -160,7 +160,7 @@ CMakeLists.txt（独立编译验证）  BUILD（Bazel，适配 Envoy in-tree/ext
 
 桥接方式：把 Envoy 的 `Network::IoHandle` 与 `Network::TransportSocket` 接到 `zstack_recv_zerocopy` / `zstack_send_commit`，
 `ZlstackLeaseHolder` 用 C++ 智能指针保证析构时归还 UMEM 槽位（对应 [05](05-shared-memory-dataplane.md) §7 的租约语义）。
-README 声称「完全兼容 Envoy L7 HCM / Router / Wasm 过滤器链」——这是**接口层兼容性声明**，
+README 提供 Envoy L7 HCM / Router / Wasm 过滤器链的**接口层兼容性声明**（非官方完整兼容认证），
 Envoy 真实集成与性能数据不在本仓验证范围内（GATE 8/9 只跑 `zlstack_filter_test` 单元层），登记于 [16](16-known-limitations.md) §4。
 
 ## 8. zlstack-cli：管理面的官方消费者
@@ -198,13 +198,13 @@ pub const DEFAULT_SOCK_PATH = abi.contract.paths.mgmt;
 |----|----------------|--------------|
 | `panorama` | 全维度分类诊断子命令 | `top`、`flow`、`latency`、`pipeline`、`tx`、`drop`、`capacity`、`ss`、`workers`、`io-plane`、`stats`、`all`、`mirror`、`dump-parse` |
 | `deep` | 增强深度诊断子命令 | `conn-stats`、`ring-depth`、`bpf-state`、`cc-stats` |
-| `workflow` | 场景化一键联合诊断工作流 | `diag-latency`（latency→pipeline→tx）、`diag-drop`（drop→ss→capacity）、`diag-capacity`（capacity→pipeline→nic） |
+| `workflow` | 场景化联合诊断工作流 | `diag-latency`（latency→pipeline→tx）、`diag-drop`（drop→ss→capacity）、`diag-capacity`（capacity→pipeline→nic） |
 | `utility` | 辅助命令 | `doctor`、`log-level`、`sysctl`（list/get/set）、`completion`（bash/zsh/fish） |
 
 2026-12 新增：`sysctl` 支持查询与动态调整运行时参数（区分 `runtime` 可热改与 `restart_required`），
 `completion` 由 `COMMANDS` 生成 bash/zsh/fish 补全；JSON 模式新增结构化错误输出。
 
-视图实现散在 `src/views/` 的 17 个文件里（`top/flow(nic)/pipeline/tx/drop/capacity/ss/workers/io_plane/latency/diag/doctor/bpf_state/capacity/conn_stats/ring_depth/cc_stats/common`），
+视图实现散在 `src/views/` 的 25 个 `.zig` 文件里（`top/flow(nic)/pipeline/tx/drop/capacity/ss/workers/io_plane/latency/diag/doctor/bpf_state/conn_stats/ring_depth/cc_stats` 等视图 + `common*`/`json_envelope`/`view_format`/`query_transport`/`latency_*` 共享工具；2026-12-20 视图文件名统一 snake_case，如 `bpf_state.zig`），
 渲染与阈值分离（`thresholds.zig` 214 行、`format.zig` 386 行、`watch_diff.zig` 450 行）。
 
 ### 8.3 退出码契约（README 承诺，脚本可依赖）
@@ -316,4 +316,4 @@ python3 scripts/check_render_alias.py src
 - 门禁：`zlstack-sdk/scripts/ci_gate.sh` L1–128（8 个 GATE，`grep -c "GATE [0-9]/8"` → 8）。
 - 绑定：`bindings/README.md`；`bindings/rust/build.rs` L1–37；`bindings/go/zlstack.go` L4–5、`zlstacknet/net.go`（`net.Listener` 实现）；`bindings/python/zlstack.py` L1–40；`bindings/nodejs/{zlstack.js,package.json}`；`wc -l` 实测（Go 586 + 526 + 165、Python 405、Rust 997 + 914）。
 - Envoy：`filters/envoy/README.md` L1–25 与 `find filters -type f`（11 文件）。
-- CLI：`zlstack-cli/src/main.zig` L1–60（USAGE/候选路径）、L95–230（Config/Handler/COMMANDS 24 条/DAEMON_COMMANDS 38 条）、L269–297、L405–440（退出码）、L1948/L2295（schema 断言）；`src/shm_stats.zig` L1–70；`src/views/common.zig` L810–860；`build.zig` L50–55；`src/version.zig`；`src/tests/` 704 行；`.github/workflows/ci.yml` L38–62；`zlstack/scripts/gate/check_cli_daemon_key_contract.py` 存在性实测。
+- CLI：`zlstack-cli/src/command_table.zig`（`COMMANDS` 25 条、`DAEMON_COMMANDS` 44 条）、`main.zig`（USAGE/候选路径/退出码/schema 断言）、`src/shm_stats.zig`、`src/views/common.zig`、`src/views/*.zig`（25 文件，snake_case）、`build.zig`、`src/version.zig`、`src/tests/`；`--output` 写文件使用 `O_NOFOLLOW`（730cfce，拒绝跟随符号链接）；`.github/workflows/ci.yml`；`zlstack/scripts/gate/check_cli_daemon_key_contract.py`（169bb90 等将门禁脚本路径迁到 `scripts/gate/`）。

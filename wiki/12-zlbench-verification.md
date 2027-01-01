@@ -1,6 +1,6 @@
 # 12 压测与验证体系：zlbench
 
-> **文档状态：CURRENT（2026-12-11 源码核查）**
+> **文档状态：CURRENT（2026-12-31 源码核查；含服务端采样/时序配对/产物索引与控制面安全恢复）**
 > zlbench 是生态里唯一的**发压/门禁平台**，也是「跨仓验证」的执行者。
 > 本页只写它与生态的关系：**为什么它必须跑在 posix 后端上、它如何被 zlstack 脚本分发、CI 如何吃它的 API**。
 > 用法细节以 [zlbench 项目 Wiki](../../zlbench/docs/wiki/Home.md)（24 页）为准。
@@ -57,7 +57,7 @@ src/proto/   hpack.zig  qpack.zig(+qpack_dyn)  protobuf.zig  websocket_frame.zig
 
 | 场景 | 文件 | 语义 | 与生态门禁的关系 |
 |------|------|------|------------------|
-| blast | — | 极速压测（对标 wrk 的基本面） | `zlbench_jobs.jsonl` 里可见 `"scenario":"blast"` |
+| blast | — | 高吞吐压测（对标 wrk 的基本面） | `zlbench_jobs.jsonl` 里可见 `"scenario":"blast"` |
 | ladder | `ladder.zig` | 自动化并发阶梯扫描 + **加权 SLA 门禁** | `zlbench.toml [ladder].gradients = [5000,10000,20000,30000,50000]` |
 | soak | `soak.zig` | 长稳 + 周期采样（默认 3600s / 60s 采样 / 10000 并发） | 内存环/租约泄漏类缺陷的唯一可靠捕获路径（[05](05-shared-memory-dataplane.md) §7） |
 | baseline | `baseline.zig` | 基线捕获与**历史回归对比** | `[baseline] qps_regression_pct=5.0 / p99_regression_pct=20.0 / max_error_rate_pct=1.0` |
@@ -233,7 +233,7 @@ build.zig L70 还专门写了一段"新人往往先去翻 zlquic 源码"的三�
 
 ## 编写依据
 
-- 规模与依赖：`find zlbench/src -name '*.zig' | xargs wc -l`（**103 文件 / 32,130 行，2026-12-11**）；`build.zig.zon`（`.version="0.5.0"`，dep 仅 `zlcore`/`zlquic`）；`build.zig` 的 `webui/agent/orchestrator` 裁剪选项。
+- 规模与依赖：`find zlbench/src -name '*.zig' | xargs wc -l`（**110 文件 / 35,128 行，2026-12-31**；顶层静态测试 272 命名 + 2 匿名）；`build.zig.zon`（`.version="0.5.0"`，dep 仅 `zlcore`/`zlquic`）；`build.zig` 的 `webui/agent/orchestrator` 裁剪选项。
 - 后端硬编码：`zlbench/build.zig` L172–177（`.backend = .posix` 及注释）；对照 `zlstack-sdk/build.zig` L14–18。
 - 引擎与场景：`src/engine/*`、`src/proto/*`、`src/scenarios/*` 文件清单（`find` 实测）；`proto/http_request.zig` 头注释；README「平台架构全景」目录树与口径说明。
 - 度量与报告：`src/{stats,report}/*` 清单；`grep -rn '^test "' src | wc -l` → 201。
@@ -242,3 +242,11 @@ build.zig L70 还专门写了一段"新人往往先去翻 zlquic 源码"的三�
 - 安全：`src/security/guard.zig` L1–40；`scripts/test_controlplane_security.sh`；CI 步骤 `.github/workflows/ci.yml` L36–98。
 - 分发与降级：`zlstack/scripts/run_6ip_{multi,h2,h3}_bench.sh` L32–82（`USE_ZLBENCH` 与 `sync_zlbench_to`）。
 - 限制条目：`zlbench/docs/wiki/12-known-limitations.md` §1–§10。
+
+## 2026-12 新增能力（源码核查）
+
+- **服务端采样**（`71c3fc9`）：`--server-mgmt-socket` / `--server-stats-output` / `--server-timeseries`，通过 zlstack 管理面 `show app-runtime-json` 周期采样（`stats/server_sample*.zig`），解析失败标记为失败状态。
+- **客户端/服务端时序配对**（`a6de601`）：`--timeseries` + `--pair-output`（`report/server_pairing.zig`），按 REALTIME 墙钟对累计计数器插值对齐窗口；分布式时序由 `orchestrator/dist_timeseries.zig` 汇总并附节点标识；限速连接轮转修复饥饿。
+- **产物索引**（`71c3fc9` / `ea2fec1`）：`--artifact-index` 输出 JSON manifest，保留源有效性判定。
+- **控制面安全恢复 fail-closed**（`60351ba`/`054ab27`/`22af44f`）：非回环且无 `ZLBENCH_API_TOKEN` 拒绝启动（退出码 2，仅 `ZLBENCH_INSECURE_UNAUTH_BIND=1` 旁路）；Host/同源/JSON Content-Type 校验（403/415）；GET `/api/*`、`/metrics`、`/ws/realtime` 与导入端点要求鉴权；SSH `host_key_policy` 默认 `accept-new`；服务端 0-RTT 后握手解析错误不再吞掉。
+- 详见 [zlbench/docs/wiki/07-metrics-measurement.md](../../zlbench/docs/wiki/07-metrics-measurement.md) 与 [09-security.md](../../zlbench/docs/wiki/09-security.md)。

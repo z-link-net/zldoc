@@ -1,6 +1,6 @@
 # 03 跨进程 ABI 契约
 
-> **文档状态：CURRENT（2026-12-11 源码核查；布局尺寸仍为 2026-12-06 实测）**
+> **文档状态：CURRENT（2026-12-30 源码核查；C 探针实测 `ABI_C_PROBE_PASS checks=258`）**
 > 契约唯一真相源是 [zlstack-abi/src/](../../zlstack-abi/src)、[include/zstack_abi.h](../../zlstack-abi/include/zstack_abi.h)
 > 以及机器可读清单 [contract/zlstack-contract.json](../../zlstack-abi/contract/zlstack-contract.json)。
 > 版本、路径、魔数、消息 ID、能力位、错误码与冻结尺寸由
@@ -12,7 +12,7 @@
 
 ## 1. 契约层导出面
 
-[zlstack-abi/src/lib.zig](../../zlstack-abi/src/lib.zig) 重导出 14 个契约模块：
+[zlstack-abi/src/lib.zig](../../zlstack-abi/src/lib.zig) 重导出 15 个契约模块（含生成的 `contract` 常量模块共 16 个导出）：
 
 | 模块 | 职责 | 主要消费方 |
 |------|------|------------|
@@ -24,10 +24,11 @@
 | `ipc` | UDS 消息类型、`IpcHeader`、`ShmDescriptor` | zlstack / zlcore |
 | `shm_pool` | SHM 池布局、环、`layout_hash` | zlstack / zlcore |
 | `shm_control` | 跨进程无锁生命周期控制环 | zlstack / zlcore |
+| `shard_direct_shm` | Shard-Direct 独立数据面 region 布局（`ZLSD` v1）、lane/提交描述符、唤醒字指针 | zlstack / zlcore |
 | `backend_desc` | `PacketDesc` / `PacketFlags` | zlstack 驱动层 |
 | `mgmt_proto` | 管理/遥测协议头 | zlstack / zlstack-cli |
 | `lease` | 缓冲区租约语义 | SDK / zlcore |
-| ~~`udp_ownership`~~ | **已退役（2026-12-21 Step 2）**：无上层消费者；状态机、契约消息 18/19 与能力位 bit34/35 已删除（见 [16](16-known-limitations.md) §2.11）；其中 bit34 后续由 `NEG_CAP_WORKER_RX_EFD` 复用，bit35 保持空洞 | — |
+| ~~`udp_ownership`~~ | **已退役（2026-12-21 Step 2）**：无上层消费者；状态机与旧契约消息 18/19 已删除（见 [16](16-known-limitations.md) §2.11）；bit34 现为 `NEG_CAP_WORKER_RX_EFD`，bit35 现为 `NEG_CAP_SHARD_DIRECT`（原“空洞”状态已结束），消息值 18 现为 `shard_direct_attach` | — |
 | `net_addr` | 双栈 `SocketAddr` | 全部 |
 | `tls_offload` | Inline TLS 卸载契约（daemon 显式返回 NOT_SUPPORTED，见 [16](16-known-limitations.md)） | zlstack / SDK |
 
@@ -35,14 +36,14 @@
 
 ## 2. 布局尺寸表（C↔Zig 双向实测）
 
-2026-10-31 在 `zlstack-abi/` 目录实际执行 `zig build test-abi-c`，输出摘要：
+2026-12-30 在 `zlstack-abi/` 目录实际执行 `zig build test-abi-c`，输出摘要：
 
 ```text
 sizeof(zlstack_handle_t)  = 8      sizeof(zlstack_event_t) = 64     sizeof(zlstack_config_t) = 56
 offset(event, conn_id)    = 8      offset(event, data_len) = 16     offset(event, data) = 24
 offset(config, workers)   = 0      offset(config, port)    = 2      offset(config, reserved) = 24
 ABI_MISSING_PROVIDER_REJECTED compiler_exit_code=1
-ABI_C_PROBE_PASS checks=168 pointer_bits=64
+ABI_C_PROBE_PASS checks=258 pointer_bits=64
 ABI version: 0.1.0   frozen capabilities: 0x0000000000000001 (ZERO_COPY)
 ```
 
@@ -60,6 +61,8 @@ C 头中的 `typedef char ..._size_check[...]` 断言集（编译期即拒绝漂
 | `zlstack_tls_crypto_info_t` | 80 | 同上 L401 |
 | `zlstack_app_accept_entry_t` | 128 | 同上 L423 |
 | `zlstack_event_t` | 64 | 同上 L165 |
+| `ShardDirectAttachReq` / `ShardDirectAttachResp` | 16 / 64 | [ipc.zig](../../zlstack-abi/src/ipc.zig)；尚无 C typedef，由 `abi_layout_probe.c` 独立 C11 视图锁定 |
+| `ShardDirectSubmitDesc` / `ShardDirectLaneControl` / `ShardDirectRegionHeader` | 64 / 256 / 128 | [shard_direct_shm.zig](../../zlstack-abi/src/shard_direct_shm.zig)；同上由探针 C11 视图锁定 |
 
 Zig 侧对应的 comptime 断言（改布局直接编译失败）：
 [shm_control.zig](../../zlstack-abi/src/shm_control.zig) L26–30 与 L43–46
@@ -75,6 +78,8 @@ Zig 侧对应的 comptime 断言（改布局直接编译失败）：
 | `"ZLST"` | `0x5A4C5354` | App IPC UDS 报文头根魔数 | [ipc.zig](../../zlstack-abi/src/ipc.zig) `IpcHeader.magic` |
 | `"ZLSC"` | `0x5A4C5343` | SHM 生命周期控制环 | [shm_control.zig](../../zlstack-abi/src/shm_control.zig) `SHM_MAGIC` |
 | `"ZLMG"` | `0x5A4C4D47` | 管理/遥测协议 | [mgmt_proto.zig](../../zlstack-abi/src/mgmt_proto.zig) `MGMT_MAGIC` |
+| `"ZLSP"` | `0x5A4C5350` | App SHM 池头 | [shm_pool.zig](../../zlstack-abi/src/shm_pool.zig) |
+| `"ZLSD"` | `0x5A4C5344` | Shard-Direct 独立 region 头（layout v1） | [shard_direct_shm.zig](../../zlstack-abi/src/shard_direct_shm.zig) |
 
 两条必须知道的例外/风险：
 
@@ -124,7 +129,7 @@ zlcore 侧另有一套 `HandleKind`/`HandleCodec`（[zlcore/src/traits/socket.zi
 | 3 | `TLS` | 同上 |
 | 4 | `HTTP3_QUIC` | 同上 |
 | 8 / 9 / 10 | `TCP_FAST_OPEN` / `TCP_SACK` / `BATCH_SEND` | 同上 |
-| 独立位段 | `NEG_CAP_DYNAMIC_RING`（bit 0）、`NEG_CAP_DNS_CONFIG`（bit 32）、`NEG_CAP_UDP_AUTO`（bit 33）、`NEG_CAP_WORKER_RX_EFD`（bit 34，Stage3-① per-worker RX 唤醒 eventfd）、`NEG_CAP_PEER_PASSTHROUGH_V2`（bit 36）；bit 35（原 UDP ownership）已退役并保留空洞；`MAX_IPC_RECORD_BYTES` 已由 1024 扩为 4096（AcceptBatch v2 2504 字节） | [ipc.zig](../../zlstack-abi/src/ipc.zig) |
+| 独立位段 | `NEG_CAP_DYNAMIC_RING`（bit 0）、`NEG_CAP_DNS_CONFIG`（bit 32）、`NEG_CAP_UDP_AUTO`（bit 33）、`NEG_CAP_WORKER_RX_EFD`（bit 34，per-worker RX 唤醒 eventfd）、`NEG_CAP_SHARD_DIRECT`（bit 35，Shard-Direct 独立 region）、`NEG_CAP_PEER_PASSTHROUGH_V2`（bit 36）；`MAX_IPC_RECORD_BYTES` 已由 1024 扩为 4096（AcceptBatch v2 2504 字节） | [ipc.zig](../../zlstack-abi/src/ipc.zig) |
 
 协商规则（[ipc.zig](../../zlstack-abi/src/ipc.zig) L9–16 注释）：
 
@@ -139,7 +144,10 @@ zlcore 侧另有一套 `HandleKind`/`HandleCodec`（[zlcore/src/traits/socket.zi
   RX eventfd 并在 `register_app` 响应 SCM_RIGHTS 中按 `[rx_efd, tx_efd, worker0..workerN-1]`
   追加下发（共 `2+N` fd，`fd_count ∈ {0,2,3..18}` 合法）；任一创建失败则整组回退为共享 `rx_efd`。
   旧 client（v<4）回 2 fd；旧 daemon 收到 v4 仍按 `>=3` 处理并回 2 fd/无该位，client 检测到
-  无能力位后回退共享监听。
+  无能力位后回退共享监听；
+  `5 = ABI_VERSION_REQUEST_SHARD_DIRECT`（协商 `NEG_CAP_SHARD_DIRECT`，随后发 IPC 18
+  `shard_direct_attach` 取得 region memfd；**当前 zlstack 注册强制要求 v5，低于 v5 返回
+  `NOT_SUPPORTED`**，旧数据面已移除）。
 
 ## 7. 演进纪律（改契约前必读）
 
@@ -152,10 +160,11 @@ zlcore 侧另有一套 `HandleKind`/`HandleCodec`（[zlcore/src/traits/socket.zi
 4. **缓存行隔离**：所有 SPSC 游标 `align(64)`，`AppAcceptEntry` 特意填充到 128 字节跨 2 条缓存行。
 5. **池映射几何由 `layout_hash` 管辖**：creator 写入，ABI `ShmPool.validateMappedPool` 对 magic/version/hash/size/ring/control 全部 fail-closed；zlcore 的 IPC 映射已改为调用该验证器（`mapRegisteredPool`），不再走无指纹的旧偏移分支。部署仍应按 [迁移指南](../../zlstack-abi/docs/wiki/09-versioning-migration.md) 同批重建。
    （[shm_pool.zig](../../zlstack-abi/src/shm_pool.zig) L251–252、L759–760）。
-6. **版本轴**：`abi_version`（协商）/ `POOL_LAYOUT_VERSION`（池几何，当前 **7**，动态子环表 + 睡眠槽拆行）/ `MGMT_VERSION`（管理协议）/
-   `metadata.version`（semver）四轴独立，任何一轴变化都要同时评估两侧二进制。2026-12 起 accept 环已统一迁入
+6. **版本轴**：`abi_version`（协商，当前注册请求版本 **5**）/ `POOL_LAYOUT_VERSION`（池几何，当前 **7**，动态子环表 + 睡眠槽拆行）/ `shard_direct_layout_version`（独立 region 布局，当前 **1**）/ `MGMT_VERSION`（管理协议）/
+   `metadata.version`（semver）多轴独立，任何一轴变化都要同时评估两侧二进制。2026-12 起 accept 环已统一迁入
    `AppControlShm`，不再有独立的旧版接受环（[shm_control.zig](../../zlstack-abi/src/shm_control.zig)、
-   [shm_pool_types.zig](../../zlstack-abi/src/shm_pool_types.zig)）。
+   [shm_pool_types.zig](../../zlstack-abi/src/shm_pool_types.zig)、
+   [shard_direct_shm.zig](../../zlstack-abi/src/shard_direct_shm.zig)）。
 
 ## 8. 消费方接入方式
 
@@ -180,6 +189,6 @@ zlcore 侧另有一套 `HandleKind`/`HandleCodec`（[zlcore/src/traits/socket.zi
 
 ## 编写依据
 
-- 实测：`cd zlstack-abi && zig build test-abi-c`（2026-10-31，输出见 §2）。
+- 实测：`cd zlstack-abi && zig build test-abi-c`（2026-12-30，输出见 §2）。
 - 常量与断言：`zlstack-abi/src/*.zig`、`include/zstack_abi.h` 逐行读取。
 - 消费方接入：各仓 `build.zig` / `build.zig.zon` 与 `zlstack-sdk/bindings` 目录实测。
