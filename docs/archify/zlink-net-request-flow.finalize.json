@@ -1,0 +1,1109 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "sequence",
+  "quality": "showcase",
+  "startedAt": "2027-01-02T03:34:17.717Z",
+  "specification": {
+    "path": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-request-flow.json",
+    "sha256": "776be2792a1eef0697a582828416b65c7dcd84098065b9039fbf99dec868f5b6",
+    "bytes": 9085
+  },
+  "artifact": {
+    "path": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-request-flow.html",
+    "sha256": "244f38e75755b38c93ea33c37326b66e2e808ae3fc22cace72032b2976614c67",
+    "bytes": 1220158
+  },
+  "stages": {
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "/root/.local/share/mise/installs/node/26.13.1/bin/node",
+        "/root/.agents/skills/archify/bin/archify.mjs",
+        "deliver",
+        "sequence",
+        "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-request-flow.json",
+        "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-request-flow.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "/root/work1/z-link-net",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "776be2792a1eef0697a582828416b65c7dcd84098065b9039fbf99dec868f5b6",
+          "bytes": 9085
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 1208,
+      "command": [
+        "/root/.local/share/mise/installs/node/26.13.1/bin/node",
+        "/root/.agents/skills/archify/bin/archify.mjs",
+        "deliver",
+        "sequence",
+        "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-request-flow.json",
+        "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-request-flow.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "/root/work1/z-link-net",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "09e457a3-a98d-4603-a09d-46e80daa69d9",
+        "ok": true,
+        "command": "deliver",
+        "type": "sequence",
+        "input": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-request-flow.json",
+        "output": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-request-flow.html",
+        "specification": {
+          "sha256": "776be2792a1eef0697a582828416b65c7dcd84098065b9039fbf99dec868f5b6",
+          "bytes": 9085
+        },
+        "artifact": {
+          "sha256": "244f38e75755b38c93ea33c37326b66e2e808ae3fc22cace72032b2976614c67",
+          "bytes": 1220158
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        },
+        "evidence": {
+          "verified": true,
+          "repository": "https://github.com/z-link-net/z-link-net",
+          "revision": "00cc6768c23275165a9ea484018625a5afc6e042",
+          "references": 29
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 833,
+      "command": [
+        "/root/.local/share/mise/installs/node/26.13.1/bin/node",
+        "/root/.agents/skills/archify/bin/archify.mjs",
+        "check",
+        "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-request-flow.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-request-flow.html",
+        "artifact": {
+          "sha256": "244f38e75755b38c93ea33c37326b66e2e808ae3fc22cace72032b2976614c67",
+          "bytes": 1220158
+        },
+        "checks": [
+          {
+            "name": "single_svg",
+            "ok": true,
+            "details": [
+              "found 1 <svg> block(s)"
+            ]
+          },
+          {
+            "name": "finite_svg",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "orthogonal_arrows",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "label_route_clearance",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_crossings",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_corridors",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "container_border_runs",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "route_rhythm",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "legend_clearance",
+            "ok": true,
+            "details": []
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "showcase",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "metrics": {
+            "properCrossings": 0,
+            "resolvedCrossovers": 0,
+            "ambiguousCorridors": 0,
+            "arrowheadCollisions": 0,
+            "containerBorderRuns": 0,
+            "labelRouteClearanceIssues": 0,
+            "labelCanvasOverflowIssues": 0,
+            "minLabelRouteClearance": 12,
+            "desktopReadabilityIssues": 0,
+            "viewportHeightIssues": 0,
+            "minProjectedNodeTextPx": 7,
+            "maxBends": 0,
+            "routesOverSuggestedBends": 0,
+            "maxStretch": 1,
+            "routesOverSuggestedStretch": 0,
+            "minSegmentPx": 127.8,
+            "minInteriorSegmentPx": null,
+            "shortSegmentCount": 0,
+            "shortEndpointSegmentCount": 0,
+            "shortInteriorSegmentCount": 0,
+            "microSegmentCount": 0
+          },
+          "suggestedLimits": {
+            "bendsPerRelationship": 2,
+            "stretch": 1.35,
+            "segmentPx": 16,
+            "microSegmentPx": 8
+          },
+          "routeReview": {
+            "crossings": [],
+            "detours": []
+          },
+          "leadingSpace": {
+            "measured": false,
+            "reviewSuggested": false
+          },
+          "sequenceColumnSpace": {
+            "measured": true,
+            "columnFit": "spread",
+            "participantCount": 6,
+            "occupiedRight": 880,
+            "viewBoxLeft": 0,
+            "canvasWidth": 920,
+            "emptyRightPx": 40,
+            "emptyRightRatio": 0.043,
+            "typicalParticipantWidth": 109,
+            "reviewSuggested": false
+          },
+          "sequenceNoteBorders": [
+            {
+              "code": "sequence/note-segment-border",
+              "reviewSuggested": true,
+              "message": "Note on message \"recv 返回请求字节\" ends at y=362, crossing its segment bottom y=350. Set /segments/0/to to 366 to keep the full note inside.",
+              "subject": {
+                "diagramType": "sequence",
+                "path": "/messages/4/note"
+              },
+              "evidence": {
+                "note": {
+                  "x": 694.7,
+                  "y": 342,
+                  "width": 123.75999999999999,
+                  "height": 19.75
+                },
+                "lines": 2,
+                "messageY": 336,
+                "segment": {
+                  "path": "/segments/0/to",
+                  "from": 165,
+                  "to": 350
+                },
+                "requiredTo": 366
+              },
+              "supportedFixes": [
+                "set /segments/0/to to 366"
+              ]
+            }
+          ],
+          "desktopReadability": {
+            "budgetBasis": "legacy-930",
+            "readerContract": "declared-wide-v1",
+            "availableDiagramWidth": 930,
+            "actualBudgetPx": 930,
+            "limit": "legacy",
+            "requestedTargetPx": 10,
+            "requestedTargetMet": false,
+            "hardFloorPx": 6,
+            "hardFloorMet": true,
+            "minimumOwner": {
+              "kind": "edge",
+              "id": "rx-publish",
+              "from": "shard",
+              "to": "shm"
+            },
+            "minimumSourceTextPx": 7,
+            "minimumProjectedTextPx": 7,
+            "semanticTextCount": 24
+          },
+          "issues": []
+        },
+        "provenance": "current",
+        "deliveryReceiptId": "09e457a3-a98d-4603-a09d-46e80daa69d9"
+      }
+    },
+    "browser-check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 8348,
+      "command": [
+        "/root/.local/share/mise/installs/node/26.13.1/bin/node",
+        "/root/.agents/skills/archify/bin/archify.mjs",
+        "browser-check",
+        "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-request-flow.html",
+        "--json",
+        "--require-provenance"
+      ],
+      "execution": "in-process",
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "browser-check",
+        "evidenceKind": "automated-browser",
+        "status": "pass",
+        "visualReview": "not-requested",
+        "provenance": "current",
+        "deliveryReceiptId": "09e457a3-a98d-4603-a09d-46e80daa69d9",
+        "artifact": {
+          "path": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-request-flow.html",
+          "sha256": "244f38e75755b38c93ea33c37326b66e2e808ae3fc22cace72032b2976614c67",
+          "bytes": 1220158
+        },
+        "state": {
+          "detail": "read",
+          "motion": "still"
+        },
+        "chrome": {
+          "status": "available",
+          "executable": "/usr/bin/chromium"
+        },
+        "diagnostics": [],
+        "containment": {
+          "status": "pass",
+          "policy": "fit-or-reader-declared-readable-vertical-scroll",
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "theme": "light",
+              "innerWidth": 1440,
+              "innerHeight": 900,
+              "scrollWidth": 1440,
+              "scrollHeight": 900,
+              "overflowX": false,
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
+              "readerLayout": "adaptive",
+              "readerOverflow": null,
+              "readerFit": "width-first",
+              "diagramType": "sequence",
+              "qualityProfile": "showcase",
+              "primaryLabelCollisions": [],
+              "primaryLabelCheckStatus": "checked",
+              "ok": true,
+              "readerWidth": 1024,
+              "diagramWidth": 994,
+              "pageComposition": {
+                "bodyPaddingPx": 12,
+                "headerPx": 103,
+                "diagramChromePx": 78,
+                "svgPx": 695,
+                "cardsPx": 0,
+                "viewBoxHeight": 643
+              },
+              "viewBoxWidth": 920,
+              "minimumProjectedNodeTextPx": 7,
+              "minimumProjectedNonEdgeTextPx": 8.8,
+              "minimumProjectedEdgeTextPx": 7,
+              "minimumProjectedNodeText": "App 睡眠写eventfd，忙轮询跳过",
+              "minimumProjectedNodeTextDetail": "edge",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "edge",
+                "id": "rx-publish",
+                "from": "shard",
+                "to": "shm"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "theme": "light",
+              "innerWidth": 1600,
+              "innerHeight": 1000,
+              "scrollWidth": 1600,
+              "scrollHeight": 1000,
+              "overflowX": false,
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
+              "readerLayout": "adaptive",
+              "readerOverflow": null,
+              "readerFit": "width-first",
+              "diagramType": "sequence",
+              "qualityProfile": "showcase",
+              "primaryLabelCollisions": [],
+              "primaryLabelCheckStatus": "checked",
+              "ok": true,
+              "readerWidth": 1073,
+              "diagramWidth": 1043,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 111,
+                "diagramChromePx": 84,
+                "svgPx": 729,
+                "cardsPx": 0,
+                "viewBoxHeight": 643
+              },
+              "viewBoxWidth": 920,
+              "minimumProjectedNodeTextPx": 7,
+              "minimumProjectedNonEdgeTextPx": 8.8,
+              "minimumProjectedEdgeTextPx": 7,
+              "minimumProjectedNodeText": "App 睡眠写eventfd，忙轮询跳过",
+              "minimumProjectedNodeTextDetail": "edge",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "edge",
+                "id": "rx-publish",
+                "from": "shard",
+                "to": "shm"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "theme": "light",
+              "innerWidth": 1920,
+              "innerHeight": 1080,
+              "scrollWidth": 1920,
+              "scrollHeight": 1080,
+              "overflowX": false,
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
+              "readerLayout": "adaptive",
+              "readerOverflow": null,
+              "readerFit": "width-first",
+              "diagramType": "sequence",
+              "qualityProfile": "showcase",
+              "primaryLabelCollisions": [],
+              "primaryLabelCheckStatus": "checked",
+              "ok": true,
+              "readerWidth": 1187,
+              "diagramWidth": 1157,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 111,
+                "diagramChromePx": 84,
+                "svgPx": 809,
+                "cardsPx": 0,
+                "viewBoxHeight": 643
+              },
+              "viewBoxWidth": 920,
+              "minimumProjectedNodeTextPx": 7,
+              "minimumProjectedNonEdgeTextPx": 8.8,
+              "minimumProjectedEdgeTextPx": 7,
+              "minimumProjectedNodeText": "App 睡眠写eventfd，忙轮询跳过",
+              "minimumProjectedNodeTextDetail": "edge",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "edge",
+                "id": "rx-publish",
+                "from": "shard",
+                "to": "shm"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "theme": "light",
+              "innerWidth": 2048,
+              "innerHeight": 1320,
+              "scrollWidth": 2048,
+              "scrollHeight": 1320,
+              "overflowX": false,
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
+              "readerLayout": "adaptive",
+              "readerOverflow": null,
+              "readerFit": "width-first",
+              "diagramType": "sequence",
+              "qualityProfile": "showcase",
+              "primaryLabelCollisions": [],
+              "primaryLabelCheckStatus": "checked",
+              "ok": true,
+              "readerWidth": 1588,
+              "diagramWidth": 1380,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 119,
+                "diagramChromePx": 160,
+                "svgPx": 965,
+                "cardsPx": 0,
+                "viewBoxHeight": 643
+              },
+              "viewBoxWidth": 920,
+              "minimumProjectedNodeTextPx": 7,
+              "minimumProjectedNonEdgeTextPx": 8.8,
+              "minimumProjectedEdgeTextPx": 7,
+              "minimumProjectedNodeText": "App 睡眠写eventfd，忙轮询跳过",
+              "minimumProjectedNodeTextDetail": "edge",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "edge",
+                "id": "rx-publish",
+                "from": "shard",
+                "to": "shm"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 21.15625,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 0,
+              "viewerChromeActive": false,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            }
+          ]
+        },
+        "themeStates": {
+          "status": "pass",
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 1440,
+              "height": 900,
+              "requestedTheme": "dark",
+              "resolvedTheme": "dark",
+              "ok": true
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "requestedTheme": "dark",
+              "resolvedTheme": "dark",
+              "ok": true
+            }
+          ]
+        },
+        "readability": {
+          "status": "pass",
+          "minimumProjectedNodeTextPx": 6,
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "theme": "light",
+              "innerWidth": 1440,
+              "innerHeight": 900,
+              "scrollWidth": 1440,
+              "scrollHeight": 900,
+              "overflowX": false,
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
+              "readerLayout": "adaptive",
+              "readerOverflow": null,
+              "readerFit": "width-first",
+              "diagramType": "sequence",
+              "qualityProfile": "showcase",
+              "primaryLabelCollisions": [],
+              "primaryLabelCheckStatus": "checked",
+              "ok": true,
+              "readerWidth": 1024,
+              "diagramWidth": 994,
+              "pageComposition": {
+                "bodyPaddingPx": 12,
+                "headerPx": 103,
+                "diagramChromePx": 78,
+                "svgPx": 695,
+                "cardsPx": 0,
+                "viewBoxHeight": 643
+              },
+              "viewBoxWidth": 920,
+              "minimumProjectedNodeTextPx": 7,
+              "minimumProjectedNonEdgeTextPx": 8.8,
+              "minimumProjectedEdgeTextPx": 7,
+              "minimumProjectedNodeText": "App 睡眠写eventfd，忙轮询跳过",
+              "minimumProjectedNodeTextDetail": "edge",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "edge",
+                "id": "rx-publish",
+                "from": "shard",
+                "to": "shm"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "theme": "light",
+              "innerWidth": 1600,
+              "innerHeight": 1000,
+              "scrollWidth": 1600,
+              "scrollHeight": 1000,
+              "overflowX": false,
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
+              "readerLayout": "adaptive",
+              "readerOverflow": null,
+              "readerFit": "width-first",
+              "diagramType": "sequence",
+              "qualityProfile": "showcase",
+              "primaryLabelCollisions": [],
+              "primaryLabelCheckStatus": "checked",
+              "ok": true,
+              "readerWidth": 1073,
+              "diagramWidth": 1043,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 111,
+                "diagramChromePx": 84,
+                "svgPx": 729,
+                "cardsPx": 0,
+                "viewBoxHeight": 643
+              },
+              "viewBoxWidth": 920,
+              "minimumProjectedNodeTextPx": 7,
+              "minimumProjectedNonEdgeTextPx": 8.8,
+              "minimumProjectedEdgeTextPx": 7,
+              "minimumProjectedNodeText": "App 睡眠写eventfd，忙轮询跳过",
+              "minimumProjectedNodeTextDetail": "edge",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "edge",
+                "id": "rx-publish",
+                "from": "shard",
+                "to": "shm"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "theme": "light",
+              "innerWidth": 1920,
+              "innerHeight": 1080,
+              "scrollWidth": 1920,
+              "scrollHeight": 1080,
+              "overflowX": false,
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
+              "readerLayout": "adaptive",
+              "readerOverflow": null,
+              "readerFit": "width-first",
+              "diagramType": "sequence",
+              "qualityProfile": "showcase",
+              "primaryLabelCollisions": [],
+              "primaryLabelCheckStatus": "checked",
+              "ok": true,
+              "readerWidth": 1187,
+              "diagramWidth": 1157,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 111,
+                "diagramChromePx": 84,
+                "svgPx": 809,
+                "cardsPx": 0,
+                "viewBoxHeight": 643
+              },
+              "viewBoxWidth": 920,
+              "minimumProjectedNodeTextPx": 7,
+              "minimumProjectedNonEdgeTextPx": 8.8,
+              "minimumProjectedEdgeTextPx": 7,
+              "minimumProjectedNodeText": "App 睡眠写eventfd，忙轮询跳过",
+              "minimumProjectedNodeTextDetail": "edge",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "edge",
+                "id": "rx-publish",
+                "from": "shard",
+                "to": "shm"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "theme": "light",
+              "innerWidth": 2048,
+              "innerHeight": 1320,
+              "scrollWidth": 2048,
+              "scrollHeight": 1320,
+              "overflowX": false,
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
+              "readerLayout": "adaptive",
+              "readerOverflow": null,
+              "readerFit": "width-first",
+              "diagramType": "sequence",
+              "qualityProfile": "showcase",
+              "primaryLabelCollisions": [],
+              "primaryLabelCheckStatus": "checked",
+              "ok": true,
+              "readerWidth": 1588,
+              "diagramWidth": 1380,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 119,
+                "diagramChromePx": 160,
+                "svgPx": 965,
+                "cardsPx": 0,
+                "viewBoxHeight": 643
+              },
+              "viewBoxWidth": 920,
+              "minimumProjectedNodeTextPx": 7,
+              "minimumProjectedNonEdgeTextPx": 8.8,
+              "minimumProjectedEdgeTextPx": 7,
+              "minimumProjectedNodeText": "App 睡眠写eventfd，忙轮询跳过",
+              "minimumProjectedNodeTextDetail": "edge",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "edge",
+                "id": "rx-publish",
+                "from": "shard",
+                "to": "shm"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 21.15625,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 0,
+              "viewerChromeActive": false,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            }
+          ]
+        },
+        "viewerChrome": {
+          "status": "pass",
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "theme": "light",
+              "innerWidth": 1440,
+              "innerHeight": 900,
+              "scrollWidth": 1440,
+              "scrollHeight": 900,
+              "overflowX": false,
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
+              "readerLayout": "adaptive",
+              "readerOverflow": null,
+              "readerFit": "width-first",
+              "diagramType": "sequence",
+              "qualityProfile": "showcase",
+              "primaryLabelCollisions": [],
+              "primaryLabelCheckStatus": "checked",
+              "ok": true,
+              "readerWidth": 1024,
+              "diagramWidth": 994,
+              "pageComposition": {
+                "bodyPaddingPx": 12,
+                "headerPx": 103,
+                "diagramChromePx": 78,
+                "svgPx": 695,
+                "cardsPx": 0,
+                "viewBoxHeight": 643
+              },
+              "viewBoxWidth": 920,
+              "minimumProjectedNodeTextPx": 7,
+              "minimumProjectedNonEdgeTextPx": 8.8,
+              "minimumProjectedEdgeTextPx": 7,
+              "minimumProjectedNodeText": "App 睡眠写eventfd，忙轮询跳过",
+              "minimumProjectedNodeTextDetail": "edge",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "edge",
+                "id": "rx-publish",
+                "from": "shard",
+                "to": "shm"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "theme": "light",
+              "innerWidth": 1600,
+              "innerHeight": 1000,
+              "scrollWidth": 1600,
+              "scrollHeight": 1000,
+              "overflowX": false,
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
+              "readerLayout": "adaptive",
+              "readerOverflow": null,
+              "readerFit": "width-first",
+              "diagramType": "sequence",
+              "qualityProfile": "showcase",
+              "primaryLabelCollisions": [],
+              "primaryLabelCheckStatus": "checked",
+              "ok": true,
+              "readerWidth": 1073,
+              "diagramWidth": 1043,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 111,
+                "diagramChromePx": 84,
+                "svgPx": 729,
+                "cardsPx": 0,
+                "viewBoxHeight": 643
+              },
+              "viewBoxWidth": 920,
+              "minimumProjectedNodeTextPx": 7,
+              "minimumProjectedNonEdgeTextPx": 8.8,
+              "minimumProjectedEdgeTextPx": 7,
+              "minimumProjectedNodeText": "App 睡眠写eventfd，忙轮询跳过",
+              "minimumProjectedNodeTextDetail": "edge",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "edge",
+                "id": "rx-publish",
+                "from": "shard",
+                "to": "shm"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "theme": "light",
+              "innerWidth": 1920,
+              "innerHeight": 1080,
+              "scrollWidth": 1920,
+              "scrollHeight": 1080,
+              "overflowX": false,
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
+              "readerLayout": "adaptive",
+              "readerOverflow": null,
+              "readerFit": "width-first",
+              "diagramType": "sequence",
+              "qualityProfile": "showcase",
+              "primaryLabelCollisions": [],
+              "primaryLabelCheckStatus": "checked",
+              "ok": true,
+              "readerWidth": 1187,
+              "diagramWidth": 1157,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 111,
+                "diagramChromePx": 84,
+                "svgPx": 809,
+                "cardsPx": 0,
+                "viewBoxHeight": 643
+              },
+              "viewBoxWidth": 920,
+              "minimumProjectedNodeTextPx": 7,
+              "minimumProjectedNonEdgeTextPx": 8.8,
+              "minimumProjectedEdgeTextPx": 7,
+              "minimumProjectedNodeText": "App 睡眠写eventfd，忙轮询跳过",
+              "minimumProjectedNodeTextDetail": "edge",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "edge",
+                "id": "rx-publish",
+                "from": "shard",
+                "to": "shm"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "theme": "light",
+              "innerWidth": 2048,
+              "innerHeight": 1320,
+              "scrollWidth": 2048,
+              "scrollHeight": 1320,
+              "overflowX": false,
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
+              "readerLayout": "adaptive",
+              "readerOverflow": null,
+              "readerFit": "width-first",
+              "diagramType": "sequence",
+              "qualityProfile": "showcase",
+              "primaryLabelCollisions": [],
+              "primaryLabelCheckStatus": "checked",
+              "ok": true,
+              "readerWidth": 1588,
+              "diagramWidth": 1380,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 119,
+                "diagramChromePx": 160,
+                "svgPx": 965,
+                "cardsPx": 0,
+                "viewBoxHeight": 643
+              },
+              "viewBoxWidth": 920,
+              "minimumProjectedNodeTextPx": 7,
+              "minimumProjectedNonEdgeTextPx": 8.8,
+              "minimumProjectedEdgeTextPx": 7,
+              "minimumProjectedNodeText": "App 睡眠写eventfd，忙轮询跳过",
+              "minimumProjectedNodeTextDetail": "edge",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "edge",
+                "id": "rx-publish",
+                "from": "shard",
+                "to": "shm"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 21.15625,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 0,
+              "viewerChromeActive": false,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            }
+          ]
+        },
+        "captures": {
+          "status": "not-requested",
+          "screenshots": [],
+          "contactSheet": null
+        },
+        "sidecars": {
+          "receipt": "zlink-net-request-flow.browser-check.json",
+          "files": []
+        }
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "diagnostics": [],
+  "evidence": {
+    "receipt": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-request-flow.finalize.json",
+    "summaryReceipt": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-request-flow.finalize-summary.json",
+    "browserCheckReceipt": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-request-flow.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "00cc6768c23275165a9ea484018625a5afc6e042",
+    "count": 29
+  },
+  "finishedAt": "2027-01-02T03:34:29.696Z",
+  "durationMs": 11978,
+  "update": {
+    "status": "unavailable",
+    "installedVersion": null,
+    "availableVersion": null,
+    "releaseNotes": null,
+    "checkedAt": null,
+    "source": null,
+    "noticeRequired": false,
+    "noticeText": null,
+    "reason": "cache-valid"
+  }
+}

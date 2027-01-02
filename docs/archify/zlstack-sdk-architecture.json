@@ -1,0 +1,251 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "zlstack-sdk 接入层架构",
+    "locale": "zh-CN",
+    "output": "zldoc/docs/archify/zlstack-sdk-architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/z-link-net/zlstack-sdk",
+      "provider": "github",
+      "revision": "38f3e39487200ac04eb2c411cfa85d88341f3d0d"
+    },
+    "views": [
+      {
+        "id": "client",
+        "label": "client provider",
+        "focus": [
+          "app",
+          "c_abi",
+          "lifecycle",
+          "zlcore",
+          "daemon"
+        ],
+        "note": "SDK C ABI 到 daemon 的路径。"
+      },
+      {
+        "id": "runtime",
+        "label": "内部运行时",
+        "focus": [
+          "c_abi",
+          "ops",
+          "leases",
+          "pollers",
+          "zlcore"
+        ],
+        "note": "生命周期、ops、租约与 poller。"
+      }
+    ],
+    "parentHref": "zlink-net-overview.html"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "app",
+      "type": "external",
+      "label": "业务进程",
+      "sublabel": "C / Go / Rust / Python / Node.js"
+    },
+    {
+      "id": "c_abi",
+      "type": "frontend",
+      "label": "C ABI 实现",
+      "sublabel": "src/client.zig",
+      "emphasis": true,
+      "sources": [
+        {
+          "path": "docs/wiki/02-architecture.md",
+          "line": 19
+        },
+        {
+          "path": "src/client.zig",
+          "line": 6
+        }
+      ]
+    },
+    {
+      "id": "lifecycle",
+      "type": "backend",
+      "label": "EngineLifecycle",
+      "sublabel": "g_engine 单例状态机",
+      "sources": [
+        {
+          "path": "docs/wiki/02-architecture.md",
+          "line": 23
+        }
+      ]
+    },
+    {
+      "id": "ops",
+      "type": "backend",
+      "label": "Ops 注入层",
+      "sublabel": "SocketLifecycle / Accept / Poll",
+      "sources": [
+        {
+          "path": "docs/wiki/02-architecture.md",
+          "line": 32
+        }
+      ]
+    },
+    {
+      "id": "leases",
+      "type": "security",
+      "label": "LeaseTracker",
+      "sublabel": "零拷贝槽位租约",
+      "sources": [
+        {
+          "path": "docs/wiki/02-architecture.md",
+          "line": 42
+        }
+      ]
+    },
+    {
+      "id": "pollers",
+      "type": "backend",
+      "label": "Poller 注册表",
+      "sublabel": "g_pollers[64]",
+      "sources": [
+        {
+          "path": "docs/wiki/02-architecture.md",
+          "line": 42
+        }
+      ]
+    },
+    {
+      "id": "zlcore",
+      "type": "backend",
+      "label": "zlcore 门面",
+      "sublabel": "socket runtime · event loop",
+      "sources": [
+        {
+          "path": "docs/wiki/02-architecture.md",
+          "line": 57
+        }
+      ]
+    },
+    {
+      "id": "daemon",
+      "type": "external",
+      "label": "zlstackd",
+      "sublabel": "client provider"
+    },
+    {
+      "id": "embedded",
+      "type": "external",
+      "label": "embedded provider",
+      "sublabel": "libzlstack 进程内"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "zlstack-sdk 库",
+      "wraps": [
+        "c_abi",
+        "lifecycle",
+        "ops",
+        "leases",
+        "pollers",
+        "zlcore"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "provider",
+      "wraps": [
+        "daemon",
+        "embedded"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "app-cabi",
+      "from": "app",
+      "to": "c_abi",
+      "label": "zstack_* API",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cabi-lifecycle",
+      "from": "c_abi",
+      "to": "lifecycle",
+      "label": "create / listen / destroy",
+      "variant": "default"
+    },
+    {
+      "id": "lifecycle-ops",
+      "from": "lifecycle",
+      "to": "ops",
+      "label": "注入 ops",
+      "variant": "default"
+    },
+    {
+      "id": "cabi-pollers",
+      "from": "c_abi",
+      "to": "pollers",
+      "label": "poll_events",
+      "variant": "default"
+    },
+    {
+      "id": "cabi-leases",
+      "from": "c_abi",
+      "to": "leases",
+      "label": "recv_zerocopy 租约",
+      "variant": "default"
+    },
+    {
+      "id": "cabi-zlcore",
+      "from": "c_abi",
+      "to": "zlcore",
+      "label": "socket / event",
+      "variant": "default"
+    },
+    {
+      "id": "zlcore-daemon",
+      "from": "zlcore",
+      "to": "daemon",
+      "label": "UDS + SHM",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cabi-embedded",
+      "from": "c_abi",
+      "to": "embedded",
+      "label": "embedded 模式",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "双 provider 模型",
+      "items": [
+        "client provider：常驻 daemon + UDS + HugePage SHM",
+        "embedded provider：进程内 libzlstack + UMEM",
+        "同一进程只链接其一"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "client provider",
+      "items": [
+        "C ABI 集中在 src/client.zig",
+        "EngineLifecycle 串行化引擎创建",
+        "ops 注入层支持 mock 测试"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "关键资源",
+      "items": [
+        "LeaseTracker 拒绝双归还 / 伪造 / 跨连接冒用",
+        "Poller 注册表 64 槽并兜底清理",
+        "eventfd 阻塞等待替代忙轮询"
+      ]
+    }
+  ]
+}

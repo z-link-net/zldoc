@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": "00cc6768c23275165a9ea484018625a5afc6e042",
+    "sourceKind": "working-tree",
+    "root": ".",
+    "url": "https://github.com/z-link-net/z-link-net.git",
+    "language": "ts",
+    "adapter": "typescript@5.9.3",
+    "adapterRevision": 32,
+    "snapshotId": "ddb0754b134218cce56c15d7800e3573a4405629bb7853bca8360f86372712b3"
+  },
+  "grouping": {
+    "depth": 2,
+    "packageBoundaries": true,
+    "groups": [],
+    "typescript": "nested-source-roots-v2"
+  },
+  "excluded": {
+    "roles": [
+      "generated",
+      "test"
+    ],
+    "files": 4
+  },
+  "modules": [
+    {
+      "id": "benchmarks-http-multilang",
+      "label": "benchmarks/http-multilang",
+      "path": "benchmarks/http-multilang",
+      "files": 1,
+      "loc": 23,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "benchmarks/http-multilang/servers/node/server.js"
+      ]
+    },
+    {
+      "id": "zlbench-src-webui",
+      "label": "zlbench/src/webui",
+      "path": "zlbench/src/webui",
+      "files": 10,
+      "loc": 1757,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "zlbench/src/webui/assets/js/app.js",
+        "zlbench/src/webui/assets/js/chart.js",
+        "zlbench/src/webui/assets/js/ci.js"
+      ]
+    },
+    {
+      "id": "zlstack-claude",
+      "label": "zlstack/.claude",
+      "path": "zlstack/.claude",
+      "files": 2,
+      "loc": 426,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "zlstack/.claude/skills/brainstorming/scripts/helper.js",
+        "zlstack/.claude/skills/brainstorming/scripts/server.cjs"
+      ]
+    },
+    {
+      "id": "zlstack-gemini",
+      "label": "zlstack/.gemini",
+      "path": "zlstack/.gemini",
+      "files": 4,
+      "loc": 752,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "zlstack/.gemini/skills/brainstorming/scripts/helper.js",
+        "zlstack/.gemini/skills/brainstorming/scripts/server.cjs",
+        "zlstack/.gemini/skills/systematic-debugging/condition-based-waiting-example.ts"
+      ]
+    },
+    {
+      "id": "zlstack-sdk-bindings",
+      "label": "zlstack-sdk/bindings",
+      "path": "zlstack-sdk/bindings",
+      "files": 7,
+      "loc": 1045,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "zlstack-sdk/bindings/nodejs/examples/echo_server.js",
+        "zlstack-sdk/bindings/nodejs/examples/udp_echo_server.js",
+        "zlstack-sdk/bindings/nodejs/http_parser.js"
+      ]
+    },
+    {
+      "id": "zlstack-trae",
+      "label": "zlstack/.trae",
+      "path": "zlstack/.trae",
+      "files": 2,
+      "loc": 426,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "zlstack/.trae/skills/brainstorming/scripts/helper.js",
+        "zlstack/.trae/skills/brainstorming/scripts/server.cjs"
+      ]
+    },
+    {
+      "id": "zlwebserver-claude",
+      "label": "zlwebserver/.claude",
+      "path": "zlwebserver/.claude",
+      "files": 2,
+      "loc": 426,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "zlwebserver/.claude/skills/brainstorming/scripts/helper.js",
+        "zlwebserver/.claude/skills/brainstorming/scripts/server.cjs"
+      ]
+    }
+  ],
+  "fileModules": {
+    "benchmarks/http-multilang/servers/node/server.js": "benchmarks-http-multilang",
+    "zlbench/src/webui/assets/js/app.js": "zlbench-src-webui",
+    "zlbench/src/webui/assets/js/chart.js": "zlbench-src-webui",
+    "zlbench/src/webui/assets/js/ci.js": "zlbench-src-webui",
+    "zlbench/src/webui/assets/js/core.js": "zlbench-src-webui",
+    "zlbench/src/webui/assets/js/endpoints.js": "zlbench-src-webui",
+    "zlbench/src/webui/assets/js/history.js": "zlbench-src-webui",
+    "zlbench/src/webui/assets/js/i18n.js": "zlbench-src-webui",
+    "zlbench/src/webui/assets/js/nodes.js": "zlbench-src-webui",
+    "zlbench/src/webui/assets/js/runner.js": "zlbench-src-webui",
+    "zlbench/src/webui/assets/js/state.js": "zlbench-src-webui",
+    "zlstack-sdk/bindings/nodejs/examples/echo_server.js": "zlstack-sdk-bindings",
+    "zlstack-sdk/bindings/nodejs/examples/udp_echo_server.js": "zlstack-sdk-bindings",
+    "zlstack-sdk/bindings/nodejs/http_parser.js": "zlstack-sdk-bindings",
+    "zlstack-sdk/bindings/nodejs/recv_scheduler.js": "zlstack-sdk-bindings",
+    "zlstack-sdk/bindings/nodejs/send_queue.js": "zlstack-sdk-bindings",
+    "zlstack-sdk/bindings/nodejs/zlstack.js": "zlstack-sdk-bindings",
+    "zlstack-sdk/bindings/nodejs/zlstack_contract.js": "zlstack-sdk-bindings",
+    "zlstack/.claude/skills/brainstorming/scripts/helper.js": "zlstack-claude",
+    "zlstack/.claude/skills/brainstorming/scripts/server.cjs": "zlstack-claude",
+    "zlstack/.gemini/skills/brainstorming/scripts/helper.js": "zlstack-gemini",
+    "zlstack/.gemini/skills/brainstorming/scripts/server.cjs": "zlstack-gemini",
+    "zlstack/.gemini/skills/systematic-debugging/condition-based-waiting-example.ts": "zlstack-gemini",
+    "zlstack/.gemini/skills/writing-skills/render-graphs.js": "zlstack-gemini",
+    "zlstack/.trae/skills/brainstorming/scripts/helper.js": "zlstack-trae",
+    "zlstack/.trae/skills/brainstorming/scripts/server.cjs": "zlstack-trae",
+    "zlwebserver/.claude/skills/brainstorming/scripts/helper.js": "zlwebserver-claude",
+    "zlwebserver/.claude/skills/brainstorming/scripts/server.cjs": "zlwebserver-claude"
+  },
+  "edges": [],
+  "unresolved": {
+    "external": 39,
+    "outside": 0,
+    "unknown": 0,
+    "opaque": 0
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "chaos": ["zlchaos-zlchaos", "zlchaos-scripts"],
+  "bench": ["benchmarks-algorithm", "benchmarks-http-multilang", "zlbench-scripts"],
+  "stackd": ["zlstack-scripts", "zlstack-tools"],
+  "abi": ["zlstack-abi-tools"],
+  "core": ["zlcore-scripts"],
+  "link": ["zlink-script"],
+  "quic": ["zlquic-scripts"],
+  "cli": ["zlstack-cli-scripts"],
+  "sdk": ["zlstack-sdk-bindings"],
+  "web": ["zlwebserver-scripts"],
+  "build": ["scripts"]
+}

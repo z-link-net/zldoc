@@ -1,0 +1,514 @@
+{
+  "verdict": "attention",
+  "counts": {
+    "findings": 16,
+    "error": 0,
+    "warning": 5,
+    "info": 11,
+    "accepted": 0,
+    "acceptedErrors": 0,
+    "offDiagram": 0
+  },
+  "review": {
+    "baseline": null,
+    "comparison": {
+      "comparable": true,
+      "reasons": [],
+      "new": [],
+      "notDetected": [],
+      "fixed": [],
+      "evidenceChanged": [],
+      "unchanged": 16
+    }
+  },
+  "groups": [
+    {
+      "code": "complexity/function",
+      "severity": "warning",
+      "count": 15,
+      "ids": [
+        "COMP-f15ecf945e68",
+        "COMP-7ba325dc066e",
+        "COMP-bb3de0062705",
+        "COMP-1289f54b62a9",
+        "COMP-fe8ebc4eaf98",
+        "COMP-7a4ce002969e",
+        "COMP-cc869fee3c7b",
+        "COMP-0dfd8a3b7626",
+        "COMP-fad79075e1c7",
+        "COMP-9186815fe483",
+        "COMP-934824c2e094",
+        "COMP-01c685aaad09",
+        "COMP-be21fd0ec1f6",
+        "COMP-cc688cf6ca22",
+        "COMP-c07af8181821"
+      ]
+    },
+    {
+      "code": "coupling/import-cycle",
+      "severity": "warning",
+      "count": 1,
+      "ids": [
+        "COUP-2a60e5efaf91"
+      ]
+    }
+  ],
+  "priorities": [
+    "COMP-f15ecf945e68",
+    "COUP-2a60e5efaf91",
+    "COMP-7ba325dc066e"
+  ],
+  "investigation": {
+    "leads": [
+      {
+        "id": "COMP-f15ecf945e68",
+        "code": "complexity/function",
+        "severity": "warning",
+        "message": "startBenchmark in zlbench/src/webui/assets/js/runner.js has cyclomatic complexity 41 (82 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+        "where": "zlbench/src/webui/assets/js/runner.js:28",
+        "symbol": "startBenchmark",
+        "impact": {
+          "modules": 1,
+          "size": 41,
+          "fanIn": 0,
+          "files": 10
+        }
+      },
+      {
+        "id": "COUP-2a60e5efaf91",
+        "code": "coupling/import-cycle",
+        "severity": "warning",
+        "message": "2 files form a dependency cycle containing deferred or conditional imports: zlbench/src/webui/assets/js/history.js → zlbench/src/webui/assets/js/runner.js → zlbench/src/webui/assets/js/history.js. Initialization-time behavior is not proven: functions can be called during import, lazy imports load on first use, and dynamic imports or guards need execution context. Any module-scope subcycles are reported separately.",
+        "where": "zlbench/src/webui/assets/js/history.js:281",
+        "symbol": null,
+        "impact": {
+          "modules": 1,
+          "size": 0,
+          "fanIn": 0,
+          "files": 2
+        }
+      },
+      {
+        "id": "COMP-7ba325dc066e",
+        "code": "complexity/function",
+        "severity": "warning",
+        "message": "pollStatus in zlbench/src/webui/assets/js/runner.js has cyclomatic complexity 38 (80 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+        "where": "zlbench/src/webui/assets/js/runner.js:121",
+        "symbol": "pollStatus",
+        "impact": {
+          "modules": 1,
+          "size": 38,
+          "fanIn": 0,
+          "files": 10
+        }
+      }
+    ],
+    "architecture": {
+      "modules": 7,
+      "edges": 0,
+      "hotspots": [],
+      "hotspotRanking": "Connected modules ordered by loc * (1 + log2(1 + fanIn)), then fanIn, fanOut and id. A bounded reading order, not inferred business importance, defect severity or refactoring advice.",
+      "strongestEdges": [],
+      "structuralSignals": []
+    }
+  },
+  "findings": [
+    {
+      "id": "COMP-f15ecf945e68",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [
+        "bench"
+      ],
+      "moduleIds": [
+        "zlbench-src-webui"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 41,
+        "fanIn": 0,
+        "files": 10
+      },
+      "relatedIds": [],
+      "status": "open",
+      "since": "unchanged"
+    },
+    {
+      "id": "COMP-7ba325dc066e",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [
+        "bench"
+      ],
+      "moduleIds": [
+        "zlbench-src-webui"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 38,
+        "fanIn": 0,
+        "files": 10
+      },
+      "relatedIds": [],
+      "status": "open",
+      "since": "unchanged"
+    },
+    {
+      "id": "COMP-bb3de0062705",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [
+        "bench"
+      ],
+      "moduleIds": [
+        "zlbench-src-webui"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 38,
+        "fanIn": 0,
+        "files": 10
+      },
+      "relatedIds": [],
+      "status": "open",
+      "since": "unchanged"
+    },
+    {
+      "id": "COMP-1289f54b62a9",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [
+        "bench"
+      ],
+      "moduleIds": [
+        "zlbench-src-webui"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 31,
+        "fanIn": 0,
+        "files": 10
+      },
+      "relatedIds": [],
+      "status": "open",
+      "since": "unchanged"
+    },
+    {
+      "id": "COUP-2a60e5efaf91",
+      "code": "coupling/import-cycle",
+      "severity": "warning",
+      "componentIds": [
+        "bench"
+      ],
+      "moduleIds": [
+        "zlbench-src-webui"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 0,
+        "fanIn": 0,
+        "files": 2
+      },
+      "relatedIds": [],
+      "status": "open",
+      "since": "unchanged"
+    },
+    {
+      "id": "COMP-fe8ebc4eaf98",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "bench"
+      ],
+      "moduleIds": [
+        "zlbench-src-webui"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 24,
+        "fanIn": 0,
+        "files": 10
+      },
+      "relatedIds": [],
+      "status": "open",
+      "since": "unchanged"
+    },
+    {
+      "id": "COMP-7a4ce002969e",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "bench"
+      ],
+      "moduleIds": [
+        "zlbench-src-webui"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 23,
+        "fanIn": 0,
+        "files": 10
+      },
+      "relatedIds": [],
+      "status": "open",
+      "since": "unchanged"
+    },
+    {
+      "id": "COMP-cc869fee3c7b",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "bench"
+      ],
+      "moduleIds": [
+        "zlbench-src-webui"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 21,
+        "fanIn": 0,
+        "files": 10
+      },
+      "relatedIds": [],
+      "status": "open",
+      "since": "unchanged"
+    },
+    {
+      "id": "COMP-0dfd8a3b7626",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "bench"
+      ],
+      "moduleIds": [
+        "zlbench-src-webui"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 20,
+        "fanIn": 0,
+        "files": 10
+      },
+      "relatedIds": [],
+      "status": "open",
+      "since": "unchanged"
+    },
+    {
+      "id": "COMP-fad79075e1c7",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "bench"
+      ],
+      "moduleIds": [
+        "zlbench-src-webui"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 20,
+        "fanIn": 0,
+        "files": 10
+      },
+      "relatedIds": [],
+      "status": "open",
+      "since": "unchanged"
+    },
+    {
+      "id": "COMP-9186815fe483",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "sdk"
+      ],
+      "moduleIds": [
+        "zlstack-sdk-bindings"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 19,
+        "fanIn": 0,
+        "files": 7
+      },
+      "relatedIds": [],
+      "status": "open",
+      "since": "unchanged"
+    },
+    {
+      "id": "COMP-934824c2e094",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "sdk"
+      ],
+      "moduleIds": [
+        "zlstack-sdk-bindings"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 17,
+        "fanIn": 0,
+        "files": 7
+      },
+      "relatedIds": [],
+      "status": "open",
+      "since": "unchanged"
+    },
+    {
+      "id": "COMP-01c685aaad09",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "bench"
+      ],
+      "moduleIds": [
+        "zlbench-src-webui"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 15,
+        "fanIn": 0,
+        "files": 10
+      },
+      "relatedIds": [],
+      "status": "open",
+      "since": "unchanged"
+    },
+    {
+      "id": "COMP-be21fd0ec1f6",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "sdk"
+      ],
+      "moduleIds": [
+        "zlstack-sdk-bindings"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 15,
+        "fanIn": 0,
+        "files": 7
+      },
+      "relatedIds": [],
+      "status": "open",
+      "since": "unchanged"
+    },
+    {
+      "id": "COMP-cc688cf6ca22",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "sdk"
+      ],
+      "moduleIds": [
+        "zlstack-sdk-bindings"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 15,
+        "fanIn": 0,
+        "files": 7
+      },
+      "relatedIds": [],
+      "status": "open",
+      "since": "unchanged"
+    },
+    {
+      "id": "COMP-c07af8181821",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [
+        "sdk"
+      ],
+      "moduleIds": [
+        "zlstack-sdk-bindings"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 12,
+        "fanIn": 0,
+        "files": 7
+      },
+      "relatedIds": [],
+      "status": "open",
+      "since": "unchanged"
+    }
+  ],
+  "coverage": {
+    "language": "ts",
+    "adapter": "typescript@5.9.3",
+    "files": {
+      "analyzed": 28,
+      "excludedByRole": 4,
+      "excludedRoles": [
+        "generated",
+        "test"
+      ],
+      "excludePatterns": [
+        "**/node_modules/**",
+        "**/dist/**",
+        "**/build/**",
+        "**/target/**/*.java",
+        "**/target/**/*.kt",
+        "**/coverage/**",
+        "**/*.d.ts",
+        "**/venv/**",
+        "**/venv-*/**",
+        "**/.venv/**",
+        "**/site-packages/**",
+        "**/__pycache__/**",
+        "**/.pytest_cache/**",
+        "**/.git/**",
+        "**/_archive/**"
+      ],
+      "parseErrors": []
+    },
+    "otherLanguages": [
+      {
+        "adapter": "py",
+        "files": 132
+      },
+      {
+        "adapter": "go",
+        "files": 18
+      },
+      {
+        "adapter": "rust",
+        "files": 12
+      },
+      {
+        "adapter": "c",
+        "files": 18
+      },
+      {
+        "adapter": "cpp",
+        "files": 2
+      }
+    ],
+    "unresolved": {
+      "external": 39,
+      "outside": 0,
+      "unknown": 0,
+      "opaque": 0
+    },
+    "rules": {
+      "run": [
+        "coupling/import-cycle",
+        "coupling/cycle",
+        "coupling/hub",
+        "coupling/concentration",
+        "coupling/internal-leak",
+        "complexity/function"
+      ],
+      "suppressed": []
+    },
+    "unmappedModules": [
+      "zlstack-claude",
+      "zlstack-gemini",
+      "zlstack-trae",
+      "zlwebserver-claude"
+    ],
+    "boundaries": null,
+    "duplicates": null
+  }
+}

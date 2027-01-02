@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "1e698446-924f-4c31-b16d-7324e63f5a2b",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-overview.json",
+  "output": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-overview.html",
+  "specification": {
+    "sha256": "d4066ebf8633d06b3fe09e3825577b3ea5154d6f10d7f50d76e0c05b9350874c",
+    "bytes": 14045
+  },
+  "artifact": {
+    "sha256": "96dcfc98485f36239b0506c2589c311cc8180c314a1e1d3a8f88e17fe05b3971",
+    "bytes": 1265762
+  }
+}

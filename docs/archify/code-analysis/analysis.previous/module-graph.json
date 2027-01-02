@@ -1,0 +1,334 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": "00cc6768c23275165a9ea484018625a5afc6e042",
+    "sourceKind": "working-tree",
+    "root": ".",
+    "url": "https://github.com/z-link-net/z-link-net.git",
+    "language": "py",
+    "adapter": "pyright-parser@1.1.414/python-3.14",
+    "adapterRevision": 18,
+    "snapshotId": "3ae859834fb3577bbbadcba0a21db3b76e0cfc717f867c0afe5c1789547f4647"
+  },
+  "grouping": {
+    "depth": 2,
+    "packageBoundaries": true,
+    "groups": []
+  },
+  "excluded": {
+    "roles": [
+      "generated",
+      "test"
+    ],
+    "files": 45
+  },
+  "modules": [
+    {
+      "id": "benchmarks-algorithm",
+      "label": "benchmarks/algorithm",
+      "path": "benchmarks/algorithm",
+      "files": 1,
+      "loc": 133,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "benchmarks/algorithm/summarize.py"
+      ]
+    },
+    {
+      "id": "benchmarks-http-multilang",
+      "label": "benchmarks/http-multilang",
+      "path": "benchmarks/http-multilang",
+      "files": 5,
+      "loc": 386,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "benchmarks/http-multilang/compare_runs.py",
+        "benchmarks/http-multilang/make_report.py",
+        "benchmarks/http-multilang/servers/python/h1.py"
+      ]
+    },
+    {
+      "id": "scripts",
+      "label": "scripts",
+      "path": "scripts",
+      "files": 18,
+      "loc": 2523,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "scripts/build_release_set.py",
+        "scripts/check_complexity_ratchet.py",
+        "scripts/check_docs_links.py"
+      ]
+    },
+    {
+      "id": "zlbench-scripts",
+      "label": "zlbench/scripts",
+      "path": "zlbench/scripts",
+      "files": 8,
+      "loc": 2092,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "zlbench/scripts/h3_aioquic_server.py",
+        "zlbench/scripts/measure_native_af_xdp.py",
+        "zlbench/scripts/run_three_arm.py"
+      ]
+    },
+    {
+      "id": "zlchaos-scripts",
+      "label": "zlchaos/scripts",
+      "path": "zlchaos/scripts",
+      "files": 1,
+      "loc": 109,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "zlchaos/scripts/measure_variance.py"
+      ]
+    },
+    {
+      "id": "zlchaos-zlchaos",
+      "label": "zlchaos/zlchaos",
+      "path": "zlchaos/zlchaos",
+      "files": 20,
+      "loc": 3056,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "zlchaos/zlchaos/__init__.py",
+        "zlchaos/zlchaos/injectors/__init__.py",
+        "zlchaos/zlchaos/__main__.py"
+      ]
+    },
+    {
+      "id": "zlcore-scripts",
+      "label": "zlcore/scripts",
+      "path": "zlcore/scripts",
+      "files": 1,
+      "loc": 28,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "zlcore/scripts/multi_instance_peer.py"
+      ]
+    },
+    {
+      "id": "zlink-script",
+      "label": "zlink/script",
+      "path": "zlink/script",
+      "files": 1,
+      "loc": 53,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "zlink/script/patch.py"
+      ]
+    },
+    {
+      "id": "zlquic-scripts",
+      "label": "zlquic/scripts",
+      "path": "zlquic/scripts",
+      "files": 1,
+      "loc": 81,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "zlquic/scripts/check_config_wiring.py"
+      ]
+    },
+    {
+      "id": "zlstack-abi-tools",
+      "label": "zlstack-abi/tools",
+      "path": "zlstack-abi/tools",
+      "files": 3,
+      "loc": 1221,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "zlstack-abi/tools/contract/generate.py",
+        "zlstack-abi/tools/contract/lint_literals.py",
+        "zlstack-abi/tools/workspace/check_style.py"
+      ]
+    },
+    {
+      "id": "zlstack-cli-scripts",
+      "label": "zlstack-cli/scripts",
+      "path": "zlstack-cli/scripts",
+      "files": 2,
+      "loc": 838,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "zlstack-cli/scripts/check_render_alias.py",
+        "zlstack-cli/scripts/mock_daemon.py"
+      ]
+    },
+    {
+      "id": "zlstack-scripts",
+      "label": "zlstack/scripts",
+      "path": "zlstack/scripts",
+      "files": 18,
+      "loc": 3541,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "zlstack/scripts/bench/udp-quic/multi_ip_quic_bench.py",
+        "zlstack/scripts/bench/udp-quic/multi_ip_udp_bench.py",
+        "zlstack/scripts/chaos/chaos_app_reclaim_gate.py"
+      ]
+    },
+    {
+      "id": "zlstack-sdk-bindings",
+      "label": "zlstack-sdk/bindings",
+      "path": "zlstack-sdk/bindings",
+      "files": 6,
+      "loc": 1030,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "zlstack-sdk/bindings/python/echo_helpers.py",
+        "zlstack-sdk/bindings/python/examples/echo_server.py",
+        "zlstack-sdk/bindings/python/examples/tcp_client.py"
+      ]
+    },
+    {
+      "id": "zlstack-tools",
+      "label": "zlstack/tools",
+      "path": "zlstack/tools",
+      "files": 1,
+      "loc": 363,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "zlstack/tools/bench/h3_tls_worker.py"
+      ]
+    },
+    {
+      "id": "zlwebserver-scripts",
+      "label": "zlwebserver/scripts",
+      "path": "zlwebserver/scripts",
+      "files": 1,
+      "loc": 218,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "zlwebserver/scripts/http_interop_metrics.py"
+      ]
+    }
+  ],
+  "fileModules": {
+    "benchmarks/algorithm/summarize.py": "benchmarks-algorithm",
+    "benchmarks/http-multilang/compare_runs.py": "benchmarks-http-multilang",
+    "benchmarks/http-multilang/make_report.py": "benchmarks-http-multilang",
+    "benchmarks/http-multilang/servers/python/h1.py": "benchmarks-http-multilang",
+    "benchmarks/http-multilang/servers/python/h2app.py": "benchmarks-http-multilang",
+    "benchmarks/http-multilang/servers/python/h3.py": "benchmarks-http-multilang",
+    "scripts/build_release_set.py": "scripts",
+    "scripts/check_complexity_ratchet.py": "scripts",
+    "scripts/check_docs_links.py": "scripts",
+    "scripts/check_hardcoded.py": "scripts",
+    "scripts/check_known_limitations.py": "scripts",
+    "scripts/check_reexports.py": "scripts",
+    "scripts/check_release_refs.py": "scripts",
+    "scripts/check_repo_hygiene.py": "scripts",
+    "scripts/check_style.py": "scripts",
+    "scripts/check_top_level_vars.py": "scripts",
+    "scripts/check_workspace_coverage.py": "scripts",
+    "scripts/clean_zig_cache.py": "scripts",
+    "scripts/compare_matrix_results.py": "scripts",
+    "scripts/contract_matrix.py": "scripts",
+    "scripts/normalize_test_names.py": "scripts",
+    "scripts/run_binding_smoke.py": "scripts",
+    "scripts/run_contract_matrix.py": "scripts",
+    "scripts/run_zldns_matrix.py": "scripts",
+    "zlbench/scripts/h3_aioquic_server.py": "zlbench-scripts",
+    "zlbench/scripts/measure_native_af_xdp.py": "zlbench-scripts",
+    "zlbench/scripts/run_three_arm.py": "zlbench-scripts",
+    "zlbench/scripts/sample_sut_resources.py": "zlbench-scripts",
+    "zlbench/scripts/summarize_three_arm.py": "zlbench-scripts",
+    "zlbench/scripts/three_arm_lifecycle.py": "zlbench-scripts",
+    "zlbench/scripts/three_arm_remote.py": "zlbench-scripts",
+    "zlbench/scripts/validate_efficiency_pair.py": "zlbench-scripts",
+    "zlchaos/scripts/measure_variance.py": "zlchaos-scripts",
+    "zlchaos/zlchaos/__init__.py": "zlchaos-zlchaos",
+    "zlchaos/zlchaos/__main__.py": "zlchaos-zlchaos",
+    "zlchaos/zlchaos/asserts.py": "zlchaos-zlchaos",
+    "zlchaos/zlchaos/injectors/__init__.py": "zlchaos-zlchaos",
+    "zlchaos/zlchaos/injectors/arp.py": "zlchaos-zlchaos",
+    "zlchaos/zlchaos/injectors/linkflap.py": "zlchaos-zlchaos",
+    "zlchaos/zlchaos/injectors/mtu.py": "zlchaos-zlchaos",
+    "zlchaos/zlchaos/injectors/netem.py": "zlchaos-zlchaos",
+    "zlchaos/zlchaos/injectors/proc.py": "zlchaos-zlchaos",
+    "zlchaos/zlchaos/injectors/resource.py": "zlchaos-zlchaos",
+    "zlchaos/zlchaos/injectors/rss.py": "zlchaos-zlchaos",
+    "zlchaos/zlchaos/load.py": "zlchaos-zlchaos",
+    "zlchaos/zlchaos/observe.py": "zlchaos-zlchaos",
+    "zlchaos/zlchaos/recovery_gate.py": "zlchaos-zlchaos",
+    "zlchaos/zlchaos/registry.py": "zlchaos-zlchaos",
+    "zlchaos/zlchaos/report.py": "zlchaos-zlchaos",
+    "zlchaos/zlchaos/runner.py": "zlchaos-zlchaos",
+    "zlchaos/zlchaos/tcp_probe.py": "zlchaos-zlchaos",
+    "zlchaos/zlchaos/topo.py": "zlchaos-zlchaos",
+    "zlchaos/zlchaos/udp_probe.py": "zlchaos-zlchaos",
+    "zlcore/scripts/multi_instance_peer.py": "zlcore-scripts",
+    "zlink/script/patch.py": "zlink-script",
+    "zlquic/scripts/check_config_wiring.py": "zlquic-scripts",
+    "zlstack-abi/tools/contract/generate.py": "zlstack-abi-tools",
+    "zlstack-abi/tools/contract/lint_literals.py": "zlstack-abi-tools",
+    "zlstack-abi/tools/workspace/check_style.py": "zlstack-abi-tools",
+    "zlstack-cli/scripts/check_render_alias.py": "zlstack-cli-scripts",
+    "zlstack-cli/scripts/mock_daemon.py": "zlstack-cli-scripts",
+    "zlstack-sdk/bindings/python/echo_helpers.py": "zlstack-sdk-bindings",
+    "zlstack-sdk/bindings/python/examples/echo_server.py": "zlstack-sdk-bindings",
+    "zlstack-sdk/bindings/python/examples/tcp_client.py": "zlstack-sdk-bindings",
+    "zlstack-sdk/bindings/python/examples/udp_echo_server.py": "zlstack-sdk-bindings",
+    "zlstack-sdk/bindings/python/zlstack.py": "zlstack-sdk-bindings",
+    "zlstack-sdk/bindings/python/zlstack_contract.py": "zlstack-sdk-bindings",
+    "zlstack/scripts/bench/udp-quic/multi_ip_quic_bench.py": "zlstack-scripts",
+    "zlstack/scripts/bench/udp-quic/multi_ip_udp_bench.py": "zlstack-scripts",
+    "zlstack/scripts/chaos/chaos_app_reclaim_gate.py": "zlstack-scripts",
+    "zlstack/scripts/chaos/lend_audit_validator.py": "zlstack-scripts",
+    "zlstack/scripts/diag/sample_xdp_stats.py": "zlstack-scripts",
+    "zlstack/scripts/gate/check_cli_daemon_key_contract.py": "zlstack-scripts",
+    "zlstack/scripts/gate/check_doc_links.py": "zlstack-scripts",
+    "zlstack/scripts/gate/check_hardcoded_nets.py": "zlstack-scripts",
+    "zlstack/scripts/gate/sample_cq_pipeline.py": "zlstack-scripts",
+    "zlstack/scripts/gate/sample_mgmt_tx_conservation.py": "zlstack-scripts",
+    "zlstack/scripts/gate/sample_shm_rx_ring.py": "zlstack-scripts",
+    "zlstack/scripts/gate/sample_xdp_conservation.py": "zlstack-scripts",
+    "zlstack/scripts/gate/validate_ci_test_summary.py": "zlstack-scripts",
+    "zlstack/scripts/lib/afxdp_rss.py": "zlstack-scripts",
+    "zlstack/scripts/lib/gen_config_reference.py": "zlstack-scripts",
+    "zlstack/scripts/lib/rss_coverage.py": "zlstack-scripts",
+    "zlstack/scripts/ops/owned_process.py": "zlstack-scripts",
+    "zlstack/scripts/soak/soak_48h_check.py": "zlstack-scripts",
+    "zlstack/tools/bench/h3_tls_worker.py": "zlstack-tools",
+    "zlwebserver/scripts/http_interop_metrics.py": "zlwebserver-scripts"
+  },
+  "edges": [],
+  "unresolved": {
+    "external": 855,
+    "outside": 0,
+    "unknown": 53,
+    "opaque": 0
+  }
+}

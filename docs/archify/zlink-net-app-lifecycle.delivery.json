@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "a7f5730e-cc89-46e1-b3ab-6ec758685798",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-app-lifecycle.json",
+  "output": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-app-lifecycle.html",
+  "specification": {
+    "sha256": "f099369fcc6a86c4d07d55be7cfd2f41dc2f9077405eeddf7b7c184b55488469",
+    "bytes": 9267
+  },
+  "artifact": {
+    "sha256": "4127d575a849d44a22ced77ed7d1b28ab28ed9cfd55da481e11390775cb5763d",
+    "bytes": 1224786
+  }
+}

@@ -1,0 +1,271 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "App 注册与数据服务生命周期",
+    "locale": "zh-CN",
+    "output": "zldoc/docs/archify/zlink-net-app-lifecycle.html",
+    "quality_profile": "showcase",
+    "parentHref": "zlink-net-overview.html",
+    "repository": {
+      "url": "https://github.com/z-link-net/z-link-net.git",
+      "provider": "github",
+      "revision": "00cc6768c23275165a9ea484018625a5afc6e042"
+    },
+    "views": [
+      {
+        "id": "register-bind",
+        "label": "注册与绑定",
+        "focus": ["registering", "registered", "bound", "failed"],
+        "note": "从 UDS register_app 到端口绑定"
+      },
+      {
+        "id": "serve-cleanup",
+        "label": "服务与清理",
+        "focus": ["bound", "serving", "closing", "quarantined", "reclaimed"],
+        "note": "连接服务、拆除与隔离回收"
+      }
+    ]
+  },
+  "mainPath": ["registering", "registered", "bound", "serving", "closing", "reclaimed"],
+  "states": [
+    {
+      "id": "registering",
+      "type": "start",
+      "label": "注册开始",
+      "sublabel": "UDS 注册",
+      "step": "01",
+      "sources": [
+        { "path": "zlstack/src/ipc/uds/handler.zig", "line": 23, "end_line": 26 },
+        { "path": "zlstack/src/ipc/uds/register.zig", "line": 128, "end_line": 160 },
+        { "path": "zlstack/src/ipc/uds/register.zig", "line": 169, "end_line": 177 }
+      ]
+    },
+    {
+      "id": "registered",
+      "type": "waiting",
+      "label": "已注册",
+      "sublabel": "待绑定",
+      "step": "02",
+      "sources": [
+        { "path": "zlstack/src/ipc/uds/register.zig", "line": 297, "end_line": 311 }
+      ]
+    },
+    {
+      "id": "bound",
+      "type": "active",
+      "label": "监听就绪",
+      "sublabel": "端口与路由",
+      "step": "03",
+      "sources": [
+        { "path": "zlstack/src/ipc/uds/bind.zig", "line": 173, "end_line": 195 },
+        { "path": "zlstack/src/ipc/uds/bind.zig", "line": 200, "end_line": 206 },
+        { "path": "zlstack/src/ipc/uds/bind.zig", "line": 241, "end_line": 258 }
+      ]
+    },
+    {
+      "id": "serving",
+      "type": "active",
+      "label": "数据服务",
+      "sublabel": "数据服务",
+      "step": "04",
+      "sources": [
+        { "path": "zlstack/src/ipc/uds/accept.zig", "line": 19, "end_line": 25 },
+        { "path": "zlstack/src/ipc/uds/accept.zig", "line": 99, "end_line": 106 }
+      ]
+    },
+    {
+      "id": "closing",
+      "type": "active",
+      "label": "清理中",
+      "sublabel": "拆除回收",
+      "step": "05",
+      "sources": [
+        { "path": "zlstack/src/ipc/uds/cleanup.zig", "line": 857, "end_line": 866 },
+        { "path": "zlstack/src/ipc/uds/cleanup.zig", "line": 877, "end_line": 899 },
+        { "path": "zlstack/src/ipc/uds/cleanup.zig", "line": 549, "end_line": 580 }
+      ]
+    },
+    {
+      "id": "reclaimed",
+      "type": "success",
+      "label": "已回收",
+      "sublabel": "资源释放",
+      "step": "06",
+      "sources": [
+        { "path": "zlstack/src/ipc/uds/cleanup.zig", "line": 823, "end_line": 854 },
+        { "path": "zlstack/src/ipc/uds/cleanup.zig", "line": 619, "end_line": 621 }
+      ]
+    },
+    {
+      "id": "failed",
+      "type": "failure",
+      "label": "注册失败",
+      "sublabel": "事务回滚",
+      "sources": [
+        { "path": "zlstack/src/ipc/uds/register.zig", "line": 135, "end_line": 149 },
+        { "path": "zlstack/src/ipc/uds/register.zig", "line": 280, "end_line": 289 }
+      ]
+    },
+    {
+      "id": "quarantined",
+      "type": "waiting",
+      "label": "隔离观察",
+      "sublabel": "共享锁 / lend",
+      "sources": [
+        { "path": "zlstack/src/ipc/uds/cleanup.zig", "line": 604, "end_line": 616 },
+        { "path": "zlstack/src/ipc/uds/cleanup.zig", "line": 142, "end_line": 154 }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "registering-registered",
+      "from": "registering",
+      "to": "registered",
+      "label": "就绪",
+      "variant": "emphasis",
+      "detail": "分配 app_id、创建 SHM 池与 AppShard、发布后返回 SHM 偏移和 eventfd",
+      "citations": [
+        { "path": "zlstack/src/ipc/uds/register.zig", "line": 158, "end_line": 220 },
+        { "path": "zlstack/src/ipc/uds/register.zig", "line": 275 },
+        { "path": "zlstack/src/ipc/uds/register.zig", "line": 297, "end_line": 311 }
+      ]
+    },
+    {
+      "id": "registering-failed",
+      "from": "registering",
+      "to": "failed",
+      "label": "失败",
+      "variant": "security",
+      "detail": "errdefer 撤销部分发布、释放 app_id、unlink 未交付池并返回错误状态",
+      "citations": [
+        { "path": "zlstack/src/ipc/uds/register.zig", "line": 135, "end_line": 149 },
+        { "path": "zlstack/src/ipc/uds/register.zig", "line": 280, "end_line": 289 }
+      ]
+    },
+    {
+      "id": "registered-bound",
+      "from": "registered",
+      "to": "bound",
+      "label": "bind",
+      "variant": "emphasis",
+      "detail": "检查端口冲突、创建 listener、启动 IO plane 并发布路由与借出几何",
+      "citations": [
+        { "path": "zlstack/src/ipc/uds/bind.zig", "line": 173, "end_line": 195 },
+        { "path": "zlstack/src/ipc/uds/bind.zig", "line": 241, "end_line": 258 }
+      ]
+    },
+    {
+      "id": "bound-registered",
+      "from": "bound",
+      "to": "registered",
+      "label": "回滚",
+      "variant": "security",
+      "detail": "仅回滚本次 bind 事务并返回错误，App 保持已注册状态",
+      "citations": [
+        { "path": "zlstack/src/ipc/uds/bind.zig", "line": 181 },
+        { "path": "zlstack/src/ipc/uds/bind.zig", "line": 187, "end_line": 195 },
+        { "path": "zlstack/src/ipc/uds/bind.zig", "line": 338, "end_line": 353 }
+      ]
+    },
+    {
+      "id": "bound-serving",
+      "from": "bound",
+      "to": "serving",
+      "label": "accept",
+      "variant": "emphasis",
+      "detail": "接受连接、安装每连接 eventfd 与 Session 状态，并回放 pending 会话",
+      "citations": [
+        { "path": "zlstack/src/ipc/uds/accept.zig", "line": 19, "end_line": 25 },
+        { "path": "zlstack/src/ipc/uds/accept.zig", "line": 99, "end_line": 106 }
+      ]
+    },
+    {
+      "id": "registered-closing",
+      "from": "registered",
+      "to": "closing",
+      "label": "UDS 断连",
+      "citations": [
+        { "path": "zlstack/src/ipc/uds/cleanup.zig", "line": 857, "end_line": 866 }
+      ]
+    },
+    {
+      "id": "serving-closing",
+      "from": "serving",
+      "to": "closing",
+      "label": "断连",
+      "variant": "emphasis",
+      "detail": "UDS 断连或对端退出：按 fd / SO_PEERCRED 恢复 App，停止生产者屏障后进入拆除",
+      "citations": [
+        { "path": "zlstack/src/ipc/uds/cleanup.zig", "line": 857, "end_line": 866 },
+        { "path": "zlstack/src/ipc/uds/cleanup.zig", "line": 877, "end_line": 899 },
+        { "path": "zlstack/src/ipc/uds/cleanup.zig", "line": 549, "end_line": 580 }
+      ]
+    },
+    {
+      "id": "closing-reclaimed",
+      "from": "closing",
+      "to": "reclaimed",
+      "label": "完成",
+      "variant": "emphasis",
+      "detail": "撤销监听与路由、回收连接、关闭 eventfd、释放 app_id 并销毁 App",
+      "citations": [
+        { "path": "zlstack/src/ipc/uds/cleanup.zig", "line": 823, "end_line": 854 },
+        { "path": "zlstack/src/ipc/uds/cleanup.zig", "line": 619, "end_line": 621 }
+      ]
+    },
+    {
+      "id": "closing-quarantined",
+      "from": "closing",
+      "to": "quarantined",
+      "label": "待回收",
+      "variant": "security",
+      "detail": "观察到共享锁、UDP 所有权或未归还 UMEM lend 时保留 App",
+      "citations": [
+        { "path": "zlstack/src/ipc/uds/cleanup.zig", "line": 604, "end_line": 616 },
+        { "path": "zlstack/src/ipc/uds/cleanup.zig", "line": 142, "end_line": 154 }
+      ]
+    },
+    {
+      "id": "quarantined-reclaimed",
+      "from": "quarantined",
+      "to": "reclaimed",
+      "label": "回收",
+      "detail": "tryReclaimQuiescentApps 在 App 静默后执行完整拆除",
+      "citations": [
+        { "path": "zlstack/src/ipc/uds/cleanup.zig", "line": 156, "end_line": 204 },
+        { "path": "zlstack/src/ipc/uds/cleanup.zig", "line": 619, "end_line": 620 }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "注册事务",
+      "items": [
+        "先分配 app_id 与私有资源，再原子发布；失败按 errdefer 回滚",
+        "SHM 池优先 hugetlbfs，不可用时回退 /dev/shm",
+        "响应携带 RX/TX eventfd、SHM 偏移与协商能力"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "绑定与数据面",
+      "items": [
+        "bind 先检查端口冲突，再启动 IO plane 并发布路由",
+        "数据面就绪后回填 per-App UMEM 借出几何",
+        "绑定失败只回滚本次事务，App 保持已注册状态"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "隔离与回收",
+      "items": [
+        "发现共享锁、UDP 所有权或未归还 lend 时进入隔离",
+        "QuarantineStore 保留 App 直到静默后回收",
+        "清理失败会保留 App 以便重试"
+      ]
+    }
+  ]
+}

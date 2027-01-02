@@ -1,0 +1,829 @@
+{
+  "schema_version": 1,
+  "mode": "diagram",
+  "ir": {
+    "schema_version": 1,
+    "diagram_type": "architecture",
+    "meta": {
+      "title": "z-link-net 生态总览",
+      "locale": "zh-CN",
+      "output": "zldoc/docs/archify/zlink-net-overview.html",
+      "quality_profile": "showcase",
+      "repository": {
+        "url": "https://github.com/z-link-net/z-link-net.git",
+        "provider": "github",
+        "revision": "00cc6768c23275165a9ea484018625a5afc6e042"
+      },
+      "views": [
+        {
+          "id": "layers",
+          "label": "分层总览",
+          "focus": [
+            "web",
+            "dns",
+            "bench",
+            "core",
+            "quic",
+            "abi",
+            "stackd",
+            "link",
+            "backend",
+            "sdk",
+            "cli"
+          ],
+          "note": "构建依赖与门面分层"
+        },
+        {
+          "id": "request-path",
+          "label": "请求数据路径",
+          "focus": [
+            "client",
+            "web",
+            "core",
+            "stackd",
+            "link",
+            "backend",
+            "nic"
+          ],
+          "note": "HTTP 请求从客户端到网卡"
+        },
+        {
+          "id": "contract",
+          "label": "契约与工具",
+          "focus": [
+            "abi",
+            "cli",
+            "sdk",
+            "core",
+            "stackd",
+            "bench"
+          ],
+          "note": "ABI 契约、管理面与发压工具"
+        }
+      ]
+    },
+    "layout": {
+      "mode": "auto"
+    },
+    "components": [
+      {
+        "id": "client",
+        "type": "external",
+        "label": "客户端",
+        "sublabel": "HTTP / DNS 请求"
+      },
+      {
+        "id": "web",
+        "type": "frontend",
+        "label": "zlwebserver",
+        "sublabel": "HTTP/1.1 · H2 · H3",
+        "emphasis": true,
+        "sources": [
+          {
+            "path": "zlwebserver/build.zig.zon",
+            "line": 6,
+            "end_line": 10
+          },
+          {
+            "path": "zlwebserver/src/main.zig",
+            "line": 51,
+            "end_line": 58
+          },
+          {
+            "path": "zlwebserver/src/protocol/tls/tls_engine.zig",
+            "line": 27,
+            "end_line": 37
+          }
+        ],
+        "href": "zlink-net-request-flow.html"
+      },
+      {
+        "id": "dns",
+        "type": "frontend",
+        "label": "zldns",
+        "sublabel": "DNS · DoH · DoT · DoQ",
+        "sources": [
+          {
+            "path": "zldns/build.zig.zon",
+            "line": 6,
+            "end_line": 12
+          },
+          {
+            "path": "zldns/src/main.zig",
+            "line": 12,
+            "end_line": 17
+          },
+          {
+            "path": "zldns/src/main.zig",
+            "line": 46,
+            "end_line": 52
+          }
+        ]
+      },
+      {
+        "id": "bench",
+        "type": "backend",
+        "label": "zlbench",
+        "sublabel": "压测 · SLA 门禁",
+        "sources": [
+          {
+            "path": "zlbench/build.zig.zon",
+            "line": 6,
+            "end_line": 13
+          },
+          {
+            "path": "zlbench/src/main.zig",
+            "line": 1,
+            "end_line": 19
+          }
+        ]
+      },
+      {
+        "id": "chaos",
+        "type": "backend",
+        "label": "zlchaos",
+        "sublabel": "混沌编排 · 注入→报告",
+        "sources": [
+          {
+            "path": "zlchaos/README.md",
+            "line": 17,
+            "end_line": 18
+          }
+        ]
+      },
+      {
+        "id": "core",
+        "type": "backend",
+        "label": "zlcore",
+        "sublabel": "门面 · traits · 双后端",
+        "emphasis": true,
+        "sources": [
+          {
+            "path": "zlcore/build.zig.zon",
+            "line": 6,
+            "end_line": 13
+          },
+          {
+            "path": "zlcore/src/lib.zig",
+            "line": 25,
+            "end_line": 50
+          },
+          {
+            "path": "zlcore/src/lib.zig",
+            "line": 52,
+            "end_line": 59
+          }
+        ],
+        "href": "zlink-net-protocol-facade.html"
+      },
+      {
+        "id": "quic",
+        "type": "backend",
+        "label": "zlquic",
+        "sublabel": "QUIC / H3 协议库",
+        "sources": [
+          {
+            "path": "zlquic/build.zig.zon",
+            "line": 6,
+            "end_line": 10
+          },
+          {
+            "path": "zlquic/src/lib.zig",
+            "line": 6,
+            "end_line": 24
+          },
+          {
+            "path": "zlcore/src/impl/quic/quic_facade.zig",
+            "line": 18,
+            "end_line": 31
+          }
+        ]
+      },
+      {
+        "id": "abi",
+        "type": "backend",
+        "label": "zlstack-abi",
+        "sublabel": "ABI · IPC · SHM 契约",
+        "sources": [
+          {
+            "path": "zlstack-abi/build.zig.zon",
+            "line": 1,
+            "end_line": 16
+          },
+          {
+            "path": "zlstack-abi/src/lib.zig",
+            "line": 40,
+            "end_line": 44
+          },
+          {
+            "path": "zlstack-abi/src/lib.zig",
+            "line": 35,
+            "end_line": 50
+          }
+        ]
+      },
+      {
+        "id": "stackd",
+        "type": "backend",
+        "label": "zlstackd",
+        "sublabel": "运行时 · 控制面 · 数据面",
+        "emphasis": true,
+        "sources": [
+          {
+            "path": "zlstack/build.zig.zon",
+            "line": 6,
+            "end_line": 19
+          },
+          {
+            "path": "zlstack/src/main.zig",
+            "line": 173,
+            "end_line": 203
+          },
+          {
+            "path": "zlstack/src/backend/select.zig",
+            "line": 13,
+            "end_line": 19
+          }
+        ],
+        "href": "zlink-net-runtime.html"
+      },
+      {
+        "id": "link",
+        "type": "backend",
+        "label": "zlink",
+        "sublabel": "L2–L4 协议引擎",
+        "sources": [
+          {
+            "path": "zlink/build.zig.zon",
+            "line": 6
+          },
+          {
+            "path": "zlink/src/lib.zig",
+            "line": 21,
+            "end_line": 36
+          }
+        ]
+      },
+      {
+        "id": "backend",
+        "type": "backend",
+        "label": "网络后端",
+        "sublabel": "AF_XDP · DPDK · TAP",
+        "sources": [
+          {
+            "path": "zlstack/src/backend/trait.zig",
+            "line": 16,
+            "end_line": 21
+          },
+          {
+            "path": "zlstack/src/backend/select.zig",
+            "line": 13,
+            "end_line": 19
+          },
+          {
+            "path": "zlstack/src/backend/af_xdp/main.zig",
+            "line": 4,
+            "end_line": 7
+          }
+        ]
+      },
+      {
+        "id": "nic",
+        "type": "external",
+        "label": "NIC / TAP",
+        "sublabel": "Linux 内核与网卡"
+      },
+      {
+        "id": "sdk",
+        "type": "backend",
+        "label": "zlstack-sdk",
+        "sublabel": "C ABI · 多语言 SDK",
+        "sources": [
+          {
+            "path": "zlstack-sdk/build.zig.zon",
+            "line": 5,
+            "end_line": 12
+          },
+          {
+            "path": "zlstack-sdk/src/lib.zig",
+            "line": 45,
+            "end_line": 49
+          },
+          {
+            "path": "zlstack-sdk/src/lib.zig",
+            "line": 60
+          }
+        ]
+      },
+      {
+        "id": "cli",
+        "type": "backend",
+        "label": "zlstack-cli",
+        "sublabel": "管理 UDS 观测工具",
+        "sources": [
+          {
+            "path": "zlstack-cli/build.zig.zon",
+            "line": 6,
+            "end_line": 10
+          },
+          {
+            "path": "zlstack-cli/src/main.zig",
+            "line": 1,
+            "end_line": 12
+          },
+          {
+            "path": "zlstack-cli/src/main.zig",
+            "line": 25
+          }
+        ]
+      },
+      {
+        "id": "build",
+        "type": "backend",
+        "label": "根 build.zig",
+        "sublabel": "10 仓编排 · 选项转发",
+        "sources": [
+          {
+            "path": "build.zig",
+            "line": 15,
+            "end_line": 26
+          },
+          {
+            "path": "build.zig",
+            "line": 31,
+            "end_line": 49
+          },
+          {
+            "path": "build.zig",
+            "line": 54,
+            "end_line": 82
+          }
+        ],
+        "href": "zlink-net-build-gates.html"
+      }
+    ],
+    "boundaries": [
+      {
+        "kind": "region",
+        "label": "应用与验证",
+        "wraps": [
+          "web",
+          "dns",
+          "bench",
+          "chaos"
+        ]
+      },
+      {
+        "kind": "region",
+        "label": "门面与契约",
+        "wraps": [
+          "core",
+          "quic",
+          "abi",
+          "sdk",
+          "cli"
+        ]
+      },
+      {
+        "kind": "region",
+        "label": "运行时与驱动",
+        "wraps": [
+          "stackd",
+          "link",
+          "backend"
+        ]
+      },
+      {
+        "kind": "region",
+        "label": "工作区编排",
+        "wraps": [
+          "build"
+        ]
+      }
+    ],
+    "connections": [
+      {
+        "id": "client-web",
+        "from": "client",
+        "to": "web",
+        "label": "HTTP / H2 / H3",
+        "variant": "emphasis",
+        "citations": [
+          {
+            "path": "zlwebserver/src/main.zig",
+            "line": 51,
+            "end_line": 58
+          }
+        ]
+      },
+      {
+        "id": "client-dns",
+        "from": "client",
+        "to": "dns",
+        "label": "DNS 查询",
+        "citations": [
+          {
+            "path": "zldns/src/main.zig",
+            "line": 46,
+            "end_line": 52
+          }
+        ]
+      },
+      {
+        "id": "web-core",
+        "from": "web",
+        "to": "core",
+        "label": "唯一网络 API",
+        "variant": "emphasis",
+        "citations": [
+          {
+            "path": "zlwebserver/build.zig.zon",
+            "line": 6,
+            "end_line": 10
+          },
+          {
+            "path": "zlwebserver/src/main.zig",
+            "line": 51,
+            "end_line": 58
+          }
+        ]
+      },
+      {
+        "id": "dns-core",
+        "from": "dns",
+        "to": "core",
+        "label": "DNS 状态机 · 双后端",
+        "citations": [
+          {
+            "path": "zldns/build.zig.zon",
+            "line": 6,
+            "end_line": 12
+          }
+        ]
+      },
+      {
+        "id": "bench-core",
+        "from": "bench",
+        "to": "core",
+        "label": "压测运行时",
+        "citations": [
+          {
+            "path": "zlbench/build.zig.zon",
+            "line": 6,
+            "end_line": 9
+          },
+          {
+            "path": "zlbench/src/main.zig",
+            "line": 37,
+            "end_line": 45
+          }
+        ]
+      },
+      {
+        "id": "bench-quic",
+        "from": "bench",
+        "to": "quic",
+        "label": "H3 引擎",
+        "citations": [
+          {
+            "path": "zlbench/build.zig.zon",
+            "line": 10,
+            "end_line": 12
+          }
+        ]
+      },
+      {
+        "id": "core-quic",
+        "from": "core",
+        "to": "quic",
+        "label": "注入 Provider",
+        "variant": "emphasis",
+        "citations": [
+          {
+            "path": "zlcore/build.zig.zon",
+            "line": 10,
+            "end_line": 12
+          },
+          {
+            "path": "zlquic/src/lib.zig",
+            "line": 6,
+            "end_line": 13
+          },
+          {
+            "path": "zlcore/src/impl/quic/quic_facade.zig",
+            "line": 47,
+            "end_line": 69
+          }
+        ]
+      },
+      {
+        "id": "core-abi",
+        "from": "core",
+        "to": "abi",
+        "label": "共享契约类型",
+        "citations": [
+          {
+            "path": "zlcore/build.zig.zon",
+            "line": 9
+          },
+          {
+            "path": "zlcore/src/lib.zig",
+            "line": 13,
+            "end_line": 16
+          }
+        ]
+      },
+      {
+        "id": "core-stackd",
+        "from": "core",
+        "to": "stackd",
+        "label": "运行期 UDS + SHM",
+        "variant": "emphasis",
+        "citations": [
+          {
+            "path": "zlcore/src/lib.zig",
+            "line": 52,
+            "end_line": 59
+          },
+          {
+            "path": "zlstack/src/main.zig",
+            "line": 187,
+            "end_line": 203
+          }
+        ]
+      },
+      {
+        "id": "sdk-abi",
+        "from": "sdk",
+        "to": "abi",
+        "label": "ABI 类型",
+        "citations": [
+          {
+            "path": "zlstack-sdk/build.zig.zon",
+            "line": 5,
+            "end_line": 12
+          },
+          {
+            "path": "zlstack-sdk/src/lib.zig",
+            "line": 45,
+            "end_line": 49
+          }
+        ]
+      },
+      {
+        "id": "sdk-core",
+        "from": "sdk",
+        "to": "core",
+        "label": "复用门面",
+        "citations": [
+          {
+            "path": "zlstack-sdk/build.zig.zon",
+            "line": 9,
+            "end_line": 11
+          }
+        ]
+      },
+      {
+        "id": "cli-stackd",
+        "from": "cli",
+        "to": "stackd",
+        "label": "管理 UDS 观测",
+        "variant": "dashed",
+        "citations": [
+          {
+            "path": "zlstack-cli/src/main.zig",
+            "line": 25
+          },
+          {
+            "path": "zlstack/src/main.zig",
+            "line": 194,
+            "end_line": 197
+          }
+        ]
+      },
+      {
+        "id": "stackd-link",
+        "from": "stackd",
+        "to": "link",
+        "label": "协议状态机",
+        "variant": "emphasis",
+        "citations": [
+          {
+            "path": "zlstack/build.zig.zon",
+            "line": 7,
+            "end_line": 9
+          },
+          {
+            "path": "zlink/src/lib.zig",
+            "line": 21,
+            "end_line": 36
+          }
+        ]
+      },
+      {
+        "id": "stackd-abi",
+        "from": "stackd",
+        "to": "abi",
+        "label": "IPC / SHM 契约",
+        "citations": [
+          {
+            "path": "zlstack/build.zig.zon",
+            "line": 11,
+            "end_line": 13
+          }
+        ]
+      },
+      {
+        "id": "stackd-backend",
+        "from": "stackd",
+        "to": "backend",
+        "label": "BackendOps",
+        "variant": "emphasis",
+        "citations": [
+          {
+            "path": "zlstack/src/backend/trait.zig",
+            "line": 76,
+            "end_line": 95
+          },
+          {
+            "path": "zlstack/src/backend/select.zig",
+            "line": 13,
+            "end_line": 19
+          }
+        ]
+      },
+      {
+        "id": "backend-nic",
+        "from": "backend",
+        "to": "nic",
+        "label": "AF_XDP · TAP · DPDK",
+        "variant": "emphasis",
+        "citations": [
+          {
+            "path": "zlstack/src/backend/trait.zig",
+            "line": 16,
+            "end_line": 21
+          },
+          {
+            "path": "zlstack/src/backend/af_xdp/main.zig",
+            "line": 4,
+            "end_line": 7
+          }
+        ]
+      },
+      {
+        "id": "build-stackd",
+        "from": "build",
+        "to": "stackd",
+        "label": "build-zlstack / test",
+        "variant": "dashed",
+        "citations": [
+          {
+            "path": "build.zig",
+            "line": 15,
+            "end_line": 26
+          },
+          {
+            "path": "build.zig",
+            "line": 54,
+            "end_line": 82
+          }
+        ]
+      },
+      {
+        "id": "chaos-web",
+        "from": "chaos",
+        "to": "web",
+        "label": "注入 → 加压 → 观测",
+        "variant": "dashed",
+        "citations": [
+          {
+            "path": "zlchaos/README.md",
+            "line": 17,
+            "end_line": 18
+          }
+        ]
+      }
+    ],
+    "cards": [
+      {
+        "dot": "cyan",
+        "title": "请求主路径",
+        "items": [
+          "客户端 → zlwebserver → zlcore → zlstackd → zlink → 后端 → NIC",
+          "应用只面向 zlcore，不直接依赖 zlstack 模块",
+          "zlstackd 以 UDS 控制面 + SHM 数据面服务多 App"
+        ]
+      },
+      {
+        "dot": "emerald",
+        "title": "依赖方向",
+        "items": [
+          "zlcore → zlquic：由 zlcore 实现并注入 TLS / Crypto / Transport Provider",
+          "zlstackd → zlink：协议引擎由运行时持有",
+          "zlstack-abi 无仓内依赖，是跨进程契约唯一源"
+        ]
+      },
+      {
+        "dot": "amber",
+        "title": "构建边界",
+        "items": [
+          "根 build.zig 仅向 zlstack / zlwebserver / zlstack-cli 转发选项",
+          "其余仓保持独立可构建，只接收 target / optimize"
+        ]
+      }
+    ]
+  },
+  "map": {
+    "chaos": [
+      "zlchaos-zlchaos",
+      "zlchaos-scripts"
+    ],
+    "bench": [
+      "benchmarks-algorithm",
+      "benchmarks-http-multilang",
+      "zlbench-scripts"
+    ],
+    "stackd": [
+      "zlstack-scripts",
+      "zlstack-tools"
+    ],
+    "abi": [
+      "zlstack-abi-tools"
+    ],
+    "core": [
+      "zlcore-scripts"
+    ],
+    "link": [
+      "zlink-script"
+    ],
+    "quic": [
+      "zlquic-scripts"
+    ],
+    "cli": [
+      "zlstack-cli-scripts"
+    ],
+    "sdk": [
+      "zlstack-sdk-bindings"
+    ],
+    "web": [
+      "zlwebserver-scripts"
+    ],
+    "build": [
+      "scripts"
+    ]
+  },
+  "inputs": {
+    "graphSha256": "dbbc9800106b94f89a403bce9edf8717c90c23d5322649e0f55719afcb352953",
+    "findingsSha256": "18ae56abd7c012b1716265ab4dd4f585b7d07a78707822fa0b680449502781ea"
+  },
+  "run": {
+    "locale": "zh-CN",
+    "openAnalysis": true,
+    "resume": {
+      "command": "node /root/.agents/skills/archify/bin/archify.mjs start /root/work1/z-link-net --ir /root/work1/z-link-net/zldoc/docs/archify/zlink-net-overview.json --out /root/work1/z-link-net/zldoc/docs/archify/code-analysis --locale zh-CN --language py --map /root/work1/z-link-net/zldoc/docs/archify/code-analysis/overlay-map.json --baseline /root/work1/z-link-net/zldoc/docs/archify/code-analysis/baseline.json --quality showcase",
+      "shell": "POSIX sh"
+    },
+    "suppressed": [],
+    "exclude": [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/build/**",
+      "**/target/**/*.java",
+      "**/target/**/*.kt",
+      "**/coverage/**",
+      "**/*.d.ts",
+      "**/venv/**",
+      "**/venv-*/**",
+      "**/.venv/**",
+      "**/site-packages/**",
+      "**/__pycache__/**",
+      "**/.pytest_cache/**",
+      "**/.git/**",
+      "**/_archive/**"
+    ],
+    "otherLanguages": [
+      {
+        "adapter": "ts",
+        "files": 32
+      },
+      {
+        "adapter": "go",
+        "files": 18
+      },
+      {
+        "adapter": "rust",
+        "files": 12
+      },
+      {
+        "adapter": "c",
+        "files": 18
+      },
+      {
+        "adapter": "cpp",
+        "files": 2
+      }
+    ],
+    "boundaries": null
+  }
+}

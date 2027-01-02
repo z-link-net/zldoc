@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>z-link-net 架构图索引</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --text: #18202c;
+    --muted: #5b6778;
+    --line: #dfe4ec;
+    --accent: #0b63ce;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10141b;
+      --card: #171d27;
+      --text: #e8edf5;
+      --muted: #9aa7b8;
+      --line: #2a3342;
+      --accent: #6aa8ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 20px 64px;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  main { max-width: 1120px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  p.lead { margin: 0 0 28px; color: var(--muted); }
+  h2 { font-size: 18px; margin: 32px 0 12px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 12px;
+  }
+  a.card {
+    display: block;
+    padding: 14px 16px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color .15s, transform .15s;
+  }
+  a.card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  a.card strong { display: block; font-size: 15px; margin-bottom: 3px; color: var(--accent); }
+  a.card span { display: block; font-size: 13px; color: var(--muted); }
+  footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>z-link-net 架构图索引</h1>
+  <p class="lead">整体图与子项目架构图。图内节点可继续下钻；子图右上角可返回总览。</p>
+
+  <h2>整体与跨项目</h2>
+  <div class="grid">
+    <a class="card" href="zlink-net-overview.html"><strong>生态总览</strong><span>分层、构建依赖与运行期边界；所有子图的入口</span></a>
+    <a class="card" href="zlink-net-runtime.html"><strong>zlstackd 运行时与数据面</strong><span>AppShard、Global IO Plane、SHM 池、UDS 控制面</span></a>
+    <a class="card" href="zlink-net-request-flow.html"><strong>HTTP 请求端到端时序</strong><span>客户端 → zlstackd → AppShard → zlcore → zlwebserver</span></a>
+    <a class="card" href="zlink-net-protocol-facade.html"><strong>协议门面与 Provider 注入</strong><span>zlcore、zlquic、TLS 与双后端关系</span></a>
+    <a class="card" href="zlink-net-build-gates.html"><strong>工作区构建与门禁</strong><span>根 build.zig、子仓测试、契约与边界审计</span></a>
+    <a class="card" href="zlink-net-shm-dataflow.html"><strong>SHM 数据面与所有权流转</strong><span>App SHM 池、RX/TX 环与 UMEM lend 回收</span></a>
+    <a class="card" href="zlink-net-app-lifecycle.html"><strong>App 注册与数据服务生命周期</strong><span>注册、绑定、服务、隔离与回收状态</span></a>
+  </div>
+
+  <h2>应用与验证</h2>
+  <div class="grid">
+    <a class="card" href="zlwebserver-architecture.html"><strong>zlwebserver</strong><span>Worker、Pipeline、TLS、HTTP/1.1 · H2 · H3</span></a>
+    <a class="card" href="zldns-architecture.html"><strong>zldns</strong><span>DNS 查询、加密上游与缓存</span></a>
+    <a class="card" href="zlbench-architecture.html"><strong>zlbench</strong><span>独立压测、SLA 门禁与报告</span></a>
+    <a class="card" href="zlchaos-architecture.html"><strong>zlchaos</strong><span>注入 → 加压 → 观测 → 断言 → 报告</span></a>
+  </div>
+
+  <h2>门面与契约</h2>
+  <div class="grid">
+    <a class="card" href="zlcore-architecture.html"><strong>zlcore</strong><span>traits、impl 与双后端门面</span></a>
+    <a class="card" href="zlquic-architecture.html"><strong>zlquic</strong><span>QUIC / H3 协议库与 Provider 接口</span></a>
+    <a class="card" href="zlstack-abi-architecture.html"><strong>zlstack-abi</strong><span>跨进程 ABI、IPC、SHM 契约</span></a>
+    <a class="card" href="zlstack-sdk-architecture.html"><strong>zlstack-sdk</strong><span>C ABI 与多语言绑定</span></a>
+    <a class="card" href="zlstack-cli-architecture.html"><strong>zlstack-cli</strong><span>管理 UDS 与观测工具</span></a>
+  </div>
+
+  <h2>运行时与驱动</h2>
+  <div class="grid">
+    <a class="card" href="zlstack-architecture.html"><strong>zlstack</strong><span>守护进程、控制面、数据面与后端</span></a>
+    <a class="card" href="zlink-architecture.html"><strong>zlink</strong><span>L2–L4 协议引擎与协议纯函数层</span></a>
+  </div>
+
+  <h2>文档</h2>
+  <div class="grid">
+    <a class="card" href="zldoc-architecture.html"><strong>zldoc</strong><span>跨项目 Wiki 与文档入口</span></a>
+  </div>
+
+  <footer>证据绑定各仓库提交；整体图基于根仓库提交 00cc676。自动校验通过，未做人工视觉审查。</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,313 @@
+{
+  "schema_version": 1,
+  "baseline": null,
+  "comparison": {
+    "previousSnapshot": "3ae859834fb3577bbbadcba0a21db3b76e0cfc717f867c0afe5c1789547f4647",
+    "comparable": true,
+    "reasons": [],
+    "new": [],
+    "evidenceChanged": [],
+    "notDetected": [],
+    "fixed": [],
+    "unchanged": 74
+  },
+  "findings": {
+    "COMP-4cc6a83ea674": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-7aad1a10f19d": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-11f5d5c12534": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-613b27eb617d": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-7f516762670b": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-b219fafe9b2b": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-f40582e652c3": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-ea42c8d2c0a8": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-1c57d4fb01ec": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-7ccb63597d7e": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-b943a3a539a7": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-b347f2d940f3": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-681582316bcc": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-9883125d86d2": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-6e2d3a1cee8c": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-4291fc619537": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-d188287d9d5d": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-e7d27838c3a3": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-7e256c769df8": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-7a28e385a7b7": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-597aec26aac5": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-47c2b2b329a9": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-24903ac97e6d": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-ac43339658f6": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-bb7328e27856": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-27fe8986699d": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-774594df5dda": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-2efe87b4c63b": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-e2d0a5296dba": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-77725b380922": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-25768136a292": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-21f992197fd2": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-ee6db58748a0": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-a5d59eadde86": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-ba2d5cc3d688": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-a5bac3215e49": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-7265738e4a3a": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-260ea2541e39": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-a425ceae0e4c": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-7bd59dee1290": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-a081979e3caf": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-5b67da41513e": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-6b2dee1bd0c5": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-1400173b4065": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-4e8134461ddf": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-0fa93b124251": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-18e73dd85149": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-a38eaf747955": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-f1cd6da2ea06": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-fac8fdd04fc0": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-7f00b215495b": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-b5ff7e5c5fce": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-d6c37508d01b": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-198b0ae49300": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-dfaad07e02f0": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-277886715329": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-dbb9bf395bc8": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-3f6fe7bbb127": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-5a0e63a84aba": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-eaaf895c4329": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-4d6f97a0174f": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-c43736b834a2": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-56cf9c7561a2": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-b33b382de834": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-beefa65653a9": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-444ef6e3a67e": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-67a839b3a1f1": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-e0b555ecbadc": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-e40da39ea197": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-d9b03abb55d5": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-a9bc659e553d": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-4254d8c286fd": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-11ae9274a0d0": {
+      "status": "open",
+      "since": "unchanged"
+    },
+    "COMP-0ced6e6443d7": {
+      "status": "open",
+      "since": "unchanged"
+    }
+  },
+  "findingsSha256": "18ae56abd7c012b1716265ab4dd4f585b7d07a78707822fa0b680449502781ea"
+}

@@ -1,0 +1,410 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "zlstackd 运行时与数据面",
+    "locale": "zh-CN",
+    "output": "zldoc/docs/archify/zlink-net-runtime.html",
+    "quality_profile": "showcase",
+    "parentHref": "zlink-net-overview.html",
+    "repository": {
+      "url": "https://github.com/z-link-net/z-link-net.git",
+      "provider": "github",
+      "revision": "00cc6768c23275165a9ea484018625a5afc6e042"
+    },
+    "views": [
+      {
+        "id": "rx",
+        "label": "RX 入站路径",
+        "focus": ["nic", "backend", "io_plane", "rx_lane", "appshard", "zlink", "shm", "app_core", "app"],
+        "note": "NIC → IO Plane → AppShard → SHM → App"
+      },
+      {
+        "id": "tx",
+        "label": "TX 出站路径",
+        "focus": ["app", "app_core", "shm", "tx_drain", "appshard", "zlink", "io_plane", "backend", "nic"],
+        "note": "App → SHM TX 环 → TX drain → 协议 → 后端"
+      },
+      {
+        "id": "control",
+        "label": "控制面与注册",
+        "focus": ["app", "app_core", "uds", "mgmt", "appshard", "shm"],
+        "note": "UDS 控制面 + App SHM 映射"
+      }
+    ]
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "app",
+      "type": "external",
+      "label": "App 进程",
+      "sublabel": "zlwebserver / zldns / SDK",
+      "emphasis": true,
+      "sources": [
+        { "path": "zlcore/src/backends/zlstack/ipc_client.zig", "line": 204, "end_line": 217 },
+        { "path": "zlstack/src/main.zig", "line": 199, "end_line": 203 }
+      ]
+    },
+    {
+      "id": "app_core",
+      "type": "backend",
+      "label": "zlcore 后端",
+      "sublabel": "IPC 客户端 · SHM 映射",
+      "sources": [
+        { "path": "zlcore/src/backends/zlstack/ipc_client.zig", "line": 378, "end_line": 406 },
+        { "path": "zlcore/src/backends/zlstack/poll.zig", "line": 53, "end_line": 84 },
+        { "path": "zlcore/src/backends/zlstack/transfer.zig", "line": 277, "end_line": 334 }
+      ]
+    },
+    {
+      "id": "uds",
+      "type": "security",
+      "label": "App UDS 控制面",
+      "sublabel": "注册 · 绑定 · accept · close",
+      "sources": [
+        { "path": "zlstack/src/main.zig", "line": 187, "end_line": 192 },
+        { "path": "zlstack/src/ipc/uds/handler.zig", "line": 20, "end_line": 26 },
+        { "path": "zlstack/src/ipc/uds/handler.zig", "line": 89, "end_line": 130 }
+      ],
+      "href": "zlink-net-app-lifecycle.html"
+    },
+    {
+      "id": "mgmt",
+      "type": "backend",
+      "label": "管理 UDS",
+      "sublabel": "zlstack-cli 观测与诊断",
+      "sources": [
+        { "path": "zlstack/src/main.zig", "line": 194, "end_line": 197 },
+        { "path": "zlstack-cli/src/main.zig", "line": 25 }
+      ]
+    },
+    {
+      "id": "appshard",
+      "type": "backend",
+      "label": "AppShard",
+      "sublabel": "zlink Engine · SessionTable",
+      "emphasis": true,
+      "sources": [
+        { "path": "zlstack/src/runtime/app/app_runtime_worker.zig", "line": 642, "end_line": 648 },
+        { "path": "zlstack/src/runtime/app/app_runtime_rx_drain.zig", "line": 297, "end_line": 330 }
+      ],
+      "drilldowns": [
+        { "href": "zlink-net-request-flow.html", "label": "查看请求时序", "diagram_type": "sequence" }
+      ]
+    },
+    {
+      "id": "rx_lane",
+      "type": "messagebus",
+      "label": "RX SPSC lane",
+      "sublabel": "每 shard 独立 typed lane",
+      "sources": [
+        { "path": "zlstack/src/runtime/app/app_runtime_lanes.zig", "line": 29, "end_line": 46 },
+        { "path": "zlstack/src/runtime/datapath/rx_ingress.zig", "line": 662, "end_line": 708 }
+      ]
+    },
+    {
+      "id": "shm",
+      "type": "messagebus",
+      "label": "App SHM 池",
+      "sublabel": "RX/TX 环 · 控制环 · 缓冲",
+      "emphasis": true,
+      "sources": [
+        { "path": "zlstack/src/ipc/uds/register.zig", "line": 72, "end_line": 84 },
+        { "path": "zlstack-abi/src/shm_pool.zig", "line": 97, "end_line": 119 },
+        { "path": "zlcore/src/backends/zlstack/shm.zig", "line": 16, "end_line": 43 }
+      ],
+      "href": "zlink-net-shm-dataflow.html"
+    },
+    {
+      "id": "io_plane",
+      "type": "backend",
+      "label": "Global IO Plane",
+      "sublabel": "IO worker · 队列绑定 · 后端",
+      "emphasis": true,
+      "sources": [
+        { "path": "zlstack/src/runtime/core/io_plane.zig", "line": 12, "end_line": 17 },
+        { "path": "zlstack/src/runtime/core/io_plane.zig", "line": 31, "end_line": 35 },
+        { "path": "zlstack/src/runtime/core/io_manager.zig", "line": 29, "end_line": 50 }
+      ]
+    },
+    {
+      "id": "tx_drain",
+      "type": "backend",
+      "label": "TX drain",
+      "sublabel": "SHM TX 环 → 协议发送",
+      "sources": [
+        { "path": "zlstack/src/ipc/uds/tx_drain.zig", "line": 51, "end_line": 106 },
+        { "path": "zlstack/src/ipc/uds/tx_drain.zig", "line": 1050, "end_line": 1109 }
+      ]
+    },
+    {
+      "id": "zlink",
+      "type": "backend",
+      "label": "zlink Engine",
+      "sublabel": "L2–L4 状态机 · 零拷贝",
+      "sources": [
+        { "path": "zlink/src/lib.zig", "line": 21, "end_line": 36 },
+        { "path": "zlstack/src/runtime/app/app_runtime_rx_drain.zig", "line": 297, "end_line": 330 }
+      ]
+    },
+    {
+      "id": "backend",
+      "type": "backend",
+      "label": "网络后端",
+      "sublabel": "AF_XDP · DPDK · TAP",
+      "sources": [
+        { "path": "zlstack/src/backend/trait.zig", "line": 16, "end_line": 21 },
+        { "path": "zlstack/src/backend/trait.zig", "line": 76, "end_line": 99 },
+        { "path": "zlstack/src/backend/select.zig", "line": 13, "end_line": 19 }
+      ]
+    },
+    {
+      "id": "nic",
+      "type": "external",
+      "label": "NIC / TAP",
+      "sublabel": "Linux 内核与网卡"
+    },
+    {
+      "id": "cli",
+      "type": "external",
+      "label": "zlstack-cli",
+      "sublabel": "管理面观测进程",
+      "sources": [
+        { "path": "zlstack-cli/src/main.zig", "line": 1, "end_line": 12 },
+        { "path": "zlstack/src/main.zig", "line": 194, "end_line": 197 }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "App 进程",
+      "wraps": ["app", "app_core"]
+    },
+    {
+      "kind": "region",
+      "label": "共享内存数据面",
+      "wraps": ["shm"]
+    },
+    {
+      "kind": "region",
+      "label": "zlstackd 守护进程",
+      "wraps": ["uds", "mgmt", "appshard", "rx_lane", "tx_drain", "io_plane", "backend", "zlink"]
+    },
+    {
+      "kind": "region",
+      "label": "内核 / 设备",
+      "wraps": ["nic"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "app-core",
+      "from": "app",
+      "to": "app_core",
+      "label": "socket API",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "zlcore/src/lib.zig", "line": 52, "end_line": 59 }
+      ]
+    },
+    {
+      "id": "core-uds",
+      "from": "app_core",
+      "to": "uds",
+      "label": "register_app / bind_port",
+      "citations": [
+        { "path": "zlcore/src/backends/zlstack/ipc_client.zig", "line": 204, "end_line": 217 },
+        { "path": "zlstack/src/ipc/uds/handler.zig", "line": 20, "end_line": 26 }
+      ]
+    },
+    {
+      "id": "uds-shard",
+      "from": "uds",
+      "to": "appshard",
+      "label": "注册后创建 AppShard",
+      "citations": [
+        { "path": "zlstack/src/ipc/uds/register.zig", "line": 158, "end_line": 177 },
+        { "path": "zlstack/src/ipc/uds/handler.zig", "line": 23, "end_line": 26 }
+      ]
+    },
+    {
+      "id": "core-shm",
+      "from": "app_core",
+      "to": "shm",
+      "label": "mmap 映射并校验池",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "zlcore/src/backends/zlstack/ipc_client.zig", "line": 378, "end_line": 406 }
+      ]
+    },
+    {
+      "id": "uds-shm",
+      "from": "uds",
+      "to": "shm",
+      "label": "创建 / 回收 SHM 池",
+      "citations": [
+        { "path": "zlstack/src/ipc/uds/register.zig", "line": 72, "end_line": 84 },
+        { "path": "zlstack/src/ipc/uds/register.zig", "line": 168, "end_line": 170 }
+      ]
+    },
+    {
+      "id": "io-backend",
+      "from": "io_plane",
+      "to": "backend",
+      "label": "BackendOps 收发",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "zlstack/src/backend/trait.zig", "line": 76, "end_line": 99 },
+        { "path": "zlstack/src/runtime/core/io_plane.zig", "line": 75, "end_line": 103 }
+      ]
+    },
+    {
+      "id": "backend-nic",
+      "from": "backend",
+      "to": "nic",
+      "label": "RX / TX 帧",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "zlstack/src/backend/trait.zig", "line": 16, "end_line": 21 }
+      ]
+    },
+    {
+      "id": "io-rxlane",
+      "from": "io_plane",
+      "to": "rx_lane",
+      "label": "RX 路由 typed 包",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "zlstack/src/runtime/datapath/rx_ingress.zig", "line": 662, "end_line": 708 }
+      ]
+    },
+    {
+      "id": "rxlane-shard",
+      "from": "rx_lane",
+      "to": "appshard",
+      "label": "按 shard 拉取 RX",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "zlstack/src/runtime/app/app_runtime_rx_drain.zig", "line": 297, "end_line": 330 },
+        { "path": "zlstack/src/runtime/app/app_runtime_lanes.zig", "line": 29, "end_line": 46 }
+      ]
+    },
+    {
+      "id": "shard-zlink",
+      "from": "appshard",
+      "to": "zlink",
+      "label": "ingestBatch 推进状态机",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "zlstack/src/runtime/app/app_runtime_rx_drain.zig", "line": 292 },
+        { "path": "zlink/src/lib.zig", "line": 21, "end_line": 36 }
+      ]
+    },
+    {
+      "id": "shard-shm",
+      "from": "appshard",
+      "to": "shm",
+      "label": "发布 RX 描述符",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "zlstack/src/runtime/app/app_context_rx_drain.zig", "line": 135, "end_line": 152 }
+      ]
+    },
+    {
+      "id": "shm-core",
+      "from": "shm",
+      "to": "app_core",
+      "label": "RX 环批量取事件",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "zlcore/src/backends/zlstack/poll.zig", "line": 67, "end_line": 84 },
+        { "path": "zlcore/src/backends/zlstack/shm.zig", "line": 43, "end_line": 46 }
+      ]
+    },
+    {
+      "id": "core-shm-tx",
+      "from": "app_core",
+      "to": "shm",
+      "label": "send 写 TX 环",
+      "variant": "dashed",
+      "citations": [
+        { "path": "zlcore/src/backends/zlstack/transfer.zig", "line": 277, "end_line": 334 }
+      ]
+    },
+    {
+      "id": "shm-txdrain",
+      "from": "shm",
+      "to": "tx_drain",
+      "label": "TX 环排空",
+      "variant": "dashed",
+      "citations": [
+        { "path": "zlstack/src/ipc/uds/tx_drain.zig", "line": 1050, "end_line": 1109 }
+      ]
+    },
+    {
+      "id": "txdrain-shard",
+      "from": "tx_drain",
+      "to": "appshard",
+      "label": "dispatchTxEntry 派发",
+      "variant": "dashed",
+      "citations": [
+        { "path": "zlstack/src/ipc/uds/tx_drain.zig", "line": 51, "end_line": 106 }
+      ]
+    },
+    {
+      "id": "shard-io",
+      "from": "appshard",
+      "to": "io_plane",
+      "label": "TX 聚合提交后端",
+      "variant": "dashed",
+      "citations": [
+        { "path": "zlstack/src/runtime/app/app_runtime.zig", "line": 841, "end_line": 870 },
+        { "path": "zlstack/src/runtime/datapath/tx_aggregate.zig", "line": 282, "end_line": 330 }
+      ]
+    },
+    {
+      "id": "cli-mgmt",
+      "from": "cli",
+      "to": "mgmt",
+      "label": "管理 UDS 查询",
+      "variant": "dashed",
+      "citations": [
+        { "path": "zlstack-cli/src/main.zig", "line": 25 },
+        { "path": "zlstack/src/main.zig", "line": 194, "end_line": 197 }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "所有权边界",
+      "items": [
+        "Global IO Plane 拥有 IO worker、队列绑定与后端调用",
+        "AppShard 持有 zlink Engine 与 SessionTable，协议访问串行化",
+        "SHM 池由 daemon 创建，App 进程 mmap 并校验布局"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "唤醒与批量",
+      "items": [
+        "App 睡眠时写 eventfd 唤醒，忙轮询时跳过 write",
+        "TX 通知累计 64 次才 flush 一次 eventfd",
+        "RX 环由 worker 在 waitOn 快路径批量消费"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "失败与回退",
+      "items": [
+        "注册先于后端初始化；池与队列初始化失败可回收",
+        "TX push 失败释放 buffer 并返回 WouldBlock",
+        "TX 通知写失败有界重试，保留待重试 fd"
+      ]
+    }
+  ]
+}

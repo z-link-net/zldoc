@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-runtime.json",
+    "sha256": "6a06342fa0be583877a599a28f733353f2c05f339bbe4d1cdef3a63193b3207a",
+    "bytes": 12719
+  },
+  "artifact": {
+    "path": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-runtime.html",
+    "sha256": "3312867f96c9c6e1820649ef4e68368db91f36a514b77fb589cec45420a39359",
+    "bytes": 1261653
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-runtime.finalize.json",
+    "summaryReceipt": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-runtime.finalize-summary.json",
+    "browserCheckReceipt": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-runtime.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "00cc6768c23275165a9ea484018625a5afc6e042",
+    "count": 55
+  },
+  "codeAnalysisOffer": {
+    "action": "offer-code-analysis",
+    "reason": "Archify’s built-in Architecture Diagnosis adds component findings, a radial star map, and a rotatable 3D view of repository dependencies.",
+    "instruction": "Use the referenced pitch once per repository and wait for consent before starting.",
+    "dependencies": "installed",
+    "diagramButton": true,
+    "quality": "showcase",
+    "start": {
+      "argv": [
+        "/root/.local/share/mise/installs/node/26.13.1/bin/node",
+        "/root/.agents/skills/archify/bin/archify.mjs",
+        "start",
+        "/root/work1/z-link-net",
+        "--ir",
+        "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-runtime.json",
+        "--quality",
+        "showcase"
+      ]
+    },
+    "linkedDiagrams": true,
+    "reference": "references/delivery-contract.md#architecture-diagnosis-offer"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 173646,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "routesOverSuggestedBends": 7,
+      "routesOverSuggestedStretch": 11
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [],
+      "detours": [
+        {
+          "relationship": {
+            "id": "app-core",
+            "from": "app",
+            "to": "app_core",
+            "label": "socket API",
+            "collectionIndex": 0,
+            "artifactIndex": 1
+          },
+          "bends": 3,
+          "stretch": 3.136
+        },
+        {
+          "relationship": {
+            "id": "uds-shard",
+            "from": "uds",
+            "to": "appshard",
+            "label": "注册后创建 AppShard",
+            "collectionIndex": 2,
+            "artifactIndex": 3
+          },
+          "bends": 2,
+          "stretch": 2.03,
+          "directCorridorBlockers": [
+            {
+              "id": "tx_drain",
+              "label": "TX drain",
+              "box": [
+                285,
+                240.5,
+                216,
+                66
+              ]
+            }
+          ]
+        },
+        {
+          "relationship": {
+            "id": "core-shm",
+            "from": "app_core",
+            "to": "shm",
+            "label": "mmap 映射并校验池",
+            "collectionIndex": 3,
+            "artifactIndex": 4
+          },
+          "bends": 3,
+          "stretch": 2.446
+        },
+        {
+          "relationship": {
+            "id": "uds-shm",
+            "from": "uds",
+            "to": "shm",
+            "label": "创建 / 回收 SHM 池",
+            "collectionIndex": 4,
+            "artifactIndex": 5
+          },
+          "bends": 3,
+          "stretch": 1
+        },
+        {
+          "relationship": {
+            "id": "io-backend",
+            "from": "io_plane",
+            "to": "backend",
+            "label": "BackendOps 收发",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "bends": 2,
+          "stretch": 6.098
+        },
+        {
+          "relationship": {
+            "id": "io-rxlane",
+            "from": "io_plane",
+            "to": "rx_lane",
+            "label": "RX 路由 typed 包",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "bends": 2,
+          "stretch": 5.02
+        },
+        {
+          "relationship": {
+            "id": "rxlane-shard",
+            "from": "rx_lane",
+            "to": "appshard",
+            "label": "按 shard 拉取 RX",
+            "collectionIndex": 8,
+            "artifactIndex": 9
+          },
+          "bends": 3,
+          "stretch": 3.073
+        },
+        {
+          "relationship": {
+            "id": "shard-zlink",
+            "from": "appshard",
+            "to": "zlink",
+            "label": "ingestBatch 推进状态机",
+            "collectionIndex": 9,
+            "artifactIndex": 10
+          },
+          "bends": 2,
+          "stretch": 1.885,
+          "directCorridorBlockers": [
+            {
+              "id": "rx_lane",
+              "label": "RX SPSC lane",
+              "box": [
+                285,
+                773,
+                216,
+                66
+              ]
+            },
+            {
+              "id": "io_plane",
+              "label": "Global IO Plane",
+              "box": [
+                285,
+                910,
+                216,
+                66
+              ]
+            },
+            {
+              "id": "backend",
+              "label": "网络后端",
+              "box": [
+                285,
+                1008,
+                216,
+                66
+              ]
+            }
+          ]
+        }
+      ],
+      "truncated": true
+    },
+    "hints": [
+      "app → app_core needs 3 bends. If the detour is confusing, move node app or app_core to align their centers on one row or column.",
+      "app_core → shm needs 3 bends. If the detour is confusing, move node app_core or shm to align their centers on one row or column.",
+      "uds → shm needs 3 bends. If the detour is confusing, move node uds or shm to align their centers on one row or column.",
+      "io_plane → backend needs 2 bends. If the detour is confusing, move node io_plane or backend to align their centers on one row or column.",
+      "io_plane → rx_lane needs 2 bends. If the detour is confusing, move node io_plane or rx_lane to align their centers on one row or column.",
+      "rx_lane → appshard needs 3 bends. If the detour is confusing, move node rx_lane or appshard to align their centers on one row or column.",
+      "appshard → shm needs 3 bends. If the detour is confusing, move node appshard or shm to align their centers on one row or column.",
+      "shm → app_core needs 2 bends. If the detour is confusing, move node shm or app_core to align their centers on one row or column."
+    ],
+    "repair": "Trace each path to its arrowhead at desktop size. Keep clear paths and user-fixed geometry. Only if a path is hard to follow in an editable draft, try one placement repair from references/architecture-layout-repair.md and rerun finalize."
+  }
+}

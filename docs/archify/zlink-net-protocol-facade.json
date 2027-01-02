@@ -1,0 +1,324 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "协议门面与 Provider 注入",
+    "locale": "zh-CN",
+    "output": "zldoc/docs/archify/zlink-net-protocol-facade.html",
+    "quality_profile": "showcase",
+    "parentHref": "zlink-net-overview.html",
+    "repository": {
+      "url": "https://github.com/z-link-net/z-link-net.git",
+      "provider": "github",
+      "revision": "00cc6768c23275165a9ea484018625a5afc6e042"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "web",
+      "type": "frontend",
+      "label": "zlwebserver",
+      "sublabel": "HTTP/1.1 · H2 · H3 · TLS",
+      "emphasis": true,
+      "sources": [
+        { "path": "zlwebserver/build.zig.zon", "line": 6, "end_line": 10 },
+        { "path": "zlwebserver/src/main.zig", "line": 51, "end_line": 58 },
+        { "path": "zlwebserver/src/protocol/tls/tls_engine.zig", "line": 27, "end_line": 37 }
+      ],
+      "drilldowns": [
+        { "href": "zlink-net-request-flow.html", "label": "查看请求时序", "diagram_type": "sequence" }
+      ]
+    },
+    {
+      "id": "dns",
+      "type": "frontend",
+      "label": "zldns",
+      "sublabel": "DNS 查询 · 加密上游",
+      "sources": [
+        { "path": "zldns/build.zig.zon", "line": 6, "end_line": 12 },
+        { "path": "zldns/src/main.zig", "line": 46, "end_line": 52 }
+      ]
+    },
+    {
+      "id": "bench",
+      "type": "backend",
+      "label": "zlbench",
+      "sublabel": "压测客户端 · SLA",
+      "sources": [
+        { "path": "zlbench/build.zig.zon", "line": 6, "end_line": 13 },
+        { "path": "zlbench/src/main.zig", "line": 1, "end_line": 19 }
+      ]
+    },
+    {
+      "id": "core",
+      "type": "backend",
+      "label": "zlcore",
+      "sublabel": "traits · impl · 统一门面",
+      "emphasis": true,
+      "sources": [
+        { "path": "zlcore/src/lib.zig", "line": 25, "end_line": 50 },
+        { "path": "zlcore/src/lib.zig", "line": 52, "end_line": 59 },
+        { "path": "zlcore/build.zig.zon", "line": 6, "end_line": 13 }
+      ]
+    },
+    {
+      "id": "quic",
+      "type": "backend",
+      "label": "zlquic",
+      "sublabel": "引擎 · H3 · Provider 接口",
+      "emphasis": true,
+      "sources": [
+        { "path": "zlquic/src/lib.zig", "line": 6, "end_line": 24 },
+        { "path": "zlquic/build.zig.zon", "line": 6, "end_line": 10 },
+        { "path": "zlquic/src/tls_provider.zig", "line": 129, "end_line": 151 }
+      ]
+    },
+    {
+      "id": "abi",
+      "type": "backend",
+      "label": "zlstack-abi",
+      "sublabel": "跨进程契约",
+      "sources": [
+        { "path": "zlstack-abi/src/lib.zig", "line": 40, "end_line": 44 },
+        { "path": "zlstack-abi/build.zig.zon", "line": 1, "end_line": 16 }
+      ]
+    },
+    {
+      "id": "sdk",
+      "type": "backend",
+      "label": "zlstack-sdk",
+      "sublabel": "C ABI · 多语言",
+      "sources": [
+        { "path": "zlstack-sdk/build.zig.zon", "line": 5, "end_line": 12 },
+        { "path": "zlstack-sdk/src/lib.zig", "line": 45, "end_line": 49 }
+      ]
+    },
+    {
+      "id": "zlstackd",
+      "type": "backend",
+      "label": "zlstackd",
+      "sublabel": "UDS + SHM 后端",
+      "sources": [
+        { "path": "zlstack/src/main.zig", "line": 187, "end_line": 203 },
+        { "path": "zlstack/src/ipc/uds/handler.zig", "line": 20, "end_line": 26 }
+      ],
+      "drilldowns": [
+        { "href": "zlink-net-runtime.html", "label": "查看运行时与数据面", "diagram_type": "architecture" }
+      ]
+    },
+    {
+      "id": "posix",
+      "type": "backend",
+      "label": "POSIX 后端",
+      "sublabel": "Linux 内核 socket",
+      "sources": [
+        { "path": "zlcore/src/lib.zig", "line": 52, "end_line": 59 },
+        { "path": "zlcore/src/impl/posix/socket.zig", "line": 3, "end_line": 13 }
+      ]
+    },
+    {
+      "id": "tls",
+      "type": "security",
+      "label": "TLS 1.3 引擎",
+      "sublabel": "纯 Zig · 握手 · 记录层",
+      "sources": [
+        { "path": "zlwebserver/src/protocol/tls/tls_engine.zig", "line": 27, "end_line": 37 },
+        { "path": "zlcore/src/impl/tls/tls_handshake.zig", "line": 8, "end_line": 15 }
+      ]
+    },
+    {
+      "id": "quic_tls",
+      "type": "security",
+      "label": "QUIC TLS Provider",
+      "sublabel": "zlcore 实现并注入",
+      "sources": [
+        { "path": "zlcore/src/impl/quic/quic_tls_handshake.zig", "line": 23, "end_line": 38 },
+        { "path": "zlcore/src/impl/quic/quic_facade.zig", "line": 47, "end_line": 69 }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "应用层",
+      "wraps": ["web", "dns", "bench", "tls"]
+    },
+    {
+      "kind": "region",
+      "label": "门面与契约",
+      "wraps": ["core", "quic", "abi", "sdk"]
+    },
+    {
+      "kind": "region",
+      "label": "后端与 Provider",
+      "wraps": ["zlstackd", "posix", "quic_tls"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "web-core",
+      "from": "web",
+      "to": "core",
+      "label": "socket + QUIC 类型",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "zlwebserver/build.zig.zon", "line": 6, "end_line": 10 },
+        { "path": "zlwebserver/src/main.zig", "line": 51, "end_line": 58 },
+        { "path": "zlwebserver/src/core/worker.zig", "line": 114 }
+      ]
+    },
+    {
+      "id": "dns-core",
+      "from": "dns",
+      "to": "core",
+      "label": "DNS 状态机 · 双后端",
+      "citations": [
+        { "path": "zldns/build.zig.zon", "line": 6, "end_line": 12 },
+        { "path": "zldns/src/main.zig", "line": 46, "end_line": 52 }
+      ]
+    },
+    {
+      "id": "bench-core",
+      "from": "bench",
+      "to": "core",
+      "label": "客户端运行时",
+      "citations": [
+        { "path": "zlbench/build.zig.zon", "line": 6, "end_line": 9 }
+      ]
+    },
+    {
+      "id": "bench-quic",
+      "from": "bench",
+      "to": "quic",
+      "label": "H3 客户端引擎",
+      "citations": [
+        { "path": "zlbench/build.zig.zon", "line": 10, "end_line": 12 }
+      ]
+    },
+    {
+      "id": "sdk-core",
+      "from": "sdk",
+      "to": "core",
+      "label": "复用门面",
+      "citations": [
+        { "path": "zlstack-sdk/build.zig.zon", "line": 9, "end_line": 11 }
+      ]
+    },
+    {
+      "id": "sdk-abi",
+      "from": "sdk",
+      "to": "abi",
+      "label": "ABI 类型",
+      "citations": [
+        { "path": "zlstack-sdk/build.zig.zon", "line": 5, "end_line": 8 }
+      ]
+    },
+    {
+      "id": "core-quic",
+      "from": "core",
+      "to": "quic",
+      "label": "注入 Crypto / TLS Provider",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "zlcore/build.zig.zon", "line": 10, "end_line": 12 },
+        { "path": "zlquic/src/lib.zig", "line": 6, "end_line": 13 },
+        { "path": "zlcore/src/impl/quic/quic_facade.zig", "line": 47, "end_line": 69 }
+      ]
+    },
+    {
+      "id": "core-abi",
+      "from": "core",
+      "to": "abi",
+      "label": "共享类型与句柄",
+      "citations": [
+        { "path": "zlcore/build.zig.zon", "line": 9 },
+        { "path": "zlcore/src/lib.zig", "line": 13, "end_line": 16 }
+      ]
+    },
+    {
+      "id": "core-stackd",
+      "from": "core",
+      "to": "zlstackd",
+      "label": "运行期 UDS + SHM",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "zlcore/src/lib.zig", "line": 52, "end_line": 59 },
+        { "path": "zlcore/src/backends/zlstack/ipc_client.zig", "line": 204, "end_line": 217 }
+      ]
+    },
+    {
+      "id": "core-posix",
+      "from": "core",
+      "to": "posix",
+      "label": "POSIX 后端",
+      "variant": "dashed",
+      "citations": [
+        { "path": "zlcore/src/lib.zig", "line": 52, "end_line": 59 },
+        { "path": "zlcore/src/impl/posix/socket.zig", "line": 3, "end_line": 13 }
+      ]
+    },
+    {
+      "id": "web-tls",
+      "from": "web",
+      "to": "tls",
+      "label": "记录层加解密",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "zlwebserver/src/protocol/tls/tls_engine.zig", "line": 27, "end_line": 37 },
+        { "path": "zlwebserver/src/main.zig", "line": 51, "end_line": 58 }
+      ]
+    },
+    {
+      "id": "core-quictls",
+      "from": "core",
+      "to": "quic_tls",
+      "label": "实现 TlsHandshakeProvider",
+      "citations": [
+        { "path": "zlcore/src/impl/quic/quic_tls_handshake.zig", "line": 23, "end_line": 38 },
+        { "path": "zlquic/src/tls_provider.zig", "line": 129, "end_line": 151 }
+      ]
+    },
+    {
+      "id": "quictls-quic",
+      "from": "quic_tls",
+      "to": "quic",
+      "label": "注入握手实现",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "zlcore/src/impl/quic/quic_facade.zig", "line": 47, "end_line": 69 },
+        { "path": "zlquic/src/tls_provider.zig", "line": 129, "end_line": 151 }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "唯一门面",
+      "items": [
+        "应用只依赖 zlcore，不直接依赖 zlquic 或 zlstack 模块",
+        "zlcore 编译期选择 zlstack 或 POSIX socket 后端",
+        "QUIC 引擎由 zlcore 工厂统一选择并接线"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Provider 反转",
+      "items": [
+        "zlquic 定义 Crypto / Transport / TLS 接口，zlcore 实现注入",
+        "zlcore 依赖 zlquic，zlquic 不反向依赖 zlcore",
+        "zlwebserver 只持抽象 QuicEngineV2 句柄"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "契约边界",
+      "items": [
+        "zlstack-abi 无仓内依赖，禁止反向引用实现仓",
+        "ABI 清单生成物由脚本 --check 校验一致性"
+      ]
+    }
+  ]
+}

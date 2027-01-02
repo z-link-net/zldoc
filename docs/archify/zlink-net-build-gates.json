@@ -1,0 +1,209 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "工作区构建与门禁",
+    "locale": "zh-CN",
+    "output": "zldoc/docs/archify/zlink-net-build-gates.html",
+    "quality_profile": "showcase",
+    "parentHref": "zlink-net-overview.html",
+    "repository": {
+      "url": "https://github.com/z-link-net/z-link-net.git",
+      "provider": "github",
+      "revision": "00cc6768c23275165a9ea484018625a5afc6e042"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "lanes": [
+    { "id": "root", "label": "根工作区" },
+    { "id": "sub", "label": "子项目" },
+    { "id": "gate", "label": "门禁脚本" },
+    { "id": "ex", "label": "失败出口", "variant": "exception" }
+  ],
+  "phases": [
+    {
+      "id": "build",
+      "label": "构建与选项",
+      "nodeIds": ["root", "forward", "subtest"]
+    },
+    {
+      "id": "verify",
+      "label": "契约 · 边界 · 门禁",
+      "nodeIds": ["contract", "boundary", "stack_gate", "pass"],
+      "variant": "emphasis"
+    },
+    {
+      "id": "exits",
+      "label": "阻断提交",
+      "nodeIds": ["fail_opt", "fail_contract", "fail_boundary", "fail_gate"],
+      "variant": "security"
+    }
+  ],
+  "mainPath": ["root", "forward", "subtest", "contract", "boundary", "stack_gate", "pass"],
+  "nodes": [
+    {
+      "id": "root",
+      "lane": "root",
+      "type": "backend",
+      "label": "根 build.zig",
+      "sublabel": "build-all / test-all",
+      "sources": [
+        { "path": "build.zig", "line": 15, "end_line": 26 },
+        { "path": "build.zig", "line": 51, "end_line": 82 }
+      ]
+    },
+    {
+      "id": "forward",
+      "lane": "root",
+      "type": "security",
+      "label": "选项转发",
+      "sublabel": "stack / web / cli",
+      "tag": "fail-closed",
+      "sources": [
+        { "path": "build.zig", "line": 31, "end_line": 49 },
+        { "path": "build_options_test.zig", "line": 6, "end_line": 10 }
+      ]
+    },
+    {
+      "id": "subtest",
+      "lane": "sub",
+      "type": "backend",
+      "label": "子仓构建与测试",
+      "sublabel": "各仓独立 zig build test",
+      "sources": [
+        { "path": "build.zig", "line": 54, "end_line": 82 },
+        { "path": "zlcore/scripts/ci_gate.sh", "line": 34, "end_line": 67 }
+      ]
+    },
+    {
+      "id": "contract",
+      "lane": "gate",
+      "type": "backend",
+      "label": "ABI 契约一致性",
+      "sublabel": "generate.py --check",
+      "sources": [
+        { "path": "zlstack-abi/scripts/ci_gate.sh", "line": 67, "end_line": 69 },
+        { "path": "zlstack-abi/tools/contract/generate.py", "line": 19, "end_line": 21 }
+      ]
+    },
+    {
+      "id": "boundary",
+      "lane": "gate",
+      "type": "security",
+      "label": "依赖边界审计",
+      "sublabel": "反向 import 检查",
+      "sources": [
+        { "path": "zlcore/scripts/ci_gate.sh", "line": 43, "end_line": 52 },
+        { "path": "zlstack-abi/scripts/ci_gate.sh", "line": 87, "end_line": 99 }
+      ]
+    },
+    {
+      "id": "stack_gate",
+      "lane": "gate",
+      "type": "backend",
+      "label": "zlstack ci_gate",
+      "sublabel": "12 阶段 · 文档 · 契约",
+      "sources": [
+        { "path": "zlstack/scripts/gate/ci_gate.sh", "line": 84 },
+        { "path": "zlstack/scripts/gate/ci_gate.sh", "line": 181 },
+        { "path": "zlstack/scripts/gate/ci_gate.sh", "line": 242, "end_line": 248 }
+      ]
+    },
+    {
+      "id": "pass",
+      "lane": "gate",
+      "type": "backend",
+      "label": "门禁通过",
+      "sublabel": "PASS 收据",
+      "sources": [
+        { "path": "zlstack/scripts/gate/ci_gate.sh", "line": 353, "end_line": 355 }
+      ]
+    },
+    {
+      "id": "fail_opt",
+      "lane": "ex",
+      "type": "security",
+      "label": "选项错误",
+      "sublabel": "阻断提交",
+      "sources": [
+        { "path": "build.zig", "line": 31, "end_line": 33 },
+        { "path": "build_options_test.zig", "line": 6, "end_line": 10 }
+      ]
+    },
+    {
+      "id": "fail_contract",
+      "lane": "ex",
+      "type": "security",
+      "label": "契约漂移",
+      "sublabel": "生成物过期 / 硬编码",
+      "sources": [
+        { "path": "zlstack-abi/scripts/ci_gate.sh", "line": 67, "end_line": 69 },
+        { "path": "zlstack-abi/scripts/ci_gate.sh", "line": 117, "end_line": 119 }
+      ]
+    },
+    {
+      "id": "fail_boundary",
+      "lane": "ex",
+      "type": "security",
+      "label": "越界依赖",
+      "sublabel": "阻断提交",
+      "sources": [
+        { "path": "zlcore/scripts/ci_gate.sh", "line": 43, "end_line": 52 },
+        { "path": "zlstack-abi/scripts/ci_gate.sh", "line": 87, "end_line": 99 }
+      ]
+    },
+    {
+      "id": "fail_gate",
+      "lane": "ex",
+      "type": "security",
+      "label": "阶段失败",
+      "sublabel": "非零退出码",
+      "sources": [
+        { "path": "zlstack/scripts/gate/ci_gate.sh", "line": 37, "end_line": 49 },
+        { "path": "zlstack/scripts/gate/ci_gate.sh", "line": 242, "end_line": 248 }
+      ]
+    }
+  ],
+  "edges": [
+    { "id": "read-options", "from": "root", "to": "forward", "label": "读取选项", "variant": "emphasis" },
+    { "id": "forward-options", "from": "forward", "to": "subtest", "label": "转发选项", "variant": "emphasis" },
+    { "id": "contract-check", "from": "subtest", "to": "contract", "label": "生成 / 校验契约", "variant": "emphasis" },
+    { "id": "boundary-audit", "from": "contract", "to": "boundary", "label": "类型一致后审计", "variant": "emphasis" },
+    { "id": "full-gate", "from": "boundary", "to": "stack_gate", "label": "边界通过后全量门禁", "variant": "emphasis" },
+    { "id": "gate-pass", "from": "stack_gate", "to": "pass", "label": "全部阶段通过", "variant": "emphasis" },
+    { "id": "bad-option", "from": "forward", "to": "fail_opt", "label": "非法选项", "variant": "security", "role": "error" },
+    { "id": "contract-drift", "from": "contract", "to": "fail_contract", "label": "生成物漂移", "variant": "security", "role": "error" },
+    { "id": "boundary-violation", "from": "boundary", "to": "fail_boundary", "label": "发现越界 import", "variant": "security", "role": "error" },
+    { "id": "stage-failure", "from": "stack_gate", "to": "fail_gate", "label": "任一阶段失败", "variant": "security", "role": "error" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "根选项下传",
+      "items": [
+        "根 build.zig 仅向 zlstack / zlwebserver / zlstack-cli 转发选项",
+        "test-build-options 用见证模块断言根选项抵达子模块",
+        "非法选项使构建非零退出"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "门禁分层",
+      "items": [
+        "子仓自带 build test 与专属 ci_gate",
+        "zlstack-abi 以清单生成物与字面量审计固化契约",
+        "zlcore / zlstack 以静态审计阻断反向依赖"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "失败即阻断",
+      "items": [
+        "脚本以非零退出码阻断提交",
+        "zlstack ci_gate 记录 TEST_GATE_RESULT 与阶段日志"
+      ]
+    }
+  ]
+}

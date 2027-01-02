@@ -1,0 +1,323 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "SHM 数据面与所有权流转",
+    "locale": "zh-CN",
+    "output": "zldoc/docs/archify/zlink-net-shm-dataflow.html",
+    "quality_profile": "showcase",
+    "parentHref": "zlink-net-overview.html",
+    "repository": {
+      "url": "https://github.com/z-link-net/z-link-net.git",
+      "provider": "github",
+      "revision": "00cc6768c23275165a9ea484018625a5afc6e042"
+    },
+    "views": [
+      {
+        "id": "rx",
+        "label": "RX 入站",
+        "focus": ["nic", "backend", "io_rx", "appshard", "shm", "core", "app"],
+        "note": "后端收包到 App recv"
+      },
+      {
+        "id": "tx",
+        "label": "TX 出站",
+        "focus": ["app", "core", "shm", "txdrain", "appshard", "backend", "nic"],
+        "note": "App send 到后端发出"
+      },
+      {
+        "id": "ownership",
+        "label": "所有权回收",
+        "focus": ["shm", "quarantine", "core", "app", "appshard"],
+        "note": "SHM buffer 与 UMEM lend 回收"
+      }
+    ]
+  },
+  "stages": [
+    { "label": "网络与后端" },
+    { "label": "zlstackd 运行时" },
+    { "label": "共享内存" },
+    { "label": "App 侧" },
+    { "label": "所有权回收" }
+  ],
+  "nodes": [
+    {
+      "id": "nic",
+      "type": "external",
+      "label": "NIC / UMEM",
+      "sublabel": "RX / TX 帧",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "backend",
+      "type": "backend",
+      "label": "网络后端",
+      "sublabel": "AF_XDP / DPDK / TAP",
+      "stage": 0,
+      "row": 1,
+      "sources": [
+        { "path": "zlstack/src/backend/trait.zig", "line": 16, "end_line": 21 },
+        { "path": "zlstack/src/backend/trait.zig", "line": 76, "end_line": 99 }
+      ]
+    },
+    {
+      "id": "io_rx",
+      "type": "backend",
+      "label": "IO worker RX",
+      "sublabel": "recvBatch · 按流路由",
+      "stage": 1,
+      "row": 0,
+      "sources": [
+        { "path": "zlstack/src/runtime/core/io_plane.zig", "line": 75, "end_line": 103 },
+        { "path": "zlstack/src/runtime/datapath/rx_ingress.zig", "line": 662, "end_line": 708 }
+      ]
+    },
+    {
+      "id": "appshard",
+      "type": "backend",
+      "label": "AppShard / zlink",
+      "sublabel": "协议状态机 · 描述符",
+      "stage": 1,
+      "row": 1,
+      "sources": [
+        { "path": "zlstack/src/runtime/app/app_runtime_rx_drain.zig", "line": 297, "end_line": 330 },
+        { "path": "zlink/src/lib.zig", "line": 21, "end_line": 36 },
+        { "path": "zlstack/src/runtime/app/app_context_rx_drain.zig", "line": 135, "end_line": 152 }
+      ],
+      "href": "zlink-net-request-flow.html"
+    },
+    {
+      "id": "txdrain",
+      "type": "backend",
+      "label": "TX drain",
+      "sublabel": "TX 环 → 协议发送",
+      "stage": 1,
+      "row": 2,
+      "sources": [
+        { "path": "zlstack/src/ipc/uds/tx_drain.zig", "line": 51, "end_line": 106 },
+        { "path": "zlstack/src/ipc/uds/tx_drain.zig", "line": 1050, "end_line": 1109 }
+      ]
+    },
+    {
+      "id": "shm",
+      "type": "messagebus",
+      "label": "App SHM 池",
+      "sublabel": "RX/TX 环 · lend chunk",
+      "emphasis": true,
+      "stage": 2,
+      "row": 0,
+      "sources": [
+        { "path": "zlstack-abi/src/shm_pool_types.zig", "line": 61, "end_line": 100 },
+        { "path": "zlstack/src/ipc/uds/register.zig", "line": 72, "end_line": 84 },
+        { "path": "zlstack-abi/src/shm_pool_lend.zig", "line": 28, "end_line": 36 }
+      ],
+      "href": "zlink-net-runtime.html"
+    },
+    {
+      "id": "core",
+      "type": "backend",
+      "label": "zlcore worker",
+      "sublabel": "RX 环 · recv/send",
+      "stage": 3,
+      "row": 0,
+      "sources": [
+        { "path": "zlcore/src/backends/zlstack/poll.zig", "line": 67, "end_line": 84 },
+        { "path": "zlcore/src/backends/zlstack/transfer.zig", "line": 277, "end_line": 334 },
+        { "path": "zlcore/src/backends/zlstack/transfer.zig", "line": 382, "end_line": 410 }
+      ],
+      "href": "zlink-net-protocol-facade.html"
+    },
+    {
+      "id": "app",
+      "type": "frontend",
+      "label": "应用 socket",
+      "sublabel": "zlwebserver / zldns",
+      "stage": 3,
+      "row": 1,
+      "sources": [
+        { "path": "zlwebserver/src/core/worker_ops_send.zig", "line": 47, "end_line": 56 },
+        { "path": "zlcore/src/lib.zig", "line": 52, "end_line": 59 }
+      ],
+      "href": "zlink-net-request-flow.html"
+    },
+    {
+      "id": "quarantine",
+      "type": "security",
+      "label": "QuarantineStore",
+      "sublabel": "未归还所有权隔离",
+      "stage": 4,
+      "row": 0,
+      "sources": [
+        { "path": "zlstack/src/ipc/uds/cleanup.zig", "line": 142, "end_line": 154 },
+        { "path": "zlstack/src/ipc/uds/cleanup.zig", "line": 60, "end_line": 73 }
+      ],
+      "href": "zlink-net-app-lifecycle.html"
+    }
+  ],
+  "flows": [
+    {
+      "id": "rx-frame",
+      "from": "nic",
+      "to": "backend",
+      "label": "RX 帧",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "zlstack/src/backend/trait.zig", "line": 76, "end_line": 99 }
+      ]
+    },
+    {
+      "id": "rx-batch",
+      "from": "backend",
+      "to": "io_rx",
+      "label": "recvBatch",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "zlstack/src/runtime/core/io_plane.zig", "line": 75, "end_line": 103 }
+      ]
+    },
+    {
+      "id": "rx-typed",
+      "from": "io_rx",
+      "to": "appshard",
+      "label": "typed RX",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "zlstack/src/runtime/datapath/rx_ingress.zig", "line": 662, "end_line": 708 }
+      ]
+    },
+    {
+      "id": "rx-desc",
+      "from": "appshard",
+      "to": "shm",
+      "label": "RX 描述符",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "zlstack/src/runtime/app/app_context_rx_drain.zig", "line": 135, "end_line": 152 }
+      ]
+    },
+    {
+      "id": "rx-event",
+      "from": "shm",
+      "to": "core",
+      "label": "RX 环事件",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "zlcore/src/backends/zlstack/poll.zig", "line": 67, "end_line": 84 },
+        { "path": "zlcore/src/backends/zlstack/shm.zig", "line": 43, "end_line": 46 }
+      ]
+    },
+    {
+      "id": "rx-recv",
+      "from": "core",
+      "to": "app",
+      "label": "recv 字节",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "zlcore/src/backends/zlstack/transfer.zig", "line": 382, "end_line": 410 }
+      ]
+    },
+    {
+      "id": "tx-send",
+      "from": "app",
+      "to": "core",
+      "label": "send 字节",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "zlwebserver/src/core/worker_ops_send.zig", "line": 47, "end_line": 56 }
+      ]
+    },
+    {
+      "id": "tx-desc",
+      "from": "core",
+      "to": "shm",
+      "label": "TX 描述符",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "zlcore/src/backends/zlstack/transfer.zig", "line": 277, "end_line": 334 }
+      ]
+    },
+    {
+      "id": "tx-ring",
+      "from": "shm",
+      "to": "txdrain",
+      "label": "TX 环",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "zlstack/src/ipc/uds/tx_drain.zig", "line": 1050, "end_line": 1109 }
+      ]
+    },
+    {
+      "id": "tx-dispatch",
+      "from": "txdrain",
+      "to": "appshard",
+      "label": "dispatchTxEntry",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "zlstack/src/ipc/uds/tx_drain.zig", "line": 51, "end_line": 106 }
+      ]
+    },
+    {
+      "id": "tx-aggregate",
+      "from": "appshard",
+      "to": "backend",
+      "label": "TX 聚合",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "zlstack/src/runtime/app/app_runtime.zig", "line": 841, "end_line": 870 },
+        { "path": "zlstack/src/runtime/datapath/tx_aggregate.zig", "line": 282, "end_line": 330 }
+      ]
+    },
+    {
+      "id": "tx-frame",
+      "from": "backend",
+      "to": "nic",
+      "label": "TX 帧",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "zlstack/src/backend/trait.zig", "line": 76, "end_line": 99 }
+      ]
+    },
+    {
+      "id": "lend-quarantine",
+      "from": "shm",
+      "to": "quarantine",
+      "label": "未归还 lend",
+      "variant": "security",
+      "detail": "退出时检查共享锁、UDP 所有权与 UMEM lend 空闲栈，未完成则隔离",
+      "citations": [
+        { "path": "zlstack/src/ipc/uds/cleanup.zig", "line": 142, "end_line": 154 },
+        { "path": "zlstack/src/ipc/uds/cleanup.zig", "line": 60, "end_line": 73 }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "RX 路径",
+      "items": [
+        "后端收包 → IO worker → AppShard 协议处理 → SHM RX 环",
+        "App 侧 worker 从 RX 环取事件，recv 返回字节",
+        "App 睡眠时 daemon 写 eventfd；忙轮询跳过"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "TX 路径",
+      "items": [
+        "App send 写 SHM buffer 与 TX 环，累计 64 次通知才 flush",
+        "TX drain 排空 TX 环并 dispatch 到目标 shard",
+        "AppShard 经 TX 聚合交给后端发送"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "所有权与回收",
+      "items": [
+        "UMEM 借出 chunk 经 app_borrowed 到 tx_submitted / cq_completed",
+        "退出时未归还 lend 进入 QuarantineStore",
+        "App 静默后执行完整拆除并释放资源"
+      ]
+    }
+  ]
+}

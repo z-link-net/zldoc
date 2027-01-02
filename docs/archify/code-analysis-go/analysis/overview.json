@@ -1,0 +1,361 @@
+{
+  "verdict": "attention",
+  "counts": {
+    "findings": 6,
+    "error": 0,
+    "warning": 2,
+    "info": 4,
+    "accepted": 0,
+    "acceptedErrors": 0,
+    "offDiagram": null
+  },
+  "review": null,
+  "groups": [
+    {
+      "code": "complexity/function",
+      "severity": "warning",
+      "count": 4,
+      "ids": [
+        "COMP-e0daca79d2e3",
+        "COMP-c9f472be4bd0",
+        "COMP-551edac9ccaa",
+        "COMP-5e6bf14f586d"
+      ]
+    },
+    {
+      "code": "coupling/concentration",
+      "severity": "warning",
+      "count": 2,
+      "ids": [
+        "COUP-941ec88e34f9",
+        "COUP-9e9c565cc8b2"
+      ]
+    }
+  ],
+  "priorities": [
+    "COMP-e0daca79d2e3",
+    "COUP-941ec88e34f9",
+    "COMP-c9f472be4bd0"
+  ],
+  "investigation": {
+    "leads": [
+      {
+        "id": "COMP-e0daca79d2e3",
+        "code": "complexity/function",
+        "severity": "warning",
+        "message": "*reactor.runLoop in zlstacknet/net.go has cyclomatic complexity 31 and nesting depth 6 (172 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+        "where": "zlstacknet/net.go:123",
+        "symbol": "*reactor.runLoop",
+        "impact": {
+          "modules": 1,
+          "size": 31,
+          "fanIn": 2,
+          "files": 2
+        }
+      },
+      {
+        "id": "COUP-941ec88e34f9",
+        "code": "coupling/concentration",
+        "severity": "warning",
+        "message": "zlstack/zlstacknet: it holds 57% of the analyzed source lines (707 of 1231, in 2 files). This is a static fact about where the project is concentrated, not proof that the module should be split.",
+        "where": "module zlstack-zlstacknet",
+        "symbol": null,
+        "impact": {
+          "modules": 1,
+          "size": 0,
+          "fanIn": 2,
+          "files": 2
+        }
+      },
+      {
+        "id": "COMP-c9f472be4bd0",
+        "code": "complexity/function",
+        "severity": "info",
+        "message": "loadConfig in examples/go_https_server/main.go has cyclomatic complexity 20 (76 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+        "where": "examples/go_https_server/main.go:31",
+        "symbol": "loadConfig",
+        "impact": {
+          "modules": 1,
+          "size": 20,
+          "fanIn": 0,
+          "files": 1
+        }
+      }
+    ],
+    "architecture": {
+      "modules": 6,
+      "edges": 5,
+      "hotspots": [
+        {
+          "id": "zlstack-zlstacknet",
+          "path": "zlstack/zlstacknet",
+          "files": 2,
+          "loc": 707,
+          "fanIn": 2,
+          "fanOut": 1,
+          "instability": 0.333,
+          "entry": [
+            "zlstacknet/net.go",
+            "zlstacknet/packet_conn.go"
+          ],
+          "readingWeight": 1827.568
+        },
+        {
+          "id": "zlstack-examples-go_https_server",
+          "path": "zlstack/examples/go_https_server",
+          "files": 1,
+          "loc": 173,
+          "fanIn": 0,
+          "fanOut": 1,
+          "instability": 1,
+          "entry": [
+            "examples/go_https_server/main.go"
+          ],
+          "readingWeight": 173
+        },
+        {
+          "id": "zlstack-examples-go_echo_server",
+          "path": "zlstack/examples/go_echo_server",
+          "files": 1,
+          "loc": 146,
+          "fanIn": 0,
+          "fanOut": 1,
+          "instability": 1,
+          "entry": [
+            "examples/go_echo_server/main.go"
+          ],
+          "readingWeight": 146
+        },
+        {
+          "id": "zlstack-examples-go_quic_server",
+          "path": "zlstack/examples/go_quic_server",
+          "files": 1,
+          "loc": 145,
+          "fanIn": 0,
+          "fanOut": 1,
+          "instability": 1,
+          "entry": [
+            "examples/go_quic_server/main.go"
+          ],
+          "readingWeight": 145
+        },
+        {
+          "id": "zlstack",
+          "path": "zlstack",
+          "files": 1,
+          "loc": 31,
+          "fanIn": 3,
+          "fanOut": 0,
+          "instability": 0,
+          "entry": [
+            "contract.go"
+          ],
+          "readingWeight": 93
+        }
+      ],
+      "hotspotRanking": "Connected modules ordered by loc * (1 + log2(1 + fanIn)), then fanIn, fanOut and id. A bounded reading order, not inferred business importance, defect severity or refactoring advice.",
+      "strongestEdges": [
+        {
+          "from": "zlstack-examples-go_https_server",
+          "to": "zlstack-zlstacknet",
+          "weight": 2,
+          "sample": "examples/go_https_server/main.go:15"
+        },
+        {
+          "from": "zlstack-examples-go_quic_server",
+          "to": "zlstack-zlstacknet",
+          "weight": 2,
+          "sample": "examples/go_quic_server/main.go:17"
+        },
+        {
+          "from": "zlstack-zlstacknet",
+          "to": "zlstack",
+          "weight": 2,
+          "sample": "zlstacknet/net.go:16"
+        },
+        {
+          "from": "zlstack-examples",
+          "to": "zlstack",
+          "weight": 1,
+          "sample": "examples/udp_server.go:6"
+        },
+        {
+          "from": "zlstack-examples-go_echo_server",
+          "to": "zlstack",
+          "weight": 1,
+          "sample": "examples/go_echo_server/main.go:10"
+        }
+      ],
+      "structuralSignals": [
+        {
+          "id": "COUP-9e9c565cc8b2",
+          "code": "coupling/concentration",
+          "severity": "info",
+          "message": "zlstack: 5 of the other 5 modules depend on it directly or through other modules (100%). It depends on no other module, the usual shape of a shared kernel: keep it small and stable.",
+          "where": "module zlstack",
+          "impact": {
+            "modules": 1,
+            "size": 0,
+            "fanIn": 3,
+            "files": 1
+          }
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "COMP-e0daca79d2e3",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "zlstack-zlstacknet"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 31,
+        "fanIn": 2,
+        "files": 2
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COUP-941ec88e34f9",
+      "code": "coupling/concentration",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "zlstack-zlstacknet"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 0,
+        "fanIn": 2,
+        "files": 2
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-c9f472be4bd0",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "zlstack-examples-go_https_server"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 20,
+        "fanIn": 0,
+        "files": 1
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-551edac9ccaa",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "zlstack-examples-go_echo_server"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 17,
+        "fanIn": 0,
+        "files": 1
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-5e6bf14f586d",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "zlstack-examples-go_quic_server"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 15,
+        "fanIn": 0,
+        "files": 1
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COUP-9e9c565cc8b2",
+      "code": "coupling/concentration",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "zlstack"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 0,
+        "fanIn": 3,
+        "files": 1
+      },
+      "relatedIds": [],
+      "status": "open"
+    }
+  ],
+  "coverage": {
+    "language": "go",
+    "adapter": "go-parser@1.27.3",
+    "files": {
+      "analyzed": 7,
+      "excludedByRole": 2,
+      "excludedRoles": [
+        "generated",
+        "test"
+      ],
+      "excludePatterns": [
+        "**/node_modules/**",
+        "**/dist/**",
+        "**/build/**",
+        "**/target/**/*.java",
+        "**/target/**/*.kt",
+        "**/coverage/**",
+        "**/*.d.ts",
+        "**/venv/**",
+        "**/venv-*/**",
+        "**/.venv/**",
+        "**/site-packages/**",
+        "**/__pycache__/**",
+        "**/.pytest_cache/**",
+        "**/.git/**",
+        "**/_archive/**"
+      ],
+      "parseErrors": []
+    },
+    "otherLanguages": [],
+    "unresolved": {
+      "external": 52,
+      "outside": 0,
+      "unknown": 0,
+      "opaque": 0
+    },
+    "rules": {
+      "run": [
+        "coupling/import-cycle",
+        "coupling/cycle",
+        "coupling/hub",
+        "coupling/concentration",
+        "coupling/internal-leak",
+        "complexity/function"
+      ],
+      "suppressed": []
+    },
+    "unmappedModules": [],
+    "boundaries": null,
+    "duplicates": null
+  }
+}
