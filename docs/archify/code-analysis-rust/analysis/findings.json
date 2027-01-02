@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": "542873820c5e04d4f1a65fe53e003ed8003836ca",
+    "sourceKind": "working-tree",
+    "root": "bindings/rust",
+    "url": "https://github.com/z-link-net/zlstack-sdk.git",
+    "language": "rust",
+    "adapter": "rust-syn@2.0.119",
+    "adapterRevision": 15,
+    "snapshotId": "dd35660854150a6926c25a58859a57e19e010a8b5a1339942c7e3b3fdb37fa6d"
+  },
+  "rules": [
+    "coupling/import-cycle",
+    "coupling/cycle",
+    "coupling/hub",
+    "coupling/concentration",
+    "coupling/internal-leak",
+    "complexity/function"
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "info": 0,
+    "suppressed": 0
+  },
+  "analysis": {
+    "analyzer": {
+      "name": "@archify/code-analysis",
+      "version": "0.1.0-dev.1"
+    },
+    "language": "rust",
+    "adapter": "rust-syn@2.0.119",
+    "adapterRevision": 15,
+    "configDigest": "6352ac7c60ad60d648d6bc7c05bf1960a6db7ad20370d972b422f9e8c9d446a2",
+    "ruleVersions": {
+      "complexity/function": 1,
+      "coupling/concentration": 1,
+      "coupling/cycle": 2,
+      "coupling/hub": 1,
+      "coupling/import-cycle": 3,
+      "coupling/internal-leak": 1
+    },
+    "coverage": {
+      "files": 2,
+      "excludedRoles": [
+        "generated",
+        "test"
+      ],
+      "parseErrors": []
+    }
+  },
+  "diagnostics": []
+}

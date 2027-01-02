@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "09e457a3-a98d-4603-a09d-46e80daa69d9",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-request-flow.json",
+  "output": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-request-flow.html",
+  "specification": {
+    "sha256": "776be2792a1eef0697a582828416b65c7dcd84098065b9039fbf99dec868f5b6",
+    "bytes": 9085
+  },
+  "artifact": {
+    "sha256": "244f38e75755b38c93ea33c37326b66e2e808ae3fc22cace72032b2976614c67",
+    "bytes": 1220158
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "bench": ["benchmarks-http-multilang", "zlbench-src-webui"],
+  "sdk": ["zlstack-sdk-bindings"]
+}

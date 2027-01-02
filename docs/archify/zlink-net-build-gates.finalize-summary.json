@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-build-gates.json",
+    "sha256": "e1a13254b685e0457dc7ad4a283b9630ad3e9e530b1d2621de3e7e1178e09168",
+    "bytes": 7126
+  },
+  "artifact": {
+    "path": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-build-gates.html",
+    "sha256": "7e5e4f90e7cd8f8cb50571339ed00386a59df51d39272a6dbf5222d9875abd30",
+    "bytes": 1224725
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-build-gates.finalize.json",
+    "summaryReceipt": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-build-gates.finalize-summary.json",
+    "browserCheckReceipt": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-build-gates.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "00cc6768c23275165a9ea484018625a5afc6e042",
+    "count": 22
+  },
+  "visualReview": "not-requested",
+  "durationMs": 27658,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

@@ -1,0 +1,307 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "zlchaos 混沌编排架构",
+    "locale": "zh-CN",
+    "output": "zldoc/docs/archify/zlchaos-architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/z-link-net/z-link-net",
+      "provider": "github",
+      "revision": "00cc6768c23275165a9ea484018625a5afc6e042"
+    },
+    "views": [
+      {
+        "id": "loop",
+        "label": "实验闭环",
+        "focus": [
+          "operator",
+          "cli",
+          "scenarios",
+          "runner",
+          "injectors",
+          "load",
+          "observe",
+          "asserts",
+          "report"
+        ],
+        "note": "场景编排与判定闭环。"
+      },
+      {
+        "id": "safety",
+        "label": "安全回滚",
+        "focus": [
+          "runner",
+          "safety",
+          "sut"
+        ],
+        "note": "undo、spool 与 watchdog。"
+      }
+    ],
+    "parentHref": "zlink-net-overview.html"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "operator",
+      "type": "external",
+      "label": "实验操作者",
+      "sublabel": "CLI"
+    },
+    {
+      "id": "cli",
+      "type": "frontend",
+      "label": "编排入口",
+      "sublabel": "python3 -m zlchaos",
+      "emphasis": true,
+      "sources": [
+        {
+          "path": "zlchaos/README.md",
+          "line": 32
+        },
+        {
+          "path": "zlchaos/zlchaos/__main__.py",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "scenarios",
+      "type": "backend",
+      "label": "场景 DSL",
+      "sublabel": "scenarios/*.toml · 26 场景",
+      "sources": [
+        {
+          "path": "zlchaos/README.md",
+          "line": 48
+        }
+      ]
+    },
+    {
+      "id": "runner",
+      "type": "backend",
+      "label": "Runner 阶段机",
+      "sublabel": "warmup → baseline → inject → recover",
+      "sources": [
+        {
+          "path": "zlchaos/docs/chaos-project-design.md",
+          "line": 73
+        }
+      ]
+    },
+    {
+      "id": "injectors",
+      "type": "security",
+      "label": "故障注入器",
+      "sublabel": "netem · flap · proc · resource",
+      "sources": [
+        {
+          "path": "zlchaos/README.md",
+          "line": 57
+        }
+      ]
+    },
+    {
+      "id": "load",
+      "type": "backend",
+      "label": "负载适配器",
+      "sublabel": "zlbench · churn · slowloris",
+      "sources": [
+        {
+          "path": "zlchaos/README.md",
+          "line": 48
+        }
+      ]
+    },
+    {
+      "id": "observe",
+      "type": "backend",
+      "label": "观测 / 探针",
+      "sublabel": "日志 · RSS/FD · curl · tcp/udp probe",
+      "sources": [
+        {
+          "path": "zlchaos/README.md",
+          "line": 70
+        }
+      ]
+    },
+    {
+      "id": "asserts",
+      "type": "security",
+      "label": "判定器",
+      "sublabel": "S0/S1/S2 · asserts.py",
+      "sources": [
+        {
+          "path": "zlchaos/README.md",
+          "line": 70
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "type": "backend",
+      "label": "报告",
+      "sublabel": "JSON/HTML · baseline",
+      "sources": [
+        {
+          "path": "zlchaos/README.md",
+          "line": 32
+        }
+      ]
+    },
+    {
+      "id": "safety",
+      "type": "security",
+      "label": "安全与回滚",
+      "sublabel": "registry undo · watchdog",
+      "sources": [
+        {
+          "path": "zlchaos/README.md",
+          "line": 87
+        }
+      ]
+    },
+    {
+      "id": "sut",
+      "type": "external",
+      "label": "SUT / 发压机",
+      "sublabel": "zlstackd · zlbench"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "zlchaos 编排器",
+      "wraps": [
+        "cli",
+        "scenarios",
+        "runner",
+        "injectors",
+        "load",
+        "observe",
+        "asserts",
+        "report",
+        "safety"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "外部",
+      "wraps": [
+        "operator",
+        "sut"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "operator-cli",
+      "from": "operator",
+      "to": "cli",
+      "label": "list / validate / run / report",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cli-runner",
+      "from": "cli",
+      "to": "runner",
+      "label": "run_scenario",
+      "variant": "default"
+    },
+    {
+      "id": "scenarios-runner",
+      "from": "scenarios",
+      "to": "runner",
+      "label": "场景配置",
+      "variant": "default"
+    },
+    {
+      "id": "runner-injectors",
+      "from": "runner",
+      "to": "injectors",
+      "label": "注入 / 撤销",
+      "variant": "default"
+    },
+    {
+      "id": "runner-load",
+      "from": "runner",
+      "to": "load",
+      "label": "加压",
+      "variant": "default"
+    },
+    {
+      "id": "runner-observe",
+      "from": "runner",
+      "to": "observe",
+      "label": "采集",
+      "variant": "default"
+    },
+    {
+      "id": "observe-asserts",
+      "from": "observe",
+      "to": "asserts",
+      "label": "样本",
+      "variant": "default"
+    },
+    {
+      "id": "load-sut",
+      "from": "load",
+      "to": "sut",
+      "label": "发压流量",
+      "variant": "emphasis"
+    },
+    {
+      "id": "injectors-sut",
+      "from": "injectors",
+      "to": "sut",
+      "label": "故障动作",
+      "variant": "emphasis"
+    },
+    {
+      "id": "asserts-report",
+      "from": "asserts",
+      "to": "report",
+      "label": "判定结果",
+      "variant": "default"
+    },
+    {
+      "id": "runner-safety",
+      "from": "runner",
+      "to": "safety",
+      "label": "undo / spool / watchdog",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "闭环流程",
+      "items": [
+        "注入 → 加压 → 观测 → 断言 → 报告",
+        "Runner 六段执行：warmup → baseline → inject‖stress → recover → post",
+        "场景 DSL 定义故障、负载、恢复与 SLA"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "故障域",
+      "items": [
+        "网络不稳定 / 负载风暴 / 进程故障 / 资源压力 / 复合",
+        "26 个默认场景，支持单场景与整文件矩阵",
+        "S0 完整性 / S1 恢复 SLA / S2 性能告警"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "回滚与安全",
+      "items": [
+        "stage 级 undo 成对登记、逆序回滚",
+        "场景级异常撤销与 CLEANUP_FAILED 保留 spool",
+        "进程外 watchdog 扫描 spool 执行 undo_full"
+      ]
+    }
+  ]
+}

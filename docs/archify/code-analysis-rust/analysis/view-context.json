@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "ir": null,
+  "map": null,
+  "inputs": {
+    "graphSha256": "6b2e11eb962d59cee5641b44849561524df0e0834d611c1175a24e5c9620685a",
+    "findingsSha256": "d5ab619082d77790e506bbb477315b82977faab417fadad9c8d50ab587ee124f"
+  },
+  "run": {
+    "locale": "zh-CN",
+    "openAnalysis": true,
+    "resume": {
+      "command": "node /root/.agents/skills/archify/bin/archify.mjs start /root/work1/z-link-net/zlstack-sdk/bindings/rust --out /root/work1/z-link-net/zldoc/docs/archify/code-analysis-rust --locale zh-CN --language rust --baseline /root/work1/z-link-net/zldoc/docs/archify/code-analysis-rust/baseline.json --quality showcase",
+      "shell": "POSIX sh"
+    },
+    "suppressed": [],
+    "exclude": [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/build/**",
+      "**/target/**/*.java",
+      "**/target/**/*.kt",
+      "**/coverage/**",
+      "**/*.d.ts",
+      "**/venv/**",
+      "**/venv-*/**",
+      "**/.venv/**",
+      "**/site-packages/**",
+      "**/__pycache__/**",
+      "**/.pytest_cache/**",
+      "**/.git/**",
+      "**/_archive/**"
+    ],
+    "otherLanguages": [],
+    "boundaries": null
+  }
+}

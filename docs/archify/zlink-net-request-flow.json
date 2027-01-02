@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "HTTP 请求端到端时序",
+    "locale": "zh-CN",
+    "output": "zldoc/docs/archify/zlink-net-request-flow.html",
+    "quality_profile": "showcase",
+    "parentHref": "zlink-net-overview.html",
+    "repository": {
+      "url": "https://github.com/z-link-net/z-link-net.git",
+      "provider": "github",
+      "revision": "00cc6768c23275165a9ea484018625a5afc6e042"
+    }
+  },
+  "participants": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "客户端",
+      "sublabel": "HTTP 请求"
+    },
+    {
+      "id": "stackd",
+      "type": "backend",
+      "label": "zlstackd",
+      "sublabel": "IO Plane · TX drain",
+      "sources": [
+        { "path": "zlstack/src/runtime/core/io_plane.zig", "line": 12, "end_line": 17 },
+        { "path": "zlstack/src/ipc/uds/tx_drain.zig", "line": 51, "end_line": 106 }
+      ],
+      "drilldowns": [
+        { "href": "zlink-net-runtime.html", "label": "查看运行时与数据面", "diagram_type": "architecture" }
+      ]
+    },
+    {
+      "id": "shard",
+      "type": "backend",
+      "label": "AppShard",
+      "sublabel": "zlink Engine",
+      "sources": [
+        { "path": "zlstack/src/runtime/app/app_runtime_rx_drain.zig", "line": 297, "end_line": 330 },
+        { "path": "zlink/src/lib.zig", "line": 21, "end_line": 36 }
+      ],
+      "drilldowns": [
+        { "href": "zlink-net-runtime.html", "label": "查看运行时与数据面", "diagram_type": "architecture" }
+      ]
+    },
+    {
+      "id": "shm",
+      "type": "messagebus",
+      "label": "App SHM 池",
+      "sublabel": "RX/TX 环",
+      "sources": [
+        { "path": "zlstack/src/ipc/uds/register.zig", "line": 72, "end_line": 84 },
+        { "path": "zlstack/src/runtime/app/app_context_rx_drain.zig", "line": 135, "end_line": 152 }
+      ]
+    },
+    {
+      "id": "core",
+      "type": "backend",
+      "label": "zlcore 后端",
+      "sublabel": "worker · socket",
+      "sources": [
+        { "path": "zlcore/src/backends/zlstack/poll.zig", "line": 53, "end_line": 84 },
+        { "path": "zlcore/src/backends/zlstack/transfer.zig", "line": 277, "end_line": 334 }
+      ],
+      "drilldowns": [
+        { "href": "zlink-net-protocol-facade.html", "label": "查看协议与门面", "diagram_type": "architecture" }
+      ]
+    },
+    {
+      "id": "web",
+      "type": "backend",
+      "label": "zlwebserver",
+      "sublabel": "Worker · Pipeline",
+      "sources": [
+        { "path": "zlwebserver/src/core/worker.zig", "line": 119, "end_line": 126 },
+        { "path": "zlwebserver/src/pipeline/pipeline.zig", "line": 23, "end_line": 30 }
+      ],
+      "drilldowns": [
+        { "href": "zlink-net-protocol-facade.html", "label": "查看协议与门面", "diagram_type": "architecture" }
+      ]
+    }
+  ],
+  "segments": [
+    { "from": 165, "to": 350, "label": "RX 交付" },
+    { "from": 370, "to": 545, "label": "TX 回程" }
+  ],
+  "messages": [
+    {
+      "id": "req-in",
+      "from": "client",
+      "to": "stackd",
+      "y": 180,
+      "label": "HTTP 请求（后端帧）",
+      "variant": "emphasis",
+      "detail": "请求经 AF_XDP / TAP 收包进入 Global IO Plane",
+      "citations": [
+        { "path": "zlstack/src/runtime/core/io_plane.zig", "line": 75, "end_line": 103 },
+        { "path": "zlstack/src/backend/trait.zig", "line": 76, "end_line": 99 }
+      ]
+    },
+    {
+      "id": "rx-route",
+      "from": "stackd",
+      "to": "shard",
+      "y": 212,
+      "label": "RX 路由到目标 AppShard",
+      "variant": "emphasis",
+      "detail": "按端口 / 五元组路由 typed RX；目标 worker 睡眠时唤醒",
+      "citations": [
+        { "path": "zlstack/src/runtime/datapath/rx_ingress.zig", "line": 662, "end_line": 708 },
+        { "path": "zlstack/src/runtime/app/app_runtime_lanes.zig", "line": 29, "end_line": 46 }
+      ]
+    },
+    {
+      "id": "rx-publish",
+      "from": "shard",
+      "to": "shm",
+      "y": 250,
+      "label": "发布 RX 描述符到 App 池",
+      "variant": "emphasis",
+      "note": "App 睡眠写 eventfd，忙轮询跳过",
+      "detail": "zlink 推进 TCP 状态机后，将接收数据提交到每 shard RX 环",
+      "citations": [
+        { "path": "zlstack/src/runtime/app/app_runtime_rx_drain.zig", "line": 292 },
+        { "path": "zlstack/src/runtime/app/app_context_rx_drain.zig", "line": 135, "end_line": 152 }
+      ]
+    },
+    {
+      "id": "rx-drain",
+      "from": "shm",
+      "to": "core",
+      "y": 300,
+      "label": "RX 环批量取事件",
+      "variant": "emphasis",
+      "detail": "worker waitOn 优先零系统调用拉取 RX 环并转 SocketEvent",
+      "citations": [
+        { "path": "zlcore/src/backends/zlstack/poll.zig", "line": 67, "end_line": 84 },
+        { "path": "zlcore/src/backends/zlstack/event_queue.zig", "line": 465, "end_line": 480 }
+      ]
+    },
+    {
+      "id": "recv",
+      "from": "core",
+      "to": "web",
+      "y": 336,
+      "label": "recv 返回请求字节",
+      "variant": "emphasis",
+      "note": "TLS 在 zlwebserver 终止，Pipeline 解析 HTTP",
+      "detail": "recv 从连接描述符队列读取数据，供 Worker 驱动 Pipeline",
+      "citations": [
+        { "path": "zlcore/src/backends/zlstack/transfer.zig", "line": 382, "end_line": 410 },
+        { "path": "zlwebserver/src/pipeline/pipeline.zig", "line": 23, "end_line": 30 }
+      ]
+    },
+    {
+      "id": "send",
+      "from": "web",
+      "to": "core",
+      "y": 386,
+      "label": "send 响应字节",
+      "variant": "emphasis",
+      "detail": "Pipeline 经 Net.send 写出；超过单 buffer 时返回已写前缀",
+      "citations": [
+        { "path": "zlwebserver/src/core/worker_ops_send.zig", "line": 47, "end_line": 56 },
+        { "path": "zlcore/src/backends/zlstack/transfer.zig", "line": 293, "end_line": 305 }
+      ]
+    },
+    {
+      "id": "tx-push",
+      "from": "core",
+      "to": "shm",
+      "y": 424,
+      "label": "写 TX 环并累计通知",
+      "variant": "emphasis",
+      "detail": "单次写一个 SHM buffer；TX 通知累计 64 次才 flush eventfd",
+      "citations": [
+        { "path": "zlcore/src/backends/zlstack/transfer.zig", "line": 297, "end_line": 334 }
+      ]
+    },
+    {
+      "id": "tx-wake",
+      "from": "core",
+      "to": "stackd",
+      "y": 458,
+      "label": "TX eventfd 唤醒",
+      "variant": "dashed",
+      "detail": "waitOn 循环边界统一 flush 待发送 TX 通知",
+      "citations": [
+        { "path": "zlcore/src/backends/zlstack/transfer.zig", "line": 32 },
+        { "path": "zlcore/src/backends/zlstack/poll.zig", "line": 55, "end_line": 56 }
+      ]
+    },
+    {
+      "id": "tx-drain",
+      "from": "stackd",
+      "to": "shard",
+      "y": 492,
+      "label": "排空 TX 环并派发",
+      "variant": "emphasis",
+      "detail": "drainTxTraffic 独占消费 App TX 环，dispatch 到目标 shard",
+      "citations": [
+        { "path": "zlstack/src/ipc/uds/tx_drain.zig", "line": 51, "end_line": 106 },
+        { "path": "zlstack/src/ipc/uds/tx_drain.zig", "line": 1050, "end_line": 1109 }
+      ]
+    },
+    {
+      "id": "resp-out",
+      "from": "stackd",
+      "to": "client",
+      "y": 526,
+      "label": "响应帧发出",
+      "variant": "return",
+      "detail": "协议发送经后端 TX 路径返回客户端",
+      "citations": [
+        { "path": "zlstack/src/ipc/uds/tx_drain.zig", "line": 77, "end_line": 93 },
+        { "path": "zlstack/src/backend/trait.zig", "line": 76, "end_line": 99 }
+      ]
+    }
+  ],
+  "activations": [
+    { "participant": "stackd", "from": 175, "to": 218, "type": "backend" },
+    { "participant": "shard", "from": 207, "to": 262, "type": "backend" },
+    { "participant": "shm", "from": 245, "to": 312, "type": "messagebus" },
+    { "participant": "core", "from": 295, "to": 346, "type": "backend" },
+    { "participant": "web", "from": 331, "to": 392, "type": "backend" },
+    { "participant": "core", "from": 381, "to": 470, "type": "backend" },
+    { "participant": "shm", "from": 419, "to": 432, "type": "messagebus" },
+    { "participant": "stackd", "from": 453, "to": 532, "type": "backend" },
+    { "participant": "shard", "from": 487, "to": 505, "type": "backend" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "关键约束",
+      "items": [
+        "单次 send 只写一个 SHM buffer，超出返回已写前缀长度",
+        "TX eventfd 累计 64 次才 flush，waitOn 边界兜底",
+        "App 忙轮询时 daemon 跳过 eventfd write"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "失败与背压",
+      "items": [
+        "TX push 失败释放 buffer 并返回 WouldBlock",
+        "RX 环满时保留 pending 描述符，下一轮优先排空",
+        "worker 睡眠前置位，daemon 按计数决定是否唤醒"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "路径边界",
+      "items": [
+        "数据面只走 SHM 环 + eventfd",
+        "注册 / 绑定等控制操作走 UDS，不进入逐包路径"
+      ]
+    }
+  ]
+}

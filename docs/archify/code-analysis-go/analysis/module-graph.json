@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": "542873820c5e04d4f1a65fe53e003ed8003836ca",
+    "sourceKind": "working-tree",
+    "root": "bindings/go",
+    "url": "https://github.com/z-link-net/zlstack-sdk.git",
+    "language": "go",
+    "adapter": "go-parser@1.27.3",
+    "adapterRevision": 7,
+    "snapshotId": "955d6a5373111a4bfc0daf23c77667c2b29fa640bcebd8437bedbfd957f7dec8"
+  },
+  "grouping": {
+    "depth": 2,
+    "packageBoundaries": true,
+    "groups": []
+  },
+  "excluded": {
+    "roles": [
+      "generated",
+      "test"
+    ],
+    "files": 2
+  },
+  "modules": [
+    {
+      "id": "zlstack",
+      "label": "zlstack",
+      "path": "zlstack",
+      "files": 1,
+      "loc": 31,
+      "fanIn": 3,
+      "fanOut": 0,
+      "instability": 0,
+      "entry": [
+        "contract.go"
+      ]
+    },
+    {
+      "id": "zlstack-examples",
+      "label": "zlstack/examples",
+      "path": "zlstack/examples",
+      "files": 1,
+      "loc": 29,
+      "fanIn": 0,
+      "fanOut": 1,
+      "instability": 1,
+      "entry": [
+        "examples/udp_server.go"
+      ]
+    },
+    {
+      "id": "zlstack-examples-go_echo_server",
+      "label": "zlstack/examples/go_echo_server",
+      "path": "zlstack/examples/go_echo_server",
+      "files": 1,
+      "loc": 146,
+      "fanIn": 0,
+      "fanOut": 1,
+      "instability": 1,
+      "entry": [
+        "examples/go_echo_server/main.go"
+      ]
+    },
+    {
+      "id": "zlstack-examples-go_https_server",
+      "label": "zlstack/examples/go_https_server",
+      "path": "zlstack/examples/go_https_server",
+      "files": 1,
+      "loc": 173,
+      "fanIn": 0,
+      "fanOut": 1,
+      "instability": 1,
+      "entry": [
+        "examples/go_https_server/main.go"
+      ]
+    },
+    {
+      "id": "zlstack-examples-go_quic_server",
+      "label": "zlstack/examples/go_quic_server",
+      "path": "zlstack/examples/go_quic_server",
+      "files": 1,
+      "loc": 145,
+      "fanIn": 0,
+      "fanOut": 1,
+      "instability": 1,
+      "entry": [
+        "examples/go_quic_server/main.go"
+      ]
+    },
+    {
+      "id": "zlstack-zlstacknet",
+      "label": "zlstack/zlstacknet",
+      "path": "zlstack/zlstacknet",
+      "files": 2,
+      "loc": 707,
+      "fanIn": 2,
+      "fanOut": 1,
+      "instability": 0.333,
+      "entry": [
+        "zlstacknet/net.go",
+        "zlstacknet/packet_conn.go"
+      ]
+    }
+  ],
+  "fileModules": {
+    "contract.go": "zlstack",
+    "examples/go_echo_server/main.go": "zlstack-examples-go_echo_server",
+    "examples/go_https_server/main.go": "zlstack-examples-go_https_server",
+    "examples/go_quic_server/main.go": "zlstack-examples-go_quic_server",
+    "examples/udp_server.go": "zlstack-examples",
+    "zlstacknet/net.go": "zlstack-zlstacknet",
+    "zlstacknet/packet_conn.go": "zlstack-zlstacknet"
+  },
+  "edges": [
+    {
+      "from": "zlstack-examples",
+      "to": "zlstack",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "examples/udp_server.go",
+          "line": 6,
+          "to": "contract.go"
+        }
+      ]
+    },
+    {
+      "from": "zlstack-examples-go_echo_server",
+      "to": "zlstack",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "examples/go_echo_server/main.go",
+          "line": 10,
+          "to": "contract.go"
+        }
+      ]
+    },
+    {
+      "from": "zlstack-examples-go_https_server",
+      "to": "zlstack-zlstacknet",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "examples/go_https_server/main.go",
+          "line": 15,
+          "to": "zlstacknet/net.go"
+        },
+        {
+          "file": "examples/go_https_server/main.go",
+          "line": 15,
+          "to": "zlstacknet/packet_conn.go"
+        }
+      ]
+    },
+    {
+      "from": "zlstack-examples-go_quic_server",
+      "to": "zlstack-zlstacknet",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "examples/go_quic_server/main.go",
+          "line": 17,
+          "to": "zlstacknet/net.go"
+        },
+        {
+          "file": "examples/go_quic_server/main.go",
+          "line": 17,
+          "to": "zlstacknet/packet_conn.go"
+        }
+      ]
+    },
+    {
+      "from": "zlstack-zlstacknet",
+      "to": "zlstack",
+      "weight": 2,
+      "kinds": {
+        "eager": 2,
+        "static": 2
+      },
+      "evidence": [
+        {
+          "file": "zlstacknet/net.go",
+          "line": 16,
+          "to": "contract.go"
+        },
+        {
+          "file": "zlstacknet/packet_conn.go",
+          "line": 13,
+          "to": "contract.go"
+        }
+      ]
+    }
+  ],
+  "unresolved": {
+    "external": 52,
+    "outside": 0,
+    "unknown": 0,
+    "opaque": 0
+  }
+}

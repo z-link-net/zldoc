@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": "542873820c5e04d4f1a65fe53e003ed8003836ca",
+    "sourceKind": "working-tree",
+    "root": "bindings/rust",
+    "url": "https://github.com/z-link-net/zlstack-sdk.git",
+    "language": "rust",
+    "adapter": "rust-syn@2.0.119",
+    "adapterRevision": 15,
+    "snapshotId": "dd35660854150a6926c25a58859a57e19e010a8b5a1339942c7e3b3fdb37fa6d"
+  },
+  "grouping": {
+    "depth": 2,
+    "packageBoundaries": true,
+    "groups": []
+  },
+  "excluded": {
+    "roles": [
+      "generated",
+      "test"
+    ],
+    "files": 0
+  },
+  "modules": [
+    {
+      "id": "rust-cargo-toml-lib-zlstack",
+      "label": "rust:Cargo.toml#lib:zlstack",
+      "path": "rust:Cargo.toml#lib:zlstack",
+      "files": 2,
+      "loc": 1196,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "src/contract.rs",
+        "src/lib.rs"
+      ]
+    }
+  ],
+  "fileModules": {
+    "src/contract.rs": "rust-cargo-toml-lib-zlstack",
+    "src/lib.rs": "rust-cargo-toml-lib-zlstack"
+  },
+  "edges": [],
+  "unresolved": {
+    "external": 0,
+    "outside": 0,
+    "unknown": 30,
+    "opaque": 0
+  }
+}

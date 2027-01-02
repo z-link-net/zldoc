@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "lifecycle",
+  "quality": "showcase",
+  "specification": {
+    "path": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-app-lifecycle.json",
+    "sha256": "f099369fcc6a86c4d07d55be7cfd2f41dc2f9077405eeddf7b7c184b55488469",
+    "bytes": 9267
+  },
+  "artifact": {
+    "path": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-app-lifecycle.html",
+    "sha256": "4127d575a849d44a22ced77ed7d1b28ab28ed9cfd55da481e11390775cb5763d",
+    "bytes": 1224786
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-app-lifecycle.finalize.json",
+    "summaryReceipt": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-app-lifecycle.finalize-summary.json",
+    "browserCheckReceipt": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-app-lifecycle.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "00cc6768c23275165a9ea484018625a5afc6e042",
+    "count": 40
+  },
+  "visualReview": "not-requested",
+  "durationMs": 9480,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "e90681ac-57cd-403f-80c6-a7633ce2c612",
+  "status": "current",
+  "command": "deliver",
+  "type": "dataflow",
+  "input": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-shm-dataflow.json",
+  "output": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-shm-dataflow.html",
+  "specification": {
+    "sha256": "0e5c250991fec355b098c8b50a0e21486b6d07ed08bf56ddb783d3ef06618e06",
+    "bytes": 9528
+  },
+  "artifact": {
+    "sha256": "00f43809cc878dee5d7d5eef329eae2fc574e327f191d7e58f8f4df3a7d25ea5",
+    "bytes": 1223518
+  }
+}

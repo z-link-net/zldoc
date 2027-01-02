@@ -1,0 +1,963 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": "00cc6768c23275165a9ea484018625a5afc6e042",
+    "sourceKind": "working-tree",
+    "root": ".",
+    "url": "https://github.com/z-link-net/z-link-net.git",
+    "language": "ts",
+    "adapter": "typescript@5.9.3",
+    "adapterRevision": 32,
+    "snapshotId": "ddb0754b134218cce56c15d7800e3573a4405629bb7853bca8360f86372712b3"
+  },
+  "rules": [
+    "coupling/import-cycle",
+    "coupling/cycle",
+    "coupling/hub",
+    "coupling/concentration",
+    "coupling/internal-leak",
+    "complexity/function"
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 5,
+    "info": 11,
+    "suppressed": 0
+  },
+  "analysis": {
+    "analyzer": {
+      "name": "@archify/code-analysis",
+      "version": "0.1.0-dev.1"
+    },
+    "language": "ts",
+    "adapter": "typescript@5.9.3",
+    "adapterRevision": 32,
+    "configDigest": "d397e2218ca2e4e99d58638cbd078e3ff3f853b160fd02e61013868859f6e58d",
+    "ruleVersions": {
+      "complexity/function": 1,
+      "coupling/concentration": 1,
+      "coupling/cycle": 2,
+      "coupling/hub": 1,
+      "coupling/import-cycle": 3,
+      "coupling/internal-leak": 1
+    },
+    "tsProjects": [
+      {
+        "config": null,
+        "optionsDigest": "9167281fd736d5b33fbf5d47ebaf96e43bc05c1e45b269faf80a3020c23a13fd",
+        "files": [
+          "benchmarks/http-multilang/servers/node/server.js",
+          "zlbench/src/webui/assets/js/app.js",
+          "zlbench/src/webui/assets/js/chart.js",
+          "zlbench/src/webui/assets/js/ci.js",
+          "zlbench/src/webui/assets/js/core.js",
+          "zlbench/src/webui/assets/js/endpoints.js",
+          "zlbench/src/webui/assets/js/history.js",
+          "zlbench/src/webui/assets/js/i18n.js",
+          "zlbench/src/webui/assets/js/nodes.js",
+          "zlbench/src/webui/assets/js/runner.js",
+          "zlbench/src/webui/assets/js/state.js",
+          "zlstack-sdk/bindings/nodejs/examples/echo_server.js",
+          "zlstack-sdk/bindings/nodejs/examples/udp_echo_server.js",
+          "zlstack-sdk/bindings/nodejs/http_parser.js",
+          "zlstack-sdk/bindings/nodejs/http_parser.test.js",
+          "zlstack-sdk/bindings/nodejs/recv_scheduler.js",
+          "zlstack-sdk/bindings/nodejs/recv_scheduler.test.js",
+          "zlstack-sdk/bindings/nodejs/send_queue.js",
+          "zlstack-sdk/bindings/nodejs/send_queue.test.js",
+          "zlstack-sdk/bindings/nodejs/zlstack.js",
+          "zlstack-sdk/bindings/nodejs/zlstack_contract.js",
+          "zlstack-sdk/tests/http_interop/node_http.js",
+          "zlstack/.claude/skills/brainstorming/scripts/helper.js",
+          "zlstack/.claude/skills/brainstorming/scripts/server.cjs",
+          "zlstack/.gemini/skills/brainstorming/scripts/helper.js",
+          "zlstack/.gemini/skills/brainstorming/scripts/server.cjs",
+          "zlstack/.gemini/skills/systematic-debugging/condition-based-waiting-example.ts",
+          "zlstack/.gemini/skills/writing-skills/render-graphs.js",
+          "zlstack/.trae/skills/brainstorming/scripts/helper.js",
+          "zlstack/.trae/skills/brainstorming/scripts/server.cjs",
+          "zlwebserver/.claude/skills/brainstorming/scripts/helper.js",
+          "zlwebserver/.claude/skills/brainstorming/scripts/server.cjs"
+        ],
+        "members": [
+          "benchmarks/http-multilang/servers/node/server.js",
+          "zlbench/src/webui/assets/js/app.js",
+          "zlbench/src/webui/assets/js/chart.js",
+          "zlbench/src/webui/assets/js/ci.js",
+          "zlbench/src/webui/assets/js/core.js",
+          "zlbench/src/webui/assets/js/endpoints.js",
+          "zlbench/src/webui/assets/js/history.js",
+          "zlbench/src/webui/assets/js/i18n.js",
+          "zlbench/src/webui/assets/js/nodes.js",
+          "zlbench/src/webui/assets/js/runner.js",
+          "zlbench/src/webui/assets/js/state.js",
+          "zlstack-sdk/bindings/nodejs/examples/echo_server.js",
+          "zlstack-sdk/bindings/nodejs/examples/udp_echo_server.js",
+          "zlstack-sdk/bindings/nodejs/http_parser.js",
+          "zlstack-sdk/bindings/nodejs/http_parser.test.js",
+          "zlstack-sdk/bindings/nodejs/recv_scheduler.js",
+          "zlstack-sdk/bindings/nodejs/recv_scheduler.test.js",
+          "zlstack-sdk/bindings/nodejs/send_queue.js",
+          "zlstack-sdk/bindings/nodejs/send_queue.test.js",
+          "zlstack-sdk/bindings/nodejs/zlstack.js",
+          "zlstack-sdk/bindings/nodejs/zlstack_contract.js",
+          "zlstack-sdk/tests/http_interop/node_http.js",
+          "zlstack/.claude/skills/brainstorming/scripts/helper.js",
+          "zlstack/.claude/skills/brainstorming/scripts/server.cjs",
+          "zlstack/.gemini/skills/brainstorming/scripts/helper.js",
+          "zlstack/.gemini/skills/brainstorming/scripts/server.cjs",
+          "zlstack/.gemini/skills/systematic-debugging/condition-based-waiting-example.ts",
+          "zlstack/.gemini/skills/writing-skills/render-graphs.js",
+          "zlstack/.trae/skills/brainstorming/scripts/helper.js",
+          "zlstack/.trae/skills/brainstorming/scripts/server.cjs",
+          "zlwebserver/.claude/skills/brainstorming/scripts/helper.js",
+          "zlwebserver/.claude/skills/brainstorming/scripts/server.cjs"
+        ],
+        "sdkIndex": 0,
+        "sdkVersion": "5.9.3"
+      }
+    ],
+    "tsSdks": [
+      {
+        "version": "5.9.3",
+        "source": "bundled",
+        "status": "fallback",
+        "packagePath": null
+      }
+    ],
+    "coverage": {
+      "files": 28,
+      "excludedRoles": [
+        "generated",
+        "test"
+      ],
+      "parseErrors": []
+    }
+  },
+  "diagnostics": [
+    {
+      "id": "COMP-0dfd8a3b7626",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "describeEndpoint in zlbench/src/webui/assets/js/endpoints.js has cyclomatic complexity 20 (32 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "zlbench/src/webui/assets/js/endpoints.js",
+        "function": "describeEndpoint",
+        "line": 68,
+        "endLine": 99
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 20,
+        "nesting": 0,
+        "deepestLine": 68,
+        "length": 32
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "zlbench/src/webui/assets/js/endpoints.js"
+        ],
+        "lines": [
+          68,
+          99
+        ],
+        "sha256": "4dff2050ec9b4422a11d898016d56052cf38af982794e5478dd9061f58fd0dc9"
+      }
+    },
+    {
+      "id": "COMP-fe8ebc4eaf98",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "renderEndpointTable in zlbench/src/webui/assets/js/endpoints.js has cyclomatic complexity 24 (53 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "zlbench/src/webui/assets/js/endpoints.js",
+        "function": "renderEndpointTable",
+        "line": 122,
+        "endLine": 174
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 24,
+        "nesting": 2,
+        "deepestLine": 150,
+        "length": 53
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "zlbench/src/webui/assets/js/endpoints.js"
+        ],
+        "lines": [
+          122,
+          174
+        ],
+        "sha256": "1a2be57e9cb40a0518be6003f21f02a9d037888ddd90017a79fabe6995467eec"
+      }
+    },
+    {
+      "id": "COMP-cc869fee3c7b",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "showLiveEndpoints in zlbench/src/webui/assets/js/endpoints.js has cyclomatic complexity 21 (25 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "zlbench/src/webui/assets/js/endpoints.js",
+        "function": "showLiveEndpoints",
+        "line": 5,
+        "endLine": 29
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 21,
+        "nesting": 0,
+        "deepestLine": 5,
+        "length": 25
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "zlbench/src/webui/assets/js/endpoints.js"
+        ],
+        "lines": [
+          5,
+          29
+        ],
+        "sha256": "620a2bb75db63c242fb3afc06f473878cc48a3bf79a4d6db037126b9fd6adf37"
+      }
+    },
+    {
+      "id": "COMP-1289f54b62a9",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "compareEvidence in zlbench/src/webui/assets/js/history.js has cyclomatic complexity 31 (24 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "zlbench/src/webui/assets/js/history.js",
+        "function": "compareEvidence",
+        "line": 399,
+        "endLine": 422
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 31,
+        "nesting": 1,
+        "deepestLine": 401,
+        "length": 24
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "zlbench/src/webui/assets/js/history.js"
+        ],
+        "lines": [
+          399,
+          422
+        ],
+        "sha256": "0252f619a677ef9400b9721bb4dd57405b1cf6deca0895f50dff510948f02ea9"
+      }
+    },
+    {
+      "id": "COMP-bb3de0062705",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "renderHistory in zlbench/src/webui/assets/js/history.js has cyclomatic complexity 38 (73 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "zlbench/src/webui/assets/js/history.js",
+        "function": "renderHistory",
+        "line": 56,
+        "endLine": 128
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 38,
+        "nesting": 2,
+        "deepestLine": 86,
+        "length": 73
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "zlbench/src/webui/assets/js/history.js"
+        ],
+        "lines": [
+          56,
+          128
+        ],
+        "sha256": "eb9ed1b08da23f915be8e0755b3d1b483ecadc32b5100c1b135edc5de4468a38"
+      }
+    },
+    {
+      "id": "COMP-fad79075e1c7",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "renderHistoryComparison in zlbench/src/webui/assets/js/history.js has cyclomatic complexity 20 (55 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "zlbench/src/webui/assets/js/history.js",
+        "function": "renderHistoryComparison",
+        "line": 338,
+        "endLine": 392
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 20,
+        "nesting": 1,
+        "deepestLine": 343,
+        "length": 55
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "zlbench/src/webui/assets/js/history.js"
+        ],
+        "lines": [
+          338,
+          392
+        ],
+        "sha256": "b861ba0b5aafde8a61c063fb122a01ecfb8f362ddd280a62ea8cc69097830ba4"
+      }
+    },
+    {
+      "id": "COMP-01c685aaad09",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "renderPairs in zlbench/src/webui/assets/js/history.js has cyclomatic complexity 15 (44 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "zlbench/src/webui/assets/js/history.js",
+        "function": "renderPairs",
+        "line": 438,
+        "endLine": 481
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 15,
+        "nesting": 2,
+        "deepestLine": 455,
+        "length": 44
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "zlbench/src/webui/assets/js/history.js"
+        ],
+        "lines": [
+          438,
+          481
+        ],
+        "sha256": "e698762ddfae890a404ea0463a0c0a89289588916a3c03edb7baf29622325eb3"
+      }
+    },
+    {
+      "id": "COMP-7a4ce002969e",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "reviewSoak in zlbench/src/webui/assets/js/history.js has cyclomatic complexity 23 (67 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "zlbench/src/webui/assets/js/history.js",
+        "function": "reviewSoak",
+        "line": 171,
+        "endLine": 237
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 23,
+        "nesting": 2,
+        "deepestLine": 183,
+        "length": 67
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "zlbench/src/webui/assets/js/history.js"
+        ],
+        "lines": [
+          171,
+          237
+        ],
+        "sha256": "12aee3f01fd477088b989ba9a5dcf8942fb9cf76cc09f8f28f7ad8ecf8487846"
+      }
+    },
+    {
+      "id": "COMP-7ba325dc066e",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "pollStatus in zlbench/src/webui/assets/js/runner.js has cyclomatic complexity 38 (80 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "zlbench/src/webui/assets/js/runner.js",
+        "function": "pollStatus",
+        "line": 121,
+        "endLine": 200
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 38,
+        "nesting": 3,
+        "deepestLine": 185,
+        "length": 80
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "zlbench/src/webui/assets/js/runner.js"
+        ],
+        "lines": [
+          121,
+          200
+        ],
+        "sha256": "86ca1d8ddb3932fda972f4802e87eb0eb73b332ae5276d0b739929ee63942bb5"
+      }
+    },
+    {
+      "id": "COMP-f15ecf945e68",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "startBenchmark in zlbench/src/webui/assets/js/runner.js has cyclomatic complexity 41 (82 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "zlbench/src/webui/assets/js/runner.js",
+        "function": "startBenchmark",
+        "line": 28,
+        "endLine": 109
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 41,
+        "nesting": 3,
+        "deepestLine": 89,
+        "length": 82
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "zlbench/src/webui/assets/js/runner.js"
+        ],
+        "lines": [
+          28,
+          109
+        ],
+        "sha256": "773290927f6e34d6b679870ba732b867ec9d633c40abfee5b1ebf4293730147b"
+      }
+    },
+    {
+      "id": "COMP-934824c2e094",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "handleRecv in zlstack-sdk/bindings/nodejs/examples/echo_server.js has cyclomatic complexity 17 (47 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "zlstack-sdk/bindings/nodejs/examples/echo_server.js",
+        "function": "handleRecv",
+        "line": 189,
+        "endLine": 235
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 17,
+        "nesting": 4,
+        "deepestLine": 217,
+        "length": 47
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "zlstack-sdk/bindings/nodejs/examples/echo_server.js"
+        ],
+        "lines": [
+          189,
+          235
+        ],
+        "sha256": "b7a30a1320e60de5ddd1e242ff426e8b4ea9d17fd9a0cc1146837a091f2c0325"
+      }
+    },
+    {
+      "id": "COMP-9186815fe483",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "loadConfig in zlstack-sdk/bindings/nodejs/examples/echo_server.js has cyclomatic complexity 19 (64 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "zlstack-sdk/bindings/nodejs/examples/echo_server.js",
+        "function": "loadConfig",
+        "line": 15,
+        "endLine": 78
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 19,
+        "nesting": 4,
+        "deepestLine": 54,
+        "length": 64
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "zlstack-sdk/bindings/nodejs/examples/echo_server.js"
+        ],
+        "lines": [
+          15,
+          78
+        ],
+        "sha256": "73efb9990f9ff5a0a59b09c8f8da866235f942ca7f5535682eacb69207f9a069"
+      }
+    },
+    {
+      "id": "COMP-be21fd0ec1f6",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "tick in zlstack-sdk/bindings/nodejs/examples/echo_server.js has cyclomatic complexity 15 (63 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "zlstack-sdk/bindings/nodejs/examples/echo_server.js",
+        "function": "tick",
+        "line": 237,
+        "endLine": 299
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 15,
+        "nesting": 4,
+        "deepestLine": 255,
+        "length": 63
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "zlstack-sdk/bindings/nodejs/examples/echo_server.js"
+        ],
+        "lines": [
+          237,
+          299
+        ],
+        "sha256": "3b4cc0ac78f9782cf1070eb8e2a3fb10215af513d277b31d72a638628237bc75"
+      }
+    },
+    {
+      "id": "COMP-cc688cf6ca22",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "loadConfig in zlstack-sdk/bindings/nodejs/examples/udp_echo_server.js has cyclomatic complexity 15 (55 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "zlstack-sdk/bindings/nodejs/examples/udp_echo_server.js",
+        "function": "loadConfig",
+        "line": 12,
+        "endLine": 66
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 15,
+        "nesting": 4,
+        "deepestLine": 46,
+        "length": 55
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "zlstack-sdk/bindings/nodejs/examples/udp_echo_server.js"
+        ],
+        "lines": [
+          12,
+          66
+        ],
+        "sha256": "8c3ae8216ac3af334f12c625aadbdf9472b76e466b5540218a471873c28c3189"
+      }
+    },
+    {
+      "id": "COMP-c07af8181821",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "tick in zlstack-sdk/bindings/nodejs/examples/udp_echo_server.js has nesting depth 5 (30 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "zlstack-sdk/bindings/nodejs/examples/udp_echo_server.js",
+        "function": "tick",
+        "line": 120,
+        "endLine": 149
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 12,
+        "nesting": 5,
+        "deepestLine": 130,
+        "length": 30
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "zlstack-sdk/bindings/nodejs/examples/udp_echo_server.js"
+        ],
+        "lines": [
+          120,
+          149
+        ],
+        "sha256": "70566863a2d27768177c0d9a7069cbcf8a6b11f6d560572206c8f22f3a9aae50"
+      }
+    },
+    {
+      "id": "COUP-2a60e5efaf91",
+      "code": "coupling/import-cycle",
+      "dimension": "coupling",
+      "confidence": 0.7,
+      "severity": "warning",
+      "message": "2 files form a dependency cycle containing deferred or conditional imports: zlbench/src/webui/assets/js/history.js → zlbench/src/webui/assets/js/runner.js → zlbench/src/webui/assets/js/history.js. Initialization-time behavior is not proven: functions can be called during import, lazy imports load on first use, and dynamic imports or guards need execution context. Any module-scope subcycles are reported separately.",
+      "subject": {
+        "files": [
+          "zlbench/src/webui/assets/js/history.js",
+          "zlbench/src/webui/assets/js/runner.js"
+        ]
+      },
+      "evidence": {
+        "kind": "deferred",
+        "risk": {
+          "loading": "not-proven",
+          "coupling": "present",
+          "loadingNote": "call timing and conditional execution are not modeled; no import-safety guarantee"
+        },
+        "path": [
+          "zlbench/src/webui/assets/js/history.js",
+          "zlbench/src/webui/assets/js/runner.js"
+        ],
+        "pathImports": [
+          {
+            "file": "zlbench/src/webui/assets/js/history.js",
+            "to": "zlbench/src/webui/assets/js/runner.js",
+            "line": 281,
+            "deferred": true
+          },
+          {
+            "file": "zlbench/src/webui/assets/js/runner.js",
+            "to": "zlbench/src/webui/assets/js/history.js",
+            "line": 4,
+            "deferred": false
+          }
+        ],
+        "imports": [
+          {
+            "file": "zlbench/src/webui/assets/js/history.js",
+            "line": 281,
+            "to": "zlbench/src/webui/assets/js/runner.js",
+            "lazy": true,
+            "kind": "dynamic",
+            "deferred": true
+          },
+          {
+            "file": "zlbench/src/webui/assets/js/runner.js",
+            "line": 4,
+            "to": "zlbench/src/webui/assets/js/history.js",
+            "names": [
+              "fetchJobs"
+            ],
+            "kind": "static"
+          }
+        ],
+        "lazyImports": 1,
+        "totalImports": 2,
+        "threshold": null
+      },
+      "supportedFixes": [
+        "keep the lazy import if the call-back is intentional, and say so in a comment at the import",
+        "if the two sides should be testable in isolation, inject the callee (a callback or protocol) from the composition root instead of importing it"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "zlbench/src/webui/assets/js/history.js",
+          "zlbench/src/webui/assets/js/runner.js"
+        ],
+        "sha256": "df3d502f12b326704c3f723cc10bf66a817b159daff953256af84d431b32e78b"
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "f2e35973-407d-4283-a78f-062745e8a92b",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-protocol-facade.json",
+  "output": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-protocol-facade.html",
+  "specification": {
+    "sha256": "7c33157a2df6a00b6b64f11189ca8b7ebd8089f4938ae9ad712a478ef5c83efd",
+    "bytes": 9727
+  },
+  "artifact": {
+    "sha256": "9a650be03b4e7585c4518618a44c1e79a3e8cacde5ca0914ab8641a36e10261b",
+    "bytes": 1244340
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "dataflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-shm-dataflow.json",
+    "sha256": "0e5c250991fec355b098c8b50a0e21486b6d07ed08bf56ddb783d3ef06618e06",
+    "bytes": 9528
+  },
+  "artifact": {
+    "path": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-shm-dataflow.html",
+    "sha256": "00f43809cc878dee5d7d5eef329eae2fc574e327f191d7e58f8f4df3a7d25ea5",
+    "bytes": 1223518
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-shm-dataflow.finalize.json",
+    "summaryReceipt": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-shm-dataflow.finalize-summary.json",
+    "browserCheckReceipt": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-shm-dataflow.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "00cc6768c23275165a9ea484018625a5afc6e042",
+    "count": 35
+  },
+  "visualReview": "not-requested",
+  "durationMs": 10354,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

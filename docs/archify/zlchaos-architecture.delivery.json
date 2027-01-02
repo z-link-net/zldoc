@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "814f4dc9-e6bc-4bf8-9358-8dd8b6f5aa15",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/root/work1/z-link-net/zldoc/docs/archify/zlchaos-architecture.json",
+  "output": "/root/work1/z-link-net/zldoc/docs/archify/zlchaos-architecture.html",
+  "specification": {
+    "sha256": "b6b5f34028272fe47e44cb93a74a732e2170c8c0297f16beaeed36d424a8fb95",
+    "bytes": 6653
+  },
+  "artifact": {
+    "sha256": "3f11bd6e69869c9e975d86a9456ca8ed1e78a515107dc6f9fd9214d170b82308",
+    "bytes": 1234944
+  }
+}

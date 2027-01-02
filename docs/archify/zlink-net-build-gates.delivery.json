@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "2b550f3b-f025-4a74-a8dc-21d1238f4b3a",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-build-gates.json",
+  "output": "/root/work1/z-link-net/zldoc/docs/archify/zlink-net-build-gates.html",
+  "specification": {
+    "sha256": "e1a13254b685e0457dc7ad4a283b9630ad3e9e530b1d2621de3e7e1178e09168",
+    "bytes": 7126
+  },
+  "artifact": {
+    "sha256": "7e5e4f90e7cd8f8cb50571339ed00386a59df51d39272a6dbf5222d9875abd30",
+    "bytes": 1224725
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "3ca3fcdf-4dea-4a14-b7de-3845928f1114",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/root/work1/z-link-net/zldoc/docs/archify/code-analysis-go/.analysis-input-51ba16a8503543dd6846aaef.json",
+  "output": "/root/work1/z-link-net/zldoc/docs/archify/code-analysis-go/architecture.html",
+  "specification": {
+    "sha256": "e62ed200d650dfaa2f8d94f3e4d11963ffadcd34498e348742089867b67ab62f",
+    "bytes": 9031
+  },
+  "artifact": {
+    "sha256": "9d2b10f9adfed848d1d018677b343593e92eddc1df3b654f4f4c9241c7323bc5",
+    "bytes": 1260550
+  }
+}
